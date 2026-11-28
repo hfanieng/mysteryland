@@ -1,0 +1,31 @@
+name: Mysteryland Project – Veranstaltungsjahre
+
+on:
+  issues:
+    types: [opened, edited, reopened, typed]
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mysteryland-project-event-years
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Event-Issues und Veranstaltungsjahre abgleichen
+        env:
+          GH_TOKEN: ${{ secrets.MYSTERYLAND_PROJECT_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Repository-Secret MYSTERYLAND_PROJECT_TOKEN fehlt."
+            exit 1
+          fi
+          node scripts/sync-project-event-years.mjs
