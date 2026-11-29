@@ -169,14 +169,20 @@ function artistTotal({ roles }) {
   return roles.headliner.size + roles.support.size + roles.guest.size + roles.member.size;
 }
 
-function topArtistsData(artists) {
+function topArtistsData(artists, ticketPrices) {
   return [...artists.values()]
-    .map((artist) => ({
-      name: artist.name,
-      slug: artist.slug,
-      href: `/artists/${artist.slug}/`,
-      total: artistTotal(artist),
-    }))
+    .map((artist) => {
+      const events = new Set(Object.values(artist.roles).flatMap((role) => [...role]));
+      const prices = [...events].map((event) => ticketPrices.get(event))
+        .filter((price) => price !== undefined);
+      return {
+        name: artist.name,
+        slug: artist.slug,
+        href: `/artists/${artist.slug}/`,
+        total: artistTotal(artist),
+        ticketTotalCents: prices.length ? prices.reduce((sum, price) => sum + price, 0) : null,
+      };
+    })
     .filter((artist) => artist.total > 0)
     .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, 'de-DE'))
     .slice(0, 10);
@@ -231,9 +237,15 @@ function updateArchiveCounts(content, artist) {
 
 const artists = new Map();
 const venues = new Map();
+const ticketPrices = new Map();
 
 for (const filePath of walkMdxFiles(eventsRoot)) {
   const data = frontmatter(fs.readFileSync(filePath, 'utf8'));
+  const price = scalarValue(frontmatterValue(data, 'price'));
+  if (/^\d+(?:\.\d+)?$/.test(price)) {
+    const cents = Math.round(Number(price) * 100);
+    if (Number.isSafeInteger(cents)) ticketPrices.set(eventUrl(filePath), cents);
+  }
 
   addVenue(venues, data, filePath);
 
@@ -329,7 +341,7 @@ for (const artist of [...artists.values()].sort((a, b) => a.slug.localeCompare(b
 }
 
 fs.mkdirSync(path.dirname(topArtistsFile), { recursive: true });
-fs.writeFileSync(`${topArtistsFile}`, `${JSON.stringify(topArtistsData(artists), null, 2)}\n`, 'utf8');
+fs.writeFileSync(`${topArtistsFile}`, `${JSON.stringify(topArtistsData(artists, ticketPrices), null, 2)}\n`, 'utf8');
 console.log(`Updated ${topArtistsFile}`);
 fs.mkdirSync(path.dirname(topVenuesFile), { recursive: true });
 fs.writeFileSync(`${topVenuesFile}`, `${JSON.stringify(topVenuesData(venues), null, 2)}\n`, 'utf8');

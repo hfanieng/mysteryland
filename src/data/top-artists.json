@@ -3,60 +3,70 @@
     "name": "die ärzte",
     "slug": "die-aerzte",
     "href": "/artists/die-aerzte/",
-    "total": 31
-  },
-  {
-    "name": "Depeche Mode",
-    "slug": "depeche-mode",
-    "href": "/artists/depeche-mode/",
-    "total": 11
+    "total": 31,
+    "ticketTotalCents": 106503
   },
   {
     "name": "Die Toten Hosen",
     "slug": "die-toten-hosen",
     "href": "/artists/die-toten-hosen/",
-    "total": 11
+    "total": 13,
+    "ticketTotalCents": 39923
+  },
+  {
+    "name": "Sugar",
+    "slug": "sugar",
+    "href": "/artists/sugar/",
+    "total": 12,
+    "ticketTotalCents": 2000
+  },
+  {
+    "name": "Depeche Mode",
+    "slug": "depeche-mode",
+    "href": "/artists/depeche-mode/",
+    "total": 11,
+    "ticketTotalCents": 64340
   },
   {
     "name": "Farin Urlaub Racing Team",
     "slug": "farin-urlaub-racing-team",
     "href": "/artists/farin-urlaub-racing-team/",
-    "total": 8
-  },
-  {
-    "name": "Extrabreit",
-    "slug": "extrabreit",
-    "href": "/artists/extrabreit/",
-    "total": 6
-  },
-  {
-    "name": "Herbert Grönemeyer",
-    "slug": "herbert-groenemeyer",
-    "href": "/artists/herbert-groenemeyer/",
-    "total": 6
+    "total": 8,
+    "ticketTotalCents": 20610
   },
   {
     "name": "Broilers",
     "slug": "broilers",
     "href": "/artists/broilers/",
-    "total": 5
+    "total": 7,
+    "ticketTotalCents": 45710
+  },
+  {
+    "name": "Extrabreit",
+    "slug": "extrabreit",
+    "href": "/artists/extrabreit/",
+    "total": 6,
+    "ticketTotalCents": 10018
+  },
+  {
+    "name": "Herbert Grönemeyer",
+    "slug": "herbert-groenemeyer",
+    "href": "/artists/herbert-groenemeyer/",
+    "total": 6,
+    "ticketTotalCents": 28825
   },
   {
     "name": "Lenny Kravitz",
     "slug": "lenny-kravitz",
     "href": "/artists/lenny-kravitz/",
-    "total": 5
+    "total": 5,
+    "ticketTotalCents": 26252
   },
   {
     "name": "Rammstein",
     "slug": "rammstein",
     "href": "/artists/rammstein/",
-    "total": 5
-  },
-  {
-    "name": "Udo Lindenberg",
-    "slug": "udo-lindenberg",
-    "href": "/artists/udo-lindenberg/",
-    "total": 4
+    "total": 5,
+    "ticketTotalCents": 39296
   }
 ]
