@@ -19,10 +19,15 @@ ogImage: "/og/events/2027/broilers-banda-live.jpg"
 canonicalUrl: "/events/2027/2027-09-24/"
 tags: ["2027", "Deutschland", "Konzert", "Dortmund", "Westfalenhalle", "Broilers", "BANDA LIVE TOUR"]
 ---
+import { Card } from '@astrojs/starlight/components';
 import EventFacts from '@components/EventFacts.astro';
+import Gallery from '@components/Gallery.astro';
+import VimeoVideo from '@components/VimeoVideo.astro';
+import tourPoster from '../../../gallery/2027/broilers-banda-live.webp';
 
 <EventFacts
     facts={[
+        { icon: 'lucide:globe', label: 'Land', value: 'Deutschland' },
         { icon: 'lucide:calendar-days', label: 'Datum', value: '24.09.2027' },
         { icon: 'lucide:clock', label: 'Beginn', value: '19:30 Uhr' },
         { icon: 'lucide:route', label: 'Tour', value: 'BANDA LIVE TOUR' },
@@ -35,7 +40,33 @@ import EventFacts from '@components/EventFacts.astro';
 
 Die **Broilers** spielen am 24. September 2027 im Rahmen ihrer **BANDA LIVE TOUR** in der Dortmunder Westfalenhalle.
 
-Kingstar GmbH ist Tourveranstalter und örtlicher Veranstalter.
+[Kingstar GmbH](https://www.kingstar-music.com/) ist Tourveranstalter und örtlicher Veranstalter.
+
+## Galerie
+
+<Gallery
+    images={[
+        { src: tourPoster, alt: 'Offizielles Tourplakat der Broilers zur BANDA LIVE TOUR 2027 mit Tourterminen', title: 'BANDA LIVE 2027 – offizielles Tourplakat', fit: 'contain' },
+    ]}
+/>
+
+## Videos
+
+<VimeoVideo id="1250258067" title="Broilers – Banda: Albumtrailer" />
+
+[Albumtrailer auf Vimeo öffnen](https://vimeo.com/1250258067)
+
+## Setlist
+
+Die gespielten Songs werden nach dem Konzert ergänzt, sobald eine Setlist vorliegt.
+
+## Album
+
+<Card title="Banda" icon="seti:audio">
+    Das Studioalbum erscheint am 23. Juli 2027 bei Skull &amp; Palms Recordings auf CD, Vinyl und als limitierte Deluxe-Box.
+
+    [Albumankündigung von Kingstar](https://www.kingstar-music.com/2026/11/25/broilers-banda/)
+</Card>
 
 ## Quellen
 
