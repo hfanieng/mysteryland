@@ -41,6 +41,7 @@ const docsCollection = defineCollection({
       status: z.enum(['scheduled', 'postponed', 'cancelled', 'completed', 'TBA']).optional(),
       asin: z.union([z.string(), z.array(z.string())]).optional(),
       price: z.coerce.number().optional(),
+      ticketPurchased: z.boolean().optional(),
       ogImage: z.string().optional(),
       canonicalUrl: z.string().optional(),
       pubDate: z.coerce.date().optional(),

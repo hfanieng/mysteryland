@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { canonicalVenue } from '../../data/venues.mjs';
+import { isFutureEvent } from '../lib/upcoming-events.mjs';
 
 const eventsRoot = process.env.EVENTS_ROOT || './src/content/docs/events';
 const artistsRoot = process.env.ARTISTS_ROOT || './src/content/docs/artists';
@@ -169,20 +170,15 @@ function artistTotal({ roles }) {
   return roles.headliner.size + roles.support.size + roles.guest.size + roles.member.size;
 }
 
-function topArtistsData(artists, ticketPrices) {
+function topArtistsData(artists, ticketTotals) {
   return [...artists.values()]
-    .map((artist) => {
-      const events = new Set(Object.values(artist.roles).flatMap((role) => [...role]));
-      const prices = [...events].map((event) => ticketPrices.get(event))
-        .filter((price) => price !== undefined);
-      return {
-        name: artist.name,
-        slug: artist.slug,
-        href: `/artists/${artist.slug}/`,
-        total: artistTotal(artist),
-        ticketTotalCents: prices.length ? prices.reduce((sum, price) => sum + price, 0) : null,
-      };
-    })
+    .map((artist) => ({
+      name: artist.name,
+      slug: artist.slug,
+      href: `/artists/${artist.slug}/`,
+      total: artistTotal(artist),
+      ticketTotalCents: ticketTotals.get(artist.slug) ?? null,
+    }))
     .filter((artist) => artist.total > 0)
     .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, 'de-DE'))
     .slice(0, 10);
@@ -237,19 +233,31 @@ function updateArchiveCounts(content, artist) {
 
 const artists = new Map();
 const venues = new Map();
-const ticketPrices = new Map();
+const ticketTotals = new Map();
+const now = new Date();
 
 for (const filePath of walkMdxFiles(eventsRoot)) {
   const data = frontmatter(fs.readFileSync(filePath, 'utf8'));
+  const creditedArtists = stringList(frontmatterValue(data, 'artist'));
+  // Multi-artist credits can include the opening acts or the entire festival lineup.
+  const eventName = slugify(scalarValue(frontmatterValue(data, 'displayTitle')));
+  const headliner = creditedArtists.length === 1
+    ? slugify(creditedArtists[0])
+    : creditedArtists.map(slugify).find((slug) => slug === eventName);
+  const scheduled = scalarValue(frontmatterValue(data, 'status')) === 'scheduled'
+    || isFutureEvent(scalarValue(frontmatterValue(data, 'pubDate')), now);
+  const purchaseConfirmed = frontmatterValue(data, 'ticketPurchased') === 'true';
   const price = scalarValue(frontmatterValue(data, 'price'));
-  if (/^\d+(?:\.\d+)?$/.test(price)) {
+  if (headliner && (!scheduled || purchaseConfirmed) && /^\d+(?:\.\d+)?$/.test(price)) {
     const cents = Math.round(Number(price) * 100);
-    if (Number.isSafeInteger(cents)) ticketPrices.set(eventUrl(filePath), cents);
+    if (Number.isSafeInteger(cents)) {
+      ticketTotals.set(headliner, (ticketTotals.get(headliner) ?? 0) + cents);
+    }
   }
 
   addVenue(venues, data, filePath);
 
-  for (const name of stringList(frontmatterValue(data, 'artist'))) {
+  for (const name of creditedArtists) {
     addArtist(artists, name, 'headliner', filePath);
   }
   for (const name of stringList(frontmatterValue(data, 'support'))) {
@@ -341,7 +349,7 @@ for (const artist of [...artists.values()].sort((a, b) => a.slug.localeCompare(b
 }
 
 fs.mkdirSync(path.dirname(topArtistsFile), { recursive: true });
-fs.writeFileSync(`${topArtistsFile}`, `${JSON.stringify(topArtistsData(artists, ticketPrices), null, 2)}\n`, 'utf8');
+fs.writeFileSync(`${topArtistsFile}`, `${JSON.stringify(topArtistsData(artists, ticketTotals), null, 2)}\n`, 'utf8');
 console.log(`Updated ${topArtistsFile}`);
 fs.mkdirSync(path.dirname(topVenuesFile), { recursive: true });
 fs.writeFileSync(`${topVenuesFile}`, `${JSON.stringify(topVenuesData(venues), null, 2)}\n`, 'utf8');
