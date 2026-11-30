@@ -14,13 +14,6 @@ wikidataId: "TBA"
 canonicalUrl: "/artists/die-aerzte/"
 tags: ["Artist", "TBA"]
 ---
+import ArtistArchive from '@components/ArtistArchive.astro';
 
-## Überblick
-
-TBA
-
-## Archiv
-
-- Headliner: 30
-- Support: 0
-- Gast: 1
+<ArtistArchive artist={frontmatter.artistName} aliases={frontmatter.aliases} />
