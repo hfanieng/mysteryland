@@ -21,7 +21,7 @@ ogImage: "/og/events/1990/1990-05-29.jpg"
 canonicalUrl: "/events/1990/1990-05-29/"
 tags: ["1990", "Deutschland", "Dortmund", "Extrabreit", "Konzert", "Musikzirkus"]
 ---
-import { Card, LinkCard } from '@astrojs/starlight/components';
+import { Card } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
@@ -65,8 +65,3 @@ Das Konzert gehört zu den frühen Stationen der Chronologie nach den großen Po
         <Image src={albumB0000084XR} alt="Zurück aus der Zukunft" width={300} height={300} />
     </a>
 </Card>
-
-<LinkCard
-    title="Mehr Informationen"
-    href="https://fanieng.com/1990/05/29/1990-05-29-extrabreit-dortmund-musikzirkus/"
-/>
