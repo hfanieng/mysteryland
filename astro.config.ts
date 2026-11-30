@@ -4,6 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import starlight from '@astrojs/starlight';
 import icon from 'astro-icon';
 import path from 'path';
+import socialDevPlugin from './scripts/social/dev-plugin.ts';
 import mediaImportDevPlugin from './scripts/dev/media-import.ts';
 
 // https://astro.build/config
@@ -49,7 +50,7 @@ export default defineConfig({
                 TableOfContents: './src/components/TableOfContents.astro',
             },
             social: [
-                {icon: 'github', label:'github', href: 'https://github.com/wearesolutionarchitects'},
+                {icon: 'github', label:'github', href: 'https://github.com/hfanieng/mysteryland'},
                 {icon: 'discord', label:'discord', href: 'https://discord.gg/GEdQ3xg6t6'},
                 {icon: 'linkedin', label: 'linkedin', href: 'https://www.linkedin.com/in/hfanieng/'},
                 {icon: 'twitch', label: 'twitch', href: 'https://www.twitch.tv/mysteryland1909'},
@@ -351,7 +352,8 @@ export default defineConfig({
         }),
     ],
     vite: {
-        plugins: [mediaImportDevPlugin()],
+        // Local editing and approvals are served only by the existing dev server.
+        plugins: [socialDevPlugin(process.cwd()), mediaImportDevPlugin()],
         server: { strictPort: true },
         resolve: {
             alias: {

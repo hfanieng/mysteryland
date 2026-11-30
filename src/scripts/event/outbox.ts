@@ -3,8 +3,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { replaceExportDirectory } from '../lib/export-directory.ts';
 import sharp from 'sharp';
 import { parse as parseYaml } from 'yaml';
+import { socialImageFormats } from './social-image-formats.ts';
 
 const DEFAULT_EVENTS_ROOT = './src/content/docs/events';
 const DEFAULT_GALLERY_ROOT = './src/content/gallery';
@@ -13,24 +15,6 @@ const DEFAULT_OUTBOX_ROOT = './src/content/gallery/outbox';
 const eventsRoot = process.env.EVENTS_ROOT || DEFAULT_EVENTS_ROOT;
 const galleryRoot = process.env.GALLERY_ROOT || DEFAULT_GALLERY_ROOT;
 const outboxRoot = process.env.GALLERY_OUTBOX || DEFAULT_OUTBOX_ROOT;
-
-const presets = [
-  {
-    name: 'facebook',
-    width: 1200,
-    height: 630,
-  },
-  {
-    name: 'instagram',
-    width: 1080,
-    height: 1350,
-  },
-  {
-    name: 'whatsapp-status',
-    width: 1080,
-    height: 1920,
-  },
-];
 
 function walkMdxFiles(directory: string): string[] {
   if (!fs.existsSync(directory)) return [];
@@ -74,10 +58,6 @@ function eventGalleryDir(eventDate: string) {
   return path.join(galleryRoot, year, month, day);
 }
 
-function presetOutboxDir(presetName: string) {
-  return path.join(outboxRoot, presetName);
-}
-
 function eventImages(eventDate: string) {
   const directory = eventGalleryDir(eventDate);
   if (!fs.existsSync(directory)) return [];
@@ -93,31 +73,19 @@ function outputName(eventDate: string, sourceImage: string) {
   return `${baseName.startsWith(eventDate) ? baseName : `${eventDate}_${baseName}`}.jpg`;
 }
 
-function ensureOutboxRoot() {
-  fs.mkdirSync(outboxRoot, { recursive: true });
-  fs.writeFileSync(path.join(outboxRoot, '.gitkeep'), '');
-}
-
-function cleanOutbox({ onlyDate }: { onlyDate: string }) {
-  if (!onlyDate) {
-    fs.rmSync(outboxRoot, { recursive: true, force: true });
-    ensureOutboxRoot();
-    return;
-  }
-
-  fs.rmSync(path.join(outboxRoot, onlyDate), { recursive: true, force: true });
-  ensureOutboxRoot();
-
-  for (const preset of presets) {
-    const directory = presetOutboxDir(preset.name);
-    if (!fs.existsSync(directory)) continue;
-
-    for (const fileName of fs.readdirSync(directory)) {
-      if (fileName.startsWith(`${onlyDate}_`) || fileName.startsWith(onlyDate)) {
-        fs.rmSync(path.join(directory, fileName), { force: true });
-      }
-    }
-  }
+function keepOtherDates(staged: string, onlyDate: string) {
+  if (!fs.existsSync(outboxRoot)) return;
+  fs.cpSync(outboxRoot, staged, {
+    recursive: true,
+    verbatimSymlinks: true,
+    mode: fs.constants.COPYFILE_FICLONE,
+    filter(source) {
+      const relative = path.relative(outboxRoot, source);
+      if (relative === onlyDate) return false;
+      const [channel, filename] = relative.split(path.sep);
+      return !(socialImageFormats.some(format => format.outboxName === channel) && filename?.startsWith(onlyDate));
+    },
+  });
 }
 
 async function renderSocialImage({ source, target, width, height }: { source: string; target: string; width: number; height: number }) {
@@ -172,46 +140,44 @@ export async function createEventOutboxImages({
     .filter((event) => onlyDate || isUpcomingEvent(event, today))
     .sort((a, b) => a.eventDate.localeCompare(b.eventDate));
 
-  const results = [];
-  const skipped = [];
+  return replaceExportDirectory(outboxRoot, async staged => {
+    const results = [];
+    const skipped = [];
 
-  cleanOutbox({ onlyDate });
+    if (onlyDate) keepOtherDates(staged, onlyDate);
+    fs.writeFileSync(path.join(staged, '.gitkeep'), '');
 
-  for (const event of events) {
-    const images = eventImages(event.eventDate);
-    if (!images.length) {
-      skipped.push({ eventDate: event.eventDate, reason: 'no gallery images' });
-      continue;
-    }
+    for (const event of events) {
+      const images = eventImages(event.eventDate);
+      if (!images.length) {
+        skipped.push({ eventDate: event.eventDate, reason: 'no gallery images' });
+        continue;
+      }
 
-    for (const source of images) {
-      for (const preset of presets) {
-        const presetDir = presetOutboxDir(preset.name);
-        fs.mkdirSync(presetDir, { recursive: true });
-        const target = path.join(presetDir, outputName(event.eventDate, source));
-        await renderSocialImage({
-          source,
-          target,
-          width: preset.width,
-          height: preset.height,
-        });
-        results.push({
-          eventDate: event.eventDate,
-          preset: preset.name,
-          source,
-          filePath: target,
-          width: preset.width,
-          height: preset.height,
-        });
+      for (const source of images) {
+        for (const { outboxName, width, height } of socialImageFormats) {
+          const presetDir = path.join(staged, outboxName);
+          fs.mkdirSync(presetDir, { recursive: true });
+          const target = path.join(presetDir, outputName(event.eventDate, source));
+          await renderSocialImage({ source, target, width, height });
+          results.push({
+            eventDate: event.eventDate,
+            preset: outboxName,
+            source,
+            filePath: path.join(outboxRoot, outboxName, path.basename(target)),
+            width,
+            height,
+          });
+        }
       }
     }
-  }
 
-  return {
-    events,
-    images: results,
-    skipped,
-  };
+    return {
+      events,
+      images: results,
+      skipped,
+    };
+  });
 }
 
 const isCli = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);

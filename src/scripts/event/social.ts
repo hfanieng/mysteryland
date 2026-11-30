@@ -1,8 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { replaceExportDirectory } from '../lib/export-directory.ts';
 import sharp from 'sharp';
-import { parse as parseYaml } from 'yaml';
+import { readFrontmatter } from '../lib/frontmatter.ts';
+import { socialImageFormats } from './social-image-formats.ts';
 
 const SITE_URL = (process.env.SITE_URL || 'https://mysteryland.biz').replace(/\/$/, '');
 const EVENTS_ROOT = process.env.EVENTS_ROOT || './src/content/docs/events';
@@ -15,7 +17,7 @@ interface ChannelSettings {
   images?: string[];
 }
 
-type Platform = keyof typeof presets;
+type Platform = (typeof socialImageFormats)[number]['platform'];
 type SocialSettings = ChannelSettings & Partial<Record<Platform, ChannelSettings>> & { enabled?: boolean };
 interface SocialEvent {
   social?: SocialSettings;
@@ -28,20 +30,22 @@ interface SocialEvent {
   status?: string;
 }
 
-const presets = {
-  facebook: { width: 1200, height: 630 },
-  instagram: { width: 1080, height: 1350 },
-  whatsapp: { width: 1080, height: 1920 },
-};
+interface PackOptions {
+  eventsRoot?: string;
+  galleryRoot?: string;
+  outboxRoot?: string;
+  data?: SocialEvent;
+  social?: SocialSettings;
+  phase?: string;
+}
 
-function readEvent(eventDate: string) {
-  const filePath = path.join(EVENTS_ROOT, eventDate.slice(0, 4), `${eventDate}.mdx`);
+export function readEvent(eventDate: string, eventsRoot = EVENTS_ROOT) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) throw new Error('Invalid event date');
+  const filePath = path.join(eventsRoot, eventDate.slice(0, 4), `${eventDate}.mdx`);
   if (!fs.existsSync(filePath)) throw new Error(`Event not found: ${filePath}`);
-  const content = fs.readFileSync(filePath, 'utf8');
-  const raw = content.match(/^---\n([\s\S]*?)\n---/)?.[1];
-  if (!raw) throw new Error(`Frontmatter missing: ${filePath}`);
-  const data: SocialEvent = parseYaml(raw) || {};
-  return { filePath, data };
+  const frontmatter = readFrontmatter(filePath);
+  if (!frontmatter) throw new Error(`Frontmatter missing: ${filePath}`);
+  return { filePath, data: frontmatter.data };
 }
 
 function cleanHashtag(value: unknown) {
@@ -84,13 +88,13 @@ function eventUrl(data: SocialEvent) {
   return new URL(canonical, `${SITE_URL}/`).href;
 }
 
-function galleryDirectory(eventDate: string) {
+function galleryDirectory(eventDate: string, galleryRoot = GALLERY_ROOT) {
   const [year, month, day] = eventDate.split('-');
-  return path.join(GALLERY_ROOT, year, month, day);
+  return path.join(galleryRoot, year, month, day);
 }
 
-function findSourceImage(eventDate: string, imageId: string) {
-  const directory = galleryDirectory(eventDate);
+function findSourceImage(eventDate: string, imageId: string, galleryRoot = GALLERY_ROOT) {
+  const directory = galleryDirectory(eventDate, galleryRoot);
   const files = fs.existsSync(directory) ? fs.readdirSync(directory) : [];
   const match = files.find((name) => /\.(jpe?g|png|webp)$/i.test(name) && name.includes(imageId));
   if (!match) throw new Error(`Social image "${imageId}" not found in ${directory}`);
@@ -116,7 +120,7 @@ async function renderImage(source: string, target: string, { width, height }: { 
     .toFile(target);
 }
 
-export function copyText(data: SocialEvent, url: string) {
+export function copyText(data: SocialEvent, url: string, phase?: string) {
   const social = data.social ?? {};
   const facebook = platformSocial(social, 'facebook');
   const instagram = platformSocial(social, 'instagram');
@@ -124,7 +128,7 @@ export function copyText(data: SocialEvent, url: string) {
   const facebookHashtags = hashtagText(facebook.hashtags);
   const instagramHashtags = hashtagText(instagram.hashtags);
   const heading = `${artist} – ${data.tour || data.displayTitle || data.title}`;
-  const announcement = data.status === 'scheduled';
+  const announcement = phase ? phase === 'before' : data.status === 'scheduled';
   const facebookCta = announcement
     ? 'Alle Infos zum kommenden Konzert auf Mysteryland:'
     : 'Den vollständigen Konzertbericht mit Galerie, Videos und Setlist gibt es auf Mysteryland:';
@@ -140,41 +144,44 @@ export function copyText(data: SocialEvent, url: string) {
   };
 }
 
-export async function createSocialPack(eventDate: string) {
+export async function createSocialPack(eventDate: string, options: PackOptions = {}) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) throw new Error('eventDate must use YYYY-MM-DD');
-  const { filePath, data } = readEvent(eventDate);
+  const event = readEvent(eventDate, options.eventsRoot);
+  const filePath = event.filePath;
+  const baseData: SocialEvent = options.data ?? event.data;
+  const data = { ...baseData, social: options.social ?? baseData.social };
   if (!data.social || data.social.enabled === false) throw new Error(`Social publishing is not enabled in ${filePath}`);
   if (!data.social.lead || !Array.isArray(data.social.images) || data.social.images.length === 0) throw new Error(`social.lead and social.images are required in ${filePath}`);
   const social = data.social;
   const instagram = platformSocial(social, 'instagram');
   validateInstagramConfig(instagram);
 
-  const targetRoot = path.join(OUTBOX_ROOT, eventDate);
-  fs.rmSync(targetRoot, { recursive: true, force: true });
-  fs.mkdirSync(targetRoot, { recursive: true });
-  const outputs = [];
+  const targetRoot = path.join(options.outboxRoot ?? OUTBOX_ROOT, eventDate);
+  return replaceExportDirectory(targetRoot, async staged => {
+    const outputs = [];
 
-  for (const platform of Object.keys(presets) as Platform[]) {
-    const preset = presets[platform];
-    const directory = path.join(targetRoot, platform);
-    fs.mkdirSync(directory, { recursive: true });
-    const platformImages = platformSocial(data.social, platform).images;
-    for (const [index, imageId] of platformImages.entries()) {
-      const source = findSourceImage(eventDate, imageId);
-      const target = path.join(directory, `${String(index + 1).padStart(2, '0')}.jpg`);
-      await renderImage(source, target, preset);
-      outputs.push({ platform, source, target, ...preset });
+    for (const { platform, width, height } of socialImageFormats) {
+      const directory = path.join(staged, platform);
+      fs.mkdirSync(directory, { recursive: true });
+      const platformImages = platformSocial(social, platform).images;
+      for (const [index, imageId] of platformImages.entries()) {
+        const source = findSourceImage(eventDate, imageId, options.galleryRoot);
+        const filename = `${String(index + 1).padStart(2, '0')}.jpg`;
+        const target = path.join(targetRoot, platform, filename);
+        await renderImage(source, path.join(directory, filename), { width, height });
+        outputs.push({ platform, source, target, width, height });
+      }
     }
-  }
 
-  const url = eventUrl(data);
-  const text = copyText(data, url);
-  fs.writeFileSync(path.join(targetRoot, 'facebook', 'post.txt'), `${text.facebook}\n`);
-  fs.writeFileSync(path.join(targetRoot, 'instagram', 'caption.txt'), `${text.instagram}\n`);
-  fs.writeFileSync(path.join(targetRoot, 'whatsapp', 'status.txt'), `${text.whatsappStatus}\n`);
-  fs.writeFileSync(path.join(targetRoot, 'whatsapp', 'message.txt'), `${text.whatsappMessage}\n`);
-  fs.writeFileSync(path.join(targetRoot, 'manifest.json'), `${JSON.stringify({ eventDate, source: filePath, url, generatedAt: new Date().toISOString(), outputs }, null, 2)}\n`);
-  return { targetRoot, outputs };
+    const url = eventUrl(data);
+    const text = copyText(data, url, options.phase);
+    fs.writeFileSync(path.join(staged, 'facebook', 'post.txt'), `${text.facebook}\n`);
+    fs.writeFileSync(path.join(staged, 'instagram', 'caption.txt'), `${text.instagram}\n`);
+    fs.writeFileSync(path.join(staged, 'whatsapp', 'status.txt'), `${text.whatsappStatus}\n`);
+    fs.writeFileSync(path.join(staged, 'whatsapp', 'message.txt'), `${text.whatsappMessage}\n`);
+    fs.writeFileSync(path.join(staged, 'manifest.json'), `${JSON.stringify({ eventDate, source: filePath, url, generatedAt: new Date().toISOString(), outputs }, null, 2)}\n`);
+    return { targetRoot, outputs, text, url };
+  });
 }
 
 const isCli = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);

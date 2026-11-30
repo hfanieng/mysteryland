@@ -13,12 +13,13 @@ pubDate: 2023-04-01
 country: "Deutschland"
 city: "Berlin"
 venue: "SO 36"
+organizer: "SO36"
 price: 26.40
-artist: ["Abwärts", "Frank Z.", "Rodrigo González", "Klaus Jankuhn", "Günter Schulz"]
+artist: ["Abwärts", "Frank Ziegert", "Rodrigo González", "Martin Kessler", "Björn Werra"]
 asin: "B0BZQWTMTS"
 ogImage: "/og/events/2023/2023-04-01.jpg"
 canonicalUrl: "/events/2023/2023-04-01/"
-tags: ["Ticket", "Deutschland", "Konzert", "Berlin", "Abwärts", "Frank Z.", "Rodrigo González", "Klaus Jankuhn", "Günter Schulz", "2023", "SO 36", "Tour 2023", "Foto"]
+tags: ["Ticket", "Deutschland", "Konzert", "Berlin", "Abwärts", "Frank Ziegert", "Rodrigo González", "Martin Kessler", "Björn Werra", "2023", "SO 36", "Tour 2023", "Foto"]
 ---
 
 import { Card, LinkCard } from '@astrojs/starlight/components';
@@ -41,7 +42,16 @@ import albumB0BZQWTMTS from '../../../gallery/cover/B0BZQWTMTS.jpg';
     facts={[
         { icon: 'lucide:calendar-days', label: 'Datum', value: '01.04.2023' },
         { icon: 'lucide:route', label: 'Tour', value: 'Tour 2023' },
-        { icon: 'lucide:mic-vocal', label: 'Line-up', value: 'Abwärts, Frank Z., Rodrigo González, Klaus Jankuhn, Günter Schulz', links: [{ label: 'Abwärts', href: 'http://www.abwaerts.com/' }, { label: 'Frank Z.' }, { label: 'Rodrigo González', href: 'http://www.rodarmy.org/' }, { label: 'Klaus Jankuhn' }, { label: 'Günter Schulz', href: 'http://guenterschulzmusic.com/home' }] },
+        {
+            icon: 'lucide:mic-vocal',
+            label: 'Line-up',
+            links: [
+                { label: 'Frank Ziegert', href: '/artists/frank-z/' },
+                { label: 'Rodrigo González', href: 'http://www.rodarmy.org/' },
+                { label: 'Martin Kessler' },
+                { label: 'Björn Werra' },
+            ],
+        },
         { icon: 'lucide:globe', label: 'Land', value: 'Deutschland' },
         { icon: 'lucide:map-pin', label: 'Stadt', value: 'Berlin' },
         { icon: 'lucide:landmark', label: 'Venue', value: 'SO 36' },
@@ -112,6 +122,12 @@ Gleichzeitig blieb der Abend durch den späteren Tod von **Frank Z.** im Mai 202
     <Image src={albumB0BZQWTMTS} alt="Abwärts - Superfucker" width={300} height={300} />
   </a>
 </Card>
+
+## Quellen
+
+- Das Bandlabel führt alle vier Musiker namentlich auf. [Bandprofil bei Rodrec](https://www.rodrec.com/index.php/artists/10-abwaerts)
+- Dieselbe Besetzung ist in der Besprechung von *Superfucker* vom 14. April 2023 dokumentiert. [SaitenKult](https://www.saitenkult.de/2023/04/14/kult-kompass-maerz-2023-2-2/)
+- Die Aufnahme zeigt vier Musiker auf der Bühne. [Konzertmitschnitt vom 1. April 2023 im SO36](https://www.youtube.com/watch?v=Lzy7d_CD6xw)
 
 <LinkCard
     title="Mehr Informationen"

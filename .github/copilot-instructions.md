@@ -49,9 +49,9 @@ This project follows a structured and modular development approach with a focus 
 - Use **camelCase** for variables and functions.
 - Use **PascalCase** for class names.
 - Use **snake_case** for file and database table names.
-- Follow **Prettier** for JavaScript and **YAML linting** for configuration files.
+- Follow **Prettier** for TypeScript and JavaScript and **YAML linting** for configuration files.
 - Ensure **HTML5 and CSS3** compliance for web-related code.
-- Prefer **ES6+ syntax** for JavaScript.
+- Write Node scripts and tests as TypeScript ES modules with explicit `.ts` extensions on relative imports. Node 26 runs them directly.
 
 ---
 
@@ -101,7 +101,7 @@ This project follows a structured and modular development approach with a focus 
 - Frontend: **React / CSS**
 - Database: **PostgreSQL / MySQL**
 - CI/CD: **GitHub Actions**
-- Testing: **Playwright**
+- E2E mit **Playwright/WebKit (Desktop Safari)** sequenziell gegen den vom Benutzer gestarteten Mysteryland-Server ausführen. Für URL, sichtbare Prüfung und Übergabe im installierten Safari gelten die Browser-Vorgaben in [AGENTS.md](../AGENTS.md).
 - API Documentation: **Swagger / OpenAPI**
 
 ---

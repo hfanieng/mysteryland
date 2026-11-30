@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createEventOgImage, eventOgFilePath, eventOgPublicPath, firstEventImage } from './og.ts';
-import { stringList, yamlString } from './render.ts';
+import { readFrontmatter, updateStringFields } from '../lib/frontmatter.ts';
 
 const eventsRoot = './src/content/docs/events';
 
@@ -17,73 +17,6 @@ function eventFiles(dir = eventsRoot): string[] {
       return entry.isFile() && entry.name.endsWith('.mdx') ? [filePath] : [];
     })
     .sort();
-}
-
-function splitFrontmatter(content: string) {
-  const match = content.match(/^---\n([\s\S]*?)\n---\n?/);
-  if (!match) return null;
-
-  return {
-    raw: match[1],
-    body: content.slice(match[0].length),
-    fullMatch: match[0],
-  };
-}
-
-function parseScalar(value: string): unknown {
-  const trimmed = String(value || '').trim();
-  if (!trimmed) return '';
-
-  try {
-    return JSON.parse(trimmed);
-  } catch {
-    return trimmed.replace(/^['"]|['"]$/g, '');
-  }
-}
-
-function parseArray(value: string) {
-  const trimmed = String(value || '').trim();
-  if (!trimmed) return [];
-
-  try {
-    const parsed = JSON.parse(trimmed);
-    return Array.isArray(parsed) ? parsed.map(String) : [String(parsed)];
-  } catch {
-    return trimmed
-      .replace(/^\[|\]$/g, '')
-      .split(',')
-      .map((item) => parseScalar(item))
-      .filter(Boolean);
-  }
-}
-
-function parseFrontmatter(raw: string) {
-  const data: Record<string, unknown> = {};
-
-  for (const line of raw.split('\n')) {
-    const match = line.match(/^([A-Za-z][A-Za-z0-9_-]*):\s*(.*)$/);
-    if (!match) continue;
-
-    const [, key, value] = match;
-    data[key] = value.trim().startsWith('[') ? parseArray(value) : parseScalar(value);
-  }
-
-  return data;
-}
-
-function replaceFrontmatterField(raw: string, key: string, value: string) {
-  const line = `${key}: ${yamlString(value)}`;
-  const pattern = new RegExp(`^${key}:.*$`, 'm');
-
-  if (pattern.test(raw)) return raw.replace(pattern, line);
-
-  const lines = raw.split('\n');
-  const insertAfter = key === 'ogImage'
-    ? Math.max(lines.findIndex((item) => item.startsWith('asin:')), lines.findIndex((item) => item.startsWith('price:')))
-    : lines.findIndex((item) => item.startsWith('title:'));
-  const index = insertAfter >= 0 ? insertAfter + 1 : lines.length;
-  lines.splice(index, 0, line);
-  return lines.join('\n');
 }
 
 function eventDateFromFile(filePath: string, data: Record<string, unknown>) {
@@ -120,7 +53,8 @@ function knownText(value: unknown) {
 }
 
 function listText(value: unknown) {
-  return stringList(value).filter((item) => !['TBA', '-'].includes(item));
+  const items = Array.isArray(value) ? value : String(value ?? '').split(',');
+  return [...new Set(items.map(knownText).filter(Boolean))];
 }
 
 function joinGermanList(items: unknown) {
@@ -193,15 +127,14 @@ function isWeakDescription(value: unknown) {
 }
 
 async function updateEvent(filePath: string, { write }: { write: boolean }) {
-  const content = fs.readFileSync(filePath, 'utf8');
-  const frontmatter = splitFrontmatter(content);
+  const frontmatter = readFrontmatter(filePath);
   if (!frontmatter) return { filePath, skipped: 'missing frontmatter' };
 
-  const data = parseFrontmatter(frontmatter.raw);
+  const { data } = frontmatter;
   const eventDate = eventDateFromFile(filePath, data);
   if (!eventDate) return { filePath, skipped: 'missing event date' };
 
-  let nextRaw = frontmatter.raw;
+  const updates: Record<string, string> = {};
   const changes = [];
   const expectedOgImage = eventOgPublicPath(eventDate);
   const currentOgImage = knownText(data.ogImage);
@@ -212,20 +145,20 @@ async function updateEvent(filePath: string, { write }: { write: boolean }) {
     if (write && !fs.existsSync(targetOgImage)) {
       await createEventOgImage({ eventDate, sourceImage });
     }
-    nextRaw = replaceFrontmatterField(nextRaw, 'ogImage', expectedOgImage);
+    updates.ogImage = expectedOgImage;
     changes.push(fs.existsSync(targetOgImage) || write ? 'ogImage' : 'ogImage target missing');
   } else if (!currentOgImage) {
-    nextRaw = replaceFrontmatterField(nextRaw, 'ogImage', '/apple-touch-icon.png');
+    updates.ogImage = '/apple-touch-icon.png';
     changes.push('ogImage fallback');
   }
 
   if (isWeakDescription(data.description)) {
-    nextRaw = replaceFrontmatterField(nextRaw, 'description', generatedDescription(data, eventDate));
+    updates.description = generatedDescription(data, eventDate);
     changes.push('description');
   }
 
-  if (write && nextRaw !== frontmatter.raw) {
-    fs.writeFileSync(filePath, `---\n${nextRaw}\n---\n${frontmatter.body}`, 'utf8');
+  if (write && changes.length) {
+    fs.writeFileSync(filePath, updateStringFields(frontmatter, updates), 'utf8');
   }
 
   return { filePath, changes, sourceImage };

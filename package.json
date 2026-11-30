@@ -12,7 +12,7 @@
     "dev": "astro dev",
     "social": "open -a Safari http://localhost:4322/__social/",
     "bilder": "open -a Safari http://localhost:4322/__media-import/",
-    "build": "astro build",
+    "build": "astro build && node scripts/social/check-public-build.ts",
     "preview": "astro preview",
     "astro": "astro",
     "check": "astro check",
@@ -37,13 +37,13 @@
     "event:covers": "node src/scripts/event/localize-album-covers.ts"
   },
   "dependencies": {
-    "@astrojs/preact": "^6.0.5",
+    "@astrojs/preact": "^6.1.6",
     "@astrojs/rss": "^4.0.19",
-    "@astrojs/sitemap": "^3.7.4",
-    "@astrojs/starlight": "^0.42.4",
-    "@hfanieng/ui": "file:vendor/hfanieng-ui-0.6.1.tgz",
+    "@astrojs/sitemap": "^3.7.6",
+    "@astrojs/starlight": "^0.43.2",
+    "@hfanieng/ui": "file:vendor/hfanieng-ui-0.7.8.tgz",
     "@iconify-json/lucide": "^1.2.111",
-    "astro": "^7.3.5",
+    "astro": "^7.4.13",
     "astro-icon": "^1.1.5",
     "glightbox": "^3.3.1",
     "preact": "^10.29.7",
@@ -51,8 +51,8 @@
     "yaml": "^2.9.0"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
-    "@astrojs/markdown-remark": "^7.3.1",
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/markdown-remark": "^7.3.10",
     "@playwright/test": "^1.63.0",
     "@types/node": "^26.1.1",
     "patch-package": "^8.0.1",

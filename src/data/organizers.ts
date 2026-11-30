@@ -41,6 +41,7 @@ const organizerUrls = new Map([
   ['Concert Team Düsseldorf', 'https://www.concertteam.de/'],
   ['Concertteam NRW', 'https://www.concertteam.de/'],
   ['Kingstar GmbH', 'https://www.kingstar-music.com/'],
+  ['KKT', 'https://kkt.berlin/'],
   ['STP HAMBURG KONZERTE GmbH', 'https://hamburgkonzerte.de/'],
 ].map(([name, url]) => [normalize(name), url]));
 

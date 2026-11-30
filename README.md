@@ -1,6 +1,6 @@
 # Mysteryland
 
-[![CI](https://github.com/wearesolutionarchitects/mysteryland/actions/workflows/ci.yml/badge.svg)](https://github.com/wearesolutionarchitects/mysteryland/actions/workflows/ci.yml)
+[![CI](https://github.com/hfanieng/mysteryland/actions/workflows/ci.yml/badge.svg)](https://github.com/hfanieng/mysteryland/actions/workflows/ci.yml)
 [![Website](https://img.shields.io/badge/Website-mysteryland.biz-0b7285)](https://mysteryland.biz)
 [![License: MIT](https://img.shields.io/badge/Code-MIT-2f9e44.svg)](./LICENSE)
 
@@ -28,7 +28,7 @@ Das Repository dokumentiert nicht nur das Ergebnis auf [mysteryland.biz](https:/
 | Inhalte | MDX Content Collections mit Schema-Validierung |
 | Medien | Sharp, EXIF-Metadaten und lokale Bildbestände |
 | SEO | Zentrale Metadaten, Event JSON-LD, Sitemap und Open Graph |
-| Automatisierung | Node.js-ESM-Skripte und GitHub Actions |
+| Automatisierung | TypeScript-ES-Module unter Node.js 26 und GitHub Actions |
 | Qualität | Astro Check, TypeScript, Node Test Runner und Produktions-Build |
 | Betrieb | Verifiziertes SSH-Release-Deployment nach `main` |
 
@@ -72,7 +72,7 @@ npm run test:e2e:ui
 Die sichtbare Prüfung erfolgt in Apple Safari auf macOS. Die geprüfte Seite bleibt
 zur Übergabe in einem separaten Safari-Tab geöffnet.
 
-Playwright verwendet sein eigenes WebKit. `test:e2e:ui` öffnet die
+Playwright verwendet sein eigenes WebKit mit dem Profil Desktop Safari. `test:e2e:ui` öffnet die
 Playwright-Oberfläche, `test:e2e:debug` den Inspector mit sichtbarem WebKit.
 `test:e2e` startet den automatisierten Lauf.
 Die Tests laufen sequenziell; Fehlerartefakte liegen in `test-results/`, der Bericht
@@ -80,9 +80,10 @@ in `playwright-report/`. Beide Verzeichnisse sind vom Commit ausgeschlossen.
 
 ### Gemeinsame UI aus Heiko
 
-Mysteryland konsumiert `@hfanieng/ui` 0.6.1 als versioniertes Archiv unter
-`vendor/hfanieng-ui-0.6.1.tgz`. Quelle: `heiko/packages/ui` im Commit
-`b605616f` (committed Stand, ohne die lokalen Änderungen für 0.6.2).
+Mysteryland verwendet `@hfanieng/ui` 0.7.8 aus dem lokalen Heiko-Arbeitsbaum.
+Das Archiv `vendor/hfanieng-ui-0.7.8.tgz` enthält auch die beim Packen offenen
+Änderungen an `EditDialog.astro` und `searchableSelect.ts`. Die Social-Werkstatt
+verwendet die gemeinsamen Formular-, Button- und Fokusstile des Pakets.
 Das Archiv und die Lockdatei gehören zusammen ins Repository; `npm ci` benötigt
 keinen benachbarten Heiko-Checkout. Änderungen an gemeinsamen Komponenten erfolgen
 im Heiko-Repo, anschließend wird ein neues versioniertes Paket übernommen.
@@ -97,7 +98,7 @@ Die Starlight-Anpassungen liegen in `src/styles/custom.css`.
 Vorausgesetzt werden Node.js 26 oder neuer und npm 11 oder neuer. Für den Foto-Workflow wird zusätzlich `exiftool` benötigt.
 
 ```bash
-git clone https://github.com/wearesolutionarchitects/mysteryland.git
+git clone https://github.com/hfanieng/mysteryland.git
 cd mysteryland
 npm ci
 npm run dev
@@ -114,6 +115,8 @@ Die folgende Übersicht umfasst alle Skripte aus [`package.json`](./package.json
 | Kommando | Zweck |
 | --- | --- |
 | `npm run dev` | Lokalen Entwicklungsserver starten |
+| `npm run social` | Lokale Social-Werkstatt in Safari öffnen |
+| `npm run bilder` | Lokalen Bildimport in Safari öffnen |
 | `npm run build` | Produktionsversion nach `dist/` bauen |
 | `npm run preview` | Den Produktions-Build lokal anzeigen |
 | `npm run astro -- --help` | Astro-CLI und ihre Optionen anzeigen |
@@ -141,6 +144,11 @@ Die folgende Übersicht umfasst alle Skripte aus [`package.json`](./package.json
 | `npm run event:outbox -- YYYY-MM-DD` | Event-Outbox für die weitere Verarbeitung vorbereiten |
 | `npm run event:social -- YYYY-MM-DD` | Plattformspezifische Social-Media-Texte und Bilder erzeugen |
 
+Die [lokale Social-Werkstatt](docs/01-scripts/social-workspace.md) unter
+`http://localhost:4322/__social/` unterstützt getrennte Ankündigungen und Rückblicke,
+Medienvorschau, Kuration, Freigabe und die Übergabe an Safari. Sie ist ausschließlich
+im Dev-Server verfügbar; ihre lokalen Daten werden nicht mit mysteryland.biz veröffentlicht.
+
 ### Betrieb und GitHub
 
 | Kommando | Zweck |
@@ -165,7 +173,7 @@ Apple Fotos ──► Galerie-Inbox ──► Medienimport ┤
                                               └─► prüfen, bauen, veröffentlichen
 ```
 
-Ein neues Event beginnt im strukturierten [Event-Issue-Formular](https://github.com/wearesolutionarchitects/mysteryland/issues/new?template=02-neues-event.yml). Dabei gilt verbindlich: ein Issue entspricht genau einem Event. Nach Anlage der Event-MDX unterstützt der lokale Assistent die nachgelagerten Medien- und Veröffentlichungsschritte:
+Ein neues Event beginnt im strukturierten [Event-Issue-Formular](https://github.com/hfanieng/mysteryland/issues/new?template=02-neues-event.yml). Dabei gilt verbindlich: ein Issue entspricht genau einem Event. Nach Anlage der Event-MDX unterstützt der lokale Assistent die nachgelagerten Medien- und Veröffentlichungsschritte:
 
 ```bash
 npm run event
@@ -233,7 +241,7 @@ Die [GitHub-Dokumentation zu Cache-Grenzen](https://docs.github.com/en/actions/r
 
 Arbeit wird über strukturierte GitHub Issues, präfixierte Steuerungslabels und Pull Requests nachvollziehbar gemacht. Die kanonische Labeldefinition liegt im Repository und kann idempotent synchronisiert werden. Das vorgesehene Zusammenspiel von Labels, GitHub Projects und künftigen Actions ist in der [GitHub-Planungsdokumentation](./docs/01-scripts/github-planning.md) beschrieben.
 
-Fehlerberichte und konkrete Verbesserungsvorschläge sind als [GitHub Issue](https://github.com/wearesolutionarchitects/mysteryland/issues/new/choose) willkommen. Pull Requests sollten fokussiert bleiben und `npm run verify` erfolgreich durchlaufen.
+Fehlerberichte und konkrete Verbesserungsvorschläge sind als [GitHub Issue](https://github.com/hfanieng/mysteryland/issues/new/choose) willkommen. Pull Requests sollten fokussiert bleiben und `npm run verify` erfolgreich durchlaufen.
 
 ## Lizenz und Inhalte
 
