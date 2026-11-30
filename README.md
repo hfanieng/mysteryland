@@ -140,14 +140,12 @@ Die folgende Übersicht umfasst alle Skripte aus [`package.json`](./package.json
 | `npm run event:covers` | Vorhandene externe Amazon-Cover lokalisieren und die Verweise aktualisieren |
 | `npm run event:outbox -- YYYY-MM-DD` | Event-Outbox für die weitere Verarbeitung vorbereiten |
 | `npm run event:social -- YYYY-MM-DD` | Plattformspezifische Social-Media-Texte und Bilder erzeugen |
-| `npm run artist:sync` | Künstlerprofile und Statistiken synchronisieren |
 
 ### Betrieb und GitHub
 
 | Kommando | Zweck |
 | --- | --- |
 | `npm run deploy:ssh` | SSH-Release-Deployment mit konfiguriertem Ziel und Zugang ausführen |
-| `npm run script:github:create-labels` | Kanonische GitHub-Labels synchronisieren |
 
 Die granularen `event:*`-Kommandos bleiben bewusst erhalten. Sie können direkt, aus dem Assistenten oder später aus weiteren Automationen aufgerufen werden.
 

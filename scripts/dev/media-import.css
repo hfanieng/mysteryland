@@ -46,8 +46,17 @@ button:not(:disabled):hover { border-color: var(--accent); }
   margin-block: 0.5rem;
 }
 
-.files img { display: block; object-fit: contain; border-radius: 0.25rem; }
+.files img { display: block; align-self: start; object-fit: contain; border-radius: 0.25rem; }
 .file-details { display: grid; gap: 0.15rem; overflow-wrap: anywhere; }
 .file-details span { font-size: 0.9rem; color: var(--muted); }
+.metadata:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  gap: 0.2rem 0.85rem;
+  margin: 0.4rem 0 0;
+  font-size: 0.9rem;
+}
+.metadata dt { font-weight: 600; }
+.metadata dd { margin: 0; white-space: pre-wrap; }
 .skipped .file-details span { color: var(--accent); }
 #changes { overflow-wrap: anywhere; }

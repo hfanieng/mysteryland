@@ -13,18 +13,6 @@ Labels für die Arbeitssteuerung verwenden ein Präfix. Pro Dimension soll ein I
 
 Die bestehenden Künstler-, Orts- und Venue-Labels bleiben als fachliche Filter erhalten. Neue Automationen sollen sich jedoch nur auf die präfixierten Steuerungslabels verlassen.
 
-## Labels synchronisieren
-
-`src/scripts/github/labels-data.json` ist die kanonische Quelle. Der Sync ist idempotent: bestehende Labels werden aktualisiert, fehlende angelegt.
-
-Lokal mit authentifizierter GitHub CLI:
-
-```bash
-npm run script:github:create-labels
-```
-
-Alternativ lässt sich die Action `Labels` manuell über `workflow_dispatch` starten. Sie benötigt nur das bereitgestellte `GITHUB_TOKEN` mit Schreibrecht für Issues.
-
 ## Empfohlenes Project-Setup
 
 Ein organisationsweites Project sollte Issues und Pull Requests aus diesem Repository aufnehmen. Sinnvolle Felder sind `Status`, `Priority`, `Type`, `Area`, `Event date` und `Event stage`.
@@ -45,7 +33,7 @@ Damit bleiben die Verantwortlichkeiten klar:
 
 - Das Issue ist die kanonische Planungs- und Intake-Einheit.
 - Die MDX-Datei ist die kanonische veröffentlichte Inhaltsquelle.
-- `src/scripts/event/render.mjs` bleibt die zentrale Ausgabe-Logik.
+- `src/scripts/event/render.ts` bleibt die zentrale Ausgabe-Logik.
 - Nachgelagerte Skripte ergänzen nur ihren jeweiligen Bereich.
 - Eine spätere Action darf die Event-MDX aus dem Issue erzeugen, soll aber keine zweite Render-Implementierung enthalten.
 

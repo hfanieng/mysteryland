@@ -1,6 +1,6 @@
 import { getCollection } from 'astro:content';
-import { ticketPriceCents } from '../scripts/lib/ticket-prices.mjs';
-import { isFutureEvent, upcomingEvents } from '../scripts/lib/upcoming-events.mjs';
+import { ticketPriceCents } from '../scripts/lib/ticket-prices.ts';
+import { isFutureEvent, upcomingEvents } from '../scripts/lib/upcoming-events.ts';
 
 const normalize = (name: string) => name.normalize('NFC').trim().toLocaleLowerCase('de-DE');
 const dateFormat = new Intl.DateTimeFormat('de-DE', {

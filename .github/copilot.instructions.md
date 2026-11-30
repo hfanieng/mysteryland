@@ -30,7 +30,7 @@ This project follows a structured and modular development approach with a focus 
 - `canonicalUrl` folgt dem Muster `/events/YYYY/YYYY-MM-DD/`.
 - `src/components/EventSeo.astro` rendert JSON-LD aus dem Frontmatter. Änderungen am Frontmatter-Schema müssen mit dieser Komponente und `src/content.config.ts` konsistent bleiben.
 - Jedes neue Event beginnt mit genau einem strukturierten GitHub Issue aus `02-neues-event.yml`; ein Issue darf nicht mehrere Events bündeln.
-- Neue Event-MDX-Dateien sollen die strukturierten Issue-Daten und den zentralen Renderer `src/scripts/event/render.mjs` verwenden oder an dessen Ausgabeformat angelehnt werden.
+- Neue Event-MDX-Dateien sollen die strukturierten Issue-Daten und den zentralen Renderer `src/scripts/event/render.ts` verwenden oder an dessen Ausgabeformat angelehnt werden.
 - Das OG-Bild wird nach Anlage der Event-MDX über `npm run event:og -- YYYY-MM-DD` erzeugt.
 
 ## Artist Content
@@ -40,7 +40,7 @@ This project follows a structured and modular development approach with a focus 
 - Das minimale Artist-Frontmatter nutzt `title`, `description`, `artistName`, `artistType`, `aliases`, `origin`, `country`, `artistStatus`, `website`, `musicbrainzId`, `wikidataId`, `canonicalUrl`, `tags`.
 - `website` ist die offizielle externe Artist-URL. Nicht automatisch aus Slugs ableiten.
 - Unbekannte Artist-Informationen werden mit `TBA` gepflegt, nicht geraten.
-- Fehlende Artist-Profile werden mit `npm run artist:sync` aus `artist`, `support` und `guest` der Event-MDX-Dateien erzeugt.
+- Künstlerprofile werden bei Bedarf in `src/content/docs/artists/` gepflegt.
 - Manuell gepflegte Artist-Seiten sollen nicht durch Skripte überschrieben werden.
 - Support-Links in `EventFacts` zeigen auf offizielle externe URLs. Interne Artist-Seiten bleiben davon getrennt und werden später für Menüs und Statistikseiten verwendet.
 
