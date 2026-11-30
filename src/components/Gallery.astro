@@ -53,15 +53,21 @@ const withCaptions = withStructuredCaptions || images.some(({ caption }) => Bool
   margin-top: 1.5rem;
   padding: 1rem;
 }
-.gallery a {
+.gallery__item {
   aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: var(--radius-medium);
 }
+.gallery__item > .glightbox {
+  display: block;
+}
+.gallery:not(.gallery--captioned) .glightbox {
+  height: 100%;
+}
 .gallery--captioned {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
 }
-.gallery--captioned a {
+.gallery--captioned .gallery__item {
   aspect-ratio: auto;
   background: var(--sl-color-gray-6);
   border: 1px solid var(--sl-color-gray-5);
@@ -69,10 +75,9 @@ const withCaptions = withStructuredCaptions || images.some(({ caption }) => Bool
   display: flex;
   flex-direction: column;
   margin: 0;
-  text-decoration: none;
 }
-.gallery--captioned a:hover,
-.gallery--captioned a:focus-visible {
+.gallery--captioned .gallery__item:hover,
+.gallery--captioned .gallery__item:focus-within {
   border-color: var(--sl-color-text-accent);
 }
 .gallery--captioned .gallery__caption {
@@ -99,7 +104,9 @@ const withCaptions = withStructuredCaptions || images.some(({ caption }) => Bool
   display: flex;
   align-items: center;
   gap: 0.35rem;
+  width: fit-content;
   margin-top: 0.3rem;
+  color: inherit;
   font-size: 0.875em;
 }
 .gallery__credit svg {
@@ -141,26 +148,28 @@ const withCaptions = withStructuredCaptions || images.some(({ caption }) => Bool
     const captionClass = `${galleryId}-caption-${index}`;
     const structuredCaption = Boolean(img.captionParts?.length || img.credit);
     return (
-      <a
-        href={img.lightboxSrc}
-        class="glightbox"
-        data-gallery={galleryId}
-        data-type="image"
-        data-title={structuredCaption && (img.captionParts?.length || img.caption) ? undefined : img.title || img.alt}
-        data-description={structuredCaption ? `.${captionClass}` : undefined}
-        data-index={index}
-      >
-        <Image
-          src={img.thumbnail || img.src}
-          alt={img.alt}
-          class:list={[`fit-${img.fit || 'cover'}`]}
-          widths={[300, 600, 900]}
-          sizes="(max-width: 600px) 100vw, 600px"
-          format="webp"
-          quality={78}
-          loading="lazy"
-          fetchpriority="auto"
-        />
+      <div class="gallery__item">
+        <a
+          href={img.lightboxSrc}
+          class="glightbox"
+          data-gallery={galleryId}
+          data-type="image"
+          data-title={structuredCaption && (img.captionParts?.length || img.caption) ? undefined : img.title || img.alt}
+          data-description={structuredCaption ? `.${captionClass}` : undefined}
+          data-index={index}
+        >
+          <Image
+            src={img.thumbnail || img.src}
+            alt={img.alt}
+            class:list={[`fit-${img.fit || 'cover'}`]}
+            widths={[300, 600, 900]}
+            sizes="(max-width: 600px) 100vw, 600px"
+            format="webp"
+            quality={78}
+            loading="lazy"
+            fetchpriority="auto"
+          />
+        </a>
         {structuredCaption ? (
           <span class:list={['gallery__caption', captionClass]}>
             {img.caption && <span>{img.caption}</span>}
@@ -173,14 +182,14 @@ const withCaptions = withStructuredCaptions || images.some(({ caption }) => Bool
               ))}
             </span>}
             {img.credit && (
-              <span class="gallery__credit">
+              <a class="gallery__credit" href="https://fanieng.com/">
                 <Icon name="lucide:camera" size={16} role="img" aria-label="Foto" />
                 {img.credit.creator}
-              </span>
+              </a>
             )}
           </span>
         ) : img.caption && <span class="gallery__caption">{img.caption}</span>}
-      </a>
+      </div>
     );
   })}
   <GalleryLightboxIsland galleryId={galleryId} fullDescription={withStructuredCaptions} client:only="preact" />
