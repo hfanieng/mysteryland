@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Bildimport · Mysteryland</title>
+    <link rel="stylesheet" href="/__media-import/page.css">
+    <script type="module" src="/__media-import/page.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Bildimport</h1>
+        <p>Lege JPG-, PNG- oder WebP-Dateien in <code>src/content/gallery/inbox/</code> ab. Prüfe die Zielpfade und verschiebe die Bilder anschließend in die datierten Galerieordner.</p>
+        <div class="actions">
+          <button type="button" id="refresh">Vorschau aktualisieren</button>
+          <button type="button" id="import" class="primary" disabled>Bilder importieren</button>
+        </div>
+      </header>
+      <p id="notice" role="status">Inbox wird geprüft …</p>
+      <section id="result" aria-labelledby="result-title" hidden>
+        <h2 id="result-title">Letzter Import</h2>
+        <ul id="changes"></ul>
+      </section>
+      <section aria-labelledby="inbox-title">
+        <h2 id="inbox-title">Inbox</h2>
+        <ul id="files" class="files" role="list"></ul>
+      </section>
+      <template id="row">
+        <li>
+          <img loading="lazy" alt="" width="76" height="60">
+          <div class="file-details">
+            <strong data-field="name"></strong>
+            <code data-field="target"></code>
+            <span data-field="status"></span>
+          </div>
+        </li>
+      </template>
+    </main>
+  </body>
+</html>

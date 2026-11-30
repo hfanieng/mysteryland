@@ -5,6 +5,7 @@ import sitemap from '@astrojs/sitemap';
 import starlight from '@astrojs/starlight';
 import icon from 'astro-icon';
 import path from 'path';
+import mediaImportDevPlugin from './scripts/dev/media-import.mjs';
 
 // https://astro.build/config
 export default defineConfig({
@@ -39,6 +40,7 @@ export default defineConfig({
                 './src/styles/token.css',
                 './src/styles/custom.css',
             ],
+            routeMiddleware: './src/artist-route-data.ts',
             components: {
                 Head: './src/components/Head.astro',
                 PageTitle: './src/components/PageTitle.astro',
@@ -350,6 +352,7 @@ export default defineConfig({
         }),
     ],
     vite: {
+        plugins: [mediaImportDevPlugin()],
         server: { strictPort: true },
         resolve: {
             alias: {

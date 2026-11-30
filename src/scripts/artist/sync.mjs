@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { canonicalVenue } from '../../data/venues.mjs';
-import { isFutureEvent } from '../lib/upcoming-events.mjs';
+import { ticketPriceCents } from '../lib/ticket-prices.mjs';
 
 const eventsRoot = process.env.EVENTS_ROOT || './src/content/docs/events';
 const artistsRoot = process.env.ARTISTS_ROOT || './src/content/docs/artists';
@@ -244,13 +244,15 @@ for (const filePath of walkMdxFiles(eventsRoot)) {
   const headliner = creditedArtists.length === 1
     ? slugify(creditedArtists[0])
     : creditedArtists.map(slugify).find((slug) => slug === eventName);
-  const scheduled = scalarValue(frontmatterValue(data, 'status')) === 'scheduled'
-    || isFutureEvent(scalarValue(frontmatterValue(data, 'pubDate')), now);
-  const purchaseConfirmed = frontmatterValue(data, 'ticketPurchased') === 'true';
   const price = scalarValue(frontmatterValue(data, 'price'));
-  if (headliner && (!scheduled || purchaseConfirmed) && /^\d+(?:\.\d+)?$/.test(price)) {
-    const cents = Math.round(Number(price) * 100);
-    if (Number.isSafeInteger(cents)) {
+  if (headliner && /^\d+(?:\.\d+)?$/.test(price)) {
+    const cents = ticketPriceCents({
+      price: Number(price),
+      status: scalarValue(frontmatterValue(data, 'status')),
+      pubDate: scalarValue(frontmatterValue(data, 'pubDate')),
+      ticketPurchased: frontmatterValue(data, 'ticketPurchased') === 'true',
+    }, now);
+    if (cents !== undefined) {
       ticketTotals.set(headliner, (ticketTotals.get(headliner) ?? 0) + cents);
     }
   }

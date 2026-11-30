@@ -5,6 +5,7 @@ sidebar:
 displayTitle: "Rammstein"
 subtitle: "Olympiastadion · Berlin · 22. Juni 2019"
 description: "Eventbericht über das Konzert von Rammstein auf der European Stadium Tour in Olympiastadion in Berlin am 22. Juni 2019."
+status: "completed"
 pubDate: 2019-06-22
 country: "Deutschland"
 city: "Berlin"
@@ -27,6 +28,8 @@ tags:
   - "Konzert"
 ---
 import { LinkCard } from '@astrojs/starlight/components';
+import Gallery from '@components/Gallery.astro';
+import ticketFront from '../../../gallery/2019/06/22/2019-06-22_00-00-00.jpg';
 
 ## Details
 
@@ -38,11 +41,17 @@ import { LinkCard } from '@astrojs/starlight/components';
 
 ## Bilder
 
+<Gallery
+    images={[
+        { src: ticketFront, alt: "Ticketvorderseite für Rammstein am 22. Juni 2019 im Berliner Olympiastadion", title: "Ticketvorderseite", fit: "contain" },
+    ]}
+/>
+
 ## Konzertbericht
 
 Am 22. Juni 2019 spielten **Rammstein** auf der **European Stadium Tour** im Berliner Olympiastadion. Der Termin steht für die große Stadionphase der Band und bildet im Archiv den früheren Bezugspunkt vor dem späteren Konzert in Gelsenkirchen.
 
-Das Olympiastadion als Venue und die Produktion dieser Tour machen die Seite zu einem wichtigen Rammstein-Event im Archiv. Auch ohne eigene Galerie sind Datum, Venue, Tour und Albumbezug für die Entity-Struktur der Seite relevant.
+Das Olympiastadion als Venue und die Produktion dieser Tour machen die Seite zu einem wichtigen Rammstein-Event im Archiv.
 
 **Duo Jatekok** eröffnete den Abend mit Rammstein-Stücken in Klavierarrangements. Den Auftritt dokumentieren der [archivierte Rückblick des Olympiastadions](https://web.archive.org/web/20260518091642/https://olympiastadion.berlin/de/neuigkeiten/rasant-riesig-rammstein/) und die [Terminliste des Duos](https://duojatekok.com/concerts/).
 

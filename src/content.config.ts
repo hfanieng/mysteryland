@@ -25,6 +25,7 @@ const docsCollection = defineCollection({
       performingAs: z.string().optional(),
       artistName: z.string().optional(),
       artistPage: z.string().optional(),
+      artistArchive: z.boolean().optional(),
       artistType: z.enum(['Band', 'Solo', 'Projekt', 'Person', 'TBA']).optional(),
       aliases: z.array(z.string()).optional(),
       members: z.array(z.string()).optional(),

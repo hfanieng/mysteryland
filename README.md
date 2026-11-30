@@ -49,7 +49,7 @@ Server übernehmen die neue Zuordnung erst nach einem Neustart durch den Benutze
 
 ## Lokaler Einstieg
 
-### Sichtbare Chrome-Prüfung mit Playwright
+### Safari-Prüfung und Playwright-E2E
 
 Den Dev-Server startet der Benutzer mit `npm run dev`. Playwright startet keinen
 eigenen Server. Standardziel ist `http://localhost:4322`. Bei einer ausdrücklich abweichenden
@@ -57,20 +57,24 @@ Server-URL kann `PLAYWRIGHT_BASE_URL` das Ziel überschreiben.
 
 ```sh
 # macOS / Linux: URL durch die Ausgabe des eigenen Dev-Servers ersetzen
+npx playwright install webkit
 export PLAYWRIGHT_BASE_URL=http://localhost:4322
 npm run test:e2e:ui
 ```
 
 ```powershell
 # Windows PowerShell
+npx playwright install webkit
 $env:PLAYWRIGHT_BASE_URL = 'http://localhost:4322'
 npm run test:e2e:ui
 ```
 
-Google Chrome muss installiert sein. `test:e2e:ui` öffnet die Playwright-Oberfläche;
-`test:e2e:debug` führt die Tests mit sichtbarem Chrome und Inspector schrittweise
-aus. Zusätzlich die Eventseite im normalen Chrome geöffnet lassen, um die Website
-auch nach Testende nachvollziehen zu können. `test:e2e` ist der automatisierte Lauf.
+Die sichtbare Prüfung erfolgt in Apple Safari auf macOS. Die geprüfte Seite bleibt
+zur Übergabe in einem separaten Safari-Tab geöffnet.
+
+Playwright verwendet sein eigenes WebKit. `test:e2e:ui` öffnet die
+Playwright-Oberfläche, `test:e2e:debug` den Inspector mit sichtbarem WebKit.
+`test:e2e` startet den automatisierten Lauf.
 Die Tests laufen sequenziell; Fehlerartefakte liegen in `test-results/`, der Bericht
 in `playwright-report/`. Beide Verzeichnisse sind vom Commit ausgeschlossen.
 
@@ -175,7 +179,11 @@ Eine vollständige Beschreibung der einzelnen Schritte und der erwarteten Event-
 
 ### Neue Bilder aus der Inbox importieren
 
-Exportierte JPG/JPEG-, PNG- oder WebP-Dateien werden in [`src/content/gallery/inbox/`](./src/content/gallery/inbox/) abgelegt. Für den Import muss `exiftool` verfügbar sein. Anschließend im Repository-Hauptverzeichnis ausführen:
+Exportierte JPG/JPEG-, PNG- oder WebP-Dateien werden in [`src/content/gallery/inbox/`](./src/content/gallery/inbox/) abgelegt. Für den Import muss `exiftool` verfügbar sein.
+
+Im laufenden lokalen Dev-Server öffnet der [Bildimport](http://localhost:4322/__media-import/) die Inbox mit Bildvorschauen, Zielpfaden und Hinweisen zu Konflikten. „Bilder importieren“ verschiebt alle Dateien, die in der Vorschau als bereit markiert sind. Der Bildimport ist nur auf localhost verfügbar.
+
+Alternativ im Repository-Hauptverzeichnis ausführen:
 
 ```bash
 npm run event:media

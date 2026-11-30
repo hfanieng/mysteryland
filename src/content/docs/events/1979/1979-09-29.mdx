@@ -25,6 +25,7 @@ import { Card, LinkCard } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
+import wehringhausenPhoto from '../../../gallery/1979/1979-09-29/1979-09-29_20-00-00.jpg';
 import albumB0000084XP from '../../../gallery/cover/B0000084XP.jpg';
 
 <EventFacts
@@ -48,9 +49,13 @@ mit großartigen Bands - damals noch playpback - meine Leidenschaft für Live-Ko
 
 ## Galerie
 
+<Gallery images={[
+    { src: wehringhausenPhoto, alt: "Extrabreit beim Stadtteilfest in Hagen-Wehringhausen 1979", title: "Extrabreit in Hagen-Wehringhausen, 1979", fit: "contain" },
+]} />
+
 <LinkCard 
-    title="Externe Quelle"
-    href="http://www.fuchs-soest.de/breitlinge/blog/?page_id=6"
+    title="Historische Aufnahmen von Thomas Brune auf der Extrabreit-Fanpage"
+    href="https://www.fuchs-soest.de/breitlinge/blog/?page_id=6"
 />
 
 ## Setlist
