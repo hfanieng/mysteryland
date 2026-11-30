@@ -7,9 +7,10 @@ type GalleryLightbox = {
 
 interface Props {
   galleryId: string;
+  fullDescription?: boolean;
 }
 
-export default function GalleryLightboxIsland({ galleryId }: Props) {
+export default function GalleryLightboxIsland({ galleryId, fullDescription }: Props) {
   useEffect(() => {
     const gallery = document.getElementById(galleryId);
     if (!gallery) return;
@@ -22,12 +23,13 @@ export default function GalleryLightboxIsland({ galleryId }: Props) {
       openEffect: 'zoom',
       closeEffect: 'fade',
       slideEffect: 'slide',
+      ...(fullDescription ? { moreLength: 0 } : {}),
     }) as GalleryLightbox;
 
     return () => {
       lightbox.destroy();
     };
-  }, [galleryId]);
+  }, [galleryId, fullDescription]);
 
   return null;
 }

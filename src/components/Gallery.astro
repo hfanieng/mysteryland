@@ -1,10 +1,17 @@
 ---
 // src/components/Gallery.astro
 import { Image, getImage, type LocalImageProps } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
 import 'glightbox/dist/css/glightbox.min.css';
 import GalleryLightboxIsland from './GalleryLightboxIsland';
 
 type ImportedImage = Exclude<LocalImageProps['src'], Promise<unknown>>;
+
+interface CaptionPart {
+  icon?: string;
+  label?: string;
+  value?: string;
+}
 
 interface GalleryImage {
   src: ImportedImage;
@@ -12,12 +19,14 @@ interface GalleryImage {
   alt: string;
   title?: string;
   caption?: string;
+  captionParts?: CaptionPart[];
   fit?: 'cover' | 'contain';
 }
 
 const { images = [] } = Astro.props as { images?: GalleryImage[] };
 const galleryId = `gallery-${crypto.randomUUID()}`;
-const withCaptions = images.some(({ caption }) => Boolean(caption));
+const withStructuredCaptions = images.some(({ captionParts }) => Boolean(captionParts?.length));
+const withCaptions = withStructuredCaptions || images.some(({ caption }) => Boolean(caption));
 
 const galleryImages = await Promise.all(images.map(async (img) => {
   const lightbox = await getImage({
@@ -72,6 +81,20 @@ const galleryImages = await Promise.all(images.map(async (img) => {
   margin: 0;
   padding: 0.55rem 0.7rem;
 }
+.gallery__caption-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.65rem;
+}
+.gallery__caption-part {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.gallery__caption-part svg {
+  flex: none;
+}
 .gallery img {
   display: block;
   width: 100%;
@@ -104,21 +127,44 @@ const galleryImages = await Promise.all(images.map(async (img) => {
 </style>
 
 <div id={galleryId} class:list={['gallery', { 'gallery--captioned': withCaptions }]} data-gallery-id={galleryId}>
-  {galleryImages.map((img, index) => (
-    <a href={img.lightboxSrc} class="glightbox" data-gallery={galleryId} data-type="image" data-title={img.title || img.alt} data-index={index}>
-      <Image
-        src={img.thumbnail || img.src}
-        alt={img.alt}
-        class:list={[`fit-${img.fit || 'cover'}`]}
-        widths={[300, 600, 900]}
-        sizes="(max-width: 600px) 100vw, 600px"
-        format="webp"
-        quality={78}
-        loading="lazy"
-        fetchpriority="auto"
-      />
-      {img.caption && <span class="gallery__caption">{img.caption}</span>}
-    </a>
-  ))}
-  <GalleryLightboxIsland galleryId={galleryId} client:only="preact" />
+  {galleryImages.map((img, index) => {
+    const captionClass = `${galleryId}-caption-${index}`;
+    const structuredCaption = Boolean(img.captionParts?.length);
+    return (
+      <a
+        href={img.lightboxSrc}
+        class="glightbox"
+        data-gallery={galleryId}
+        data-type="image"
+        data-title={structuredCaption ? undefined : img.title || img.alt}
+        data-description={structuredCaption ? `.${captionClass}` : undefined}
+        data-index={index}
+      >
+        <Image
+          src={img.thumbnail || img.src}
+          alt={img.alt}
+          class:list={[`fit-${img.fit || 'cover'}`]}
+          widths={[300, 600, 900]}
+          sizes="(max-width: 600px) 100vw, 600px"
+          format="webp"
+          quality={78}
+          loading="lazy"
+          fetchpriority="auto"
+        />
+        {structuredCaption ? (
+          <span class:list={['gallery__caption', captionClass]}>
+            <span class="gallery__caption-content">
+              {img.captionParts?.map(({ icon, label, value }) => (
+                <span class="gallery__caption-part">
+                  {icon && <Icon name={icon} size={16} role="img" aria-label={label} />}
+                  {value}
+                </span>
+              ))}
+            </span>
+          </span>
+        ) : img.caption && <span class="gallery__caption">{img.caption}</span>}
+      </a>
+    );
+  })}
+  <GalleryLightboxIsland galleryId={galleryId} fullDescription={withStructuredCaptions} client:only="preact" />
 </div>
