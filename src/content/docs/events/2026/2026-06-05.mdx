@@ -57,6 +57,20 @@ import img2232 from '../../../gallery/2026/06/05/2026-06-05_22-32-19.jpg';
 import img2237 from '../../../gallery/2026/06/05/2026-06-05_22-37-24.jpg';
 import albumB0FHSYHX88 from '../../../gallery/cover/B0FHSYHX88.jpg';
 
+export const ticketCaption = [
+    { icon: 'lucide:calendar', label: 'Datum', value: '05.06.2026' },
+    { icon: 'lucide:ticket', label: 'Preis laut Ticket', value: '196,70 €' },
+    { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '19:30' },
+];
+
+export const photoCaption = (time, exposure, iso, aperture = 'ƒ/1,6') => [
+    { icon: 'lucide:clock', label: 'Aufnahmezeit', value: time },
+    { icon: 'lucide:camera', label: 'Kamera', value: 'Apple iPhone 13' },
+    { icon: 'lucide:aperture', label: 'Blende', value: aperture },
+    { icon: 'lucide:timer', label: 'Belichtungszeit', value: exposure },
+    { icon: 'lucide:gauge', label: 'ISO', value: iso },
+];
+
 <EventFacts
     facts={[
         { icon: 'lucide:calendar-days', label: 'Datum', value: '05.06.2026' },
@@ -89,18 +103,18 @@ Nach über zwei Stunden Unterhaltung blieb vor allem ein Eindruck: Robbie Willia
 
 <Gallery
     images={[
-        { src: img0000, thumbnail: img0000Dark, alt: 'Plakat', title: 'Plakat' },
-        { src: img1930, alt: 'Ticket', title: 'Ticket' },
-        { src: img2040, alt: 'Bühne', title: '20:40' },
-        { src: img2041, alt: 'Bühne', title: '20:41' },
-        { src: img2043, alt: 'Bühne', title: '20:43' },
-        { src: img2100, alt: 'Bühne', title: '21:00' },
-        { src: img2130, alt: 'Bühne', title: '21:30' },
-        { src: img2146, alt: 'Bühne', title: '21:46' },
-        { src: img2200, alt: 'Bühne', title: '22:00' },
-        { src: img2220, alt: 'Bühne', title: '22:20' },
-        { src: img2232, alt: 'Bühne', title: '22:32' },
-        { src: img2237, alt: 'Bühne', title: '22:37' },
+        { src: img1930, alt: 'Ticket', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
+        { src: img2040, alt: 'Bühne', title: '20:40', captionParts: photoCaption('20:40', '1/100 s', '80') },
+        { src: img2041, alt: 'Bühne', title: '20:41', captionParts: photoCaption('20:41', '1/50 s', '80') },
+        { src: img2043, alt: 'Bühne', title: '20:43', captionParts: photoCaption('20:43', '1/118 s', '64') },
+        { src: img2100, alt: 'Bühne', title: '21:00', captionParts: photoCaption('21:00', '1/50 s', '800', 'ƒ/2,4') },
+        { src: img2130, alt: 'Bühne', title: '21:30', captionParts: photoCaption('21:30', '1/60 s', '500') },
+        { src: img2146, alt: 'Bühne', title: '21:46', captionParts: photoCaption('21:46', '1/60 s', '160') },
+        { src: img2200, alt: 'Bühne', title: '22:00', captionParts: photoCaption('22:00', '1/57 s', '200') },
+        { src: img2220, alt: 'Bühne', title: '22:20', captionParts: photoCaption('22:20', '1/50 s', '100') },
+        { src: img2232, alt: 'Bühne', title: '22:32', captionParts: photoCaption('22:32', '1/40 s', '400') },
+        { src: img2237, alt: 'Bühne', title: '22:37', captionParts: photoCaption('22:37', '1/42 s', '160') },
+        { src: img0000, thumbnail: img0000Dark, alt: 'Plakat', title: 'Plakat', caption: 'Plakat' },
     ]}
 />
 
