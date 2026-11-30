@@ -72,6 +72,7 @@ import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
 import YouTubeVideos from '@components/YouTubeVideos.astro';
+import img0000 from '../../../gallery/2026/07/25/2026-07-25_00-00-00.jpg';
 import img1330 from '../../../gallery/2026/07/25/2026-07-25_13-30-00.jpg';
 import img134500 from '../../../gallery/2026/07/25/2026-07-25_13-45-00.jpg';
 import img135807 from '../../../gallery/2026/07/25/2026-07-25_13-58-07.jpg';
@@ -90,6 +91,20 @@ import albumB0CL5KZKG8 from '../../../gallery/cover/B0CL5KZKG8.jpg';
 import albumB0C8WZSC47 from '../../../gallery/cover/B0C8WZSC47.jpg';
 import albumB0CZ3S5TG6 from '../../../gallery/cover/B0CZ3S5TG6.jpg';
 import albumB0FJQCXVJ3 from '../../../gallery/cover/B0FJQCXVJ3.jpg';
+
+export const ticketCaption = [
+    { icon: 'lucide:calendar', label: 'Datum', value: '25.07.2026' },
+    { icon: 'lucide:ticket', label: 'Ticket', value: '106,50 €' },
+    { icon: 'lucide:clock', label: 'Uhrzeit laut Ticket', value: '13:30' },
+];
+
+export const photoCaption = (time, exposure, iso) => [
+    { icon: 'lucide:clock', label: 'Aufnahmezeit', value: time },
+    { icon: 'lucide:camera', label: 'Kamera', value: 'Apple iPhone 13' },
+    { icon: 'lucide:aperture', label: 'Blende', value: 'ƒ/1,6' },
+    { icon: 'lucide:timer', label: 'Belichtungszeit', value: exposure },
+    { icon: 'lucide:gauge', label: 'ISO', value: iso },
+];
 
 <EventFacts
     facts={[
@@ -115,18 +130,19 @@ Nach dieser Erfahrung freue ich mich schon auf das [BOB!Fest 2027](https://www.r
 
 <Gallery
     images={[
-        { src: img1330, alt: 'Ticket', title: 'Ticket' },
-        { src: img134500, alt: 'Running Order', title: 'Running Order' },
-        { src: img135807, alt: 'The Gems', title: '13:58 - The Gems' },
-        { src: img141432, alt: 'The Gems', title: '14:14 - The Gems' },
-        { src: img144529, alt: 'BOB!Fest live um 14:45 Uhr', title: '14:45' },
-        { src: img144710, alt: 'BOB!Fest live um 14:47 Uhr', title: '14:47' },
-        { src: img161830, alt: 'BOB!Fest live um 16:18 Uhr', title: '16:18' },
-        { src: img172609, alt: 'BOB!Fest live um 17:26 Uhr', title: '17:26' },
-        { src: img190526, alt: 'BOB!Fest live um 19:05 Uhr', title: '19:05' },
-        { src: img190936, alt: 'BOB!Fest live um 19:09 Uhr', title: '19:09' },
-        { src: img204138, alt: 'BOB!Fest live um 20:41 Uhr', title: '20:41' },
-        { src: img205124, alt: 'BOB!Fest live um 20:51 Uhr', title: '20:51' },
+        { src: img0000, alt: 'Plakat zum BOB!Fest 2026', title: 'Plakat', caption: 'Plakat' },
+        { src: img1330, alt: 'Ticket', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
+        { src: img135807, alt: 'The Gems', title: '13:58 - The Gems', captionParts: photoCaption('13:58', '1/1096 s', '50') },
+        { src: img141432, alt: 'The Gems', title: '14:14 - The Gems', fit: 'contain', captionParts: photoCaption('14:14', '1/639 s', '50') },
+        { src: img144529, alt: 'Phil Campbell’s Bastard Sons', title: '14:45', captionParts: photoCaption('14:45', '1/347 s', '50') },
+        { src: img144710, alt: 'Phil Campbell’s Bastard Sons', title: '14:47', fit: 'contain', captionParts: photoCaption('14:47', '1/401 s', '50') },
+        { src: img161830, alt: 'Nestor', title: '16:18', captionParts: photoCaption('16:18', '1/392 s', '50') },
+        { src: img172609, alt: 'Beyond The Black', title: '17:26', captionParts: photoCaption('17:26', '1/178 s', '40') },
+        { src: img190526, alt: 'Airbourne', title: '19:05', captionParts: photoCaption('19:05', '1/366 s', '50') },
+        { src: img190936, alt: 'Airbourne', title: '19:09', fit: 'contain', captionParts: photoCaption('19:09', '1/1441 s', '50') },
+        { src: img204138, alt: 'Judas Priest', title: '20:41', fit: 'contain', captionParts: photoCaption('20:41', '1/121 s', '64') },
+        { src: img205124, alt: 'Judas Priest', title: '20:51', captionParts: photoCaption('20:51', '1/121 s', '50') },
+        { src: img134500, alt: 'Running Order', title: 'Running Order', fit: 'contain', caption: 'Running Order' },
     ]}
 />
 
