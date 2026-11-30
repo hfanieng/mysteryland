@@ -22,7 +22,7 @@ canonicalUrl: "/events/1994/1994-03-16/"
 tags: ["€25.00", "1994", "Bielefeld", "Deutschland", "die ärzte", "PC 69", "Tour Tour", "Konzert"]
 ---
 import { Image } from 'astro:assets';
-import { Card, LinkCard } from '@astrojs/starlight/components';
+import { Card } from '@astrojs/starlight/components';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
 import img190000 from '../../../gallery/1994/03/16/1994-03-16_19-00-00.jpg';
@@ -85,8 +85,3 @@ Das Konzert gehört zur **Tour Tour**, also in die Phase nach der Wiedervereinig
         <Image src={albumB000MGAZ2A} alt="die ärzte - Die Bestie in Menschengestalt" width={300} height={300} />
     </a>
 </Card>
-
-<LinkCard
-    title="Mehr Informationen"
-    href="https://fanieng.com/1994/03/16/1994-03-16-die-aerzte-bielefeld-pc-69/"
-/>
