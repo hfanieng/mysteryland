@@ -100,7 +100,7 @@ const withCaptions = withStructuredCaptions || images.some(({ caption }) => Bool
 .gallery__caption-part svg {
   flex: none;
 }
-.gallery__credit {
+a.gallery__credit {
   display: flex;
   align-items: center;
   gap: 0.35rem;
@@ -108,6 +108,10 @@ const withCaptions = withStructuredCaptions || images.some(({ caption }) => Bool
   margin-top: 0.3rem;
   color: inherit;
   font-size: 0.875em;
+  text-decoration: none;
+}
+.gallery__credit > span {
+  color: var(--color-accent);
 }
 .gallery__credit svg {
   flex: none;
@@ -184,7 +188,7 @@ const withCaptions = withStructuredCaptions || images.some(({ caption }) => Bool
             {img.credit && (
               <a class="gallery__credit" href="https://fanieng.com/">
                 <Icon name="lucide:camera" size={16} role="img" aria-label="Foto" />
-                {img.credit.creator}
+                <span>{img.credit.creator}</span>
               </a>
             )}
           </span>
