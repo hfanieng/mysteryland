@@ -45,7 +45,9 @@
     "@iconify-json/lucide": "^1.2.111",
     "astro": "^7.4.13",
     "astro-icon": "^1.1.5",
+    "exifreader": "^4.57.0",
     "glightbox": "^3.3.1",
+    "node-webpmux": "^3.2.1",
     "preact": "^10.29.7",
     "sharp": "^0.34.1",
     "yaml": "^2.9.0"

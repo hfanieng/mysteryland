@@ -4,6 +4,7 @@ import { Image, getImage, type LocalImageProps } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
 import 'glightbox/dist/css/glightbox.min.css';
 import GalleryLightboxIsland from './GalleryLightboxIsland';
+import { eventPhotoFile, readPhotoCreditFile } from '../lib/photo-credit.ts';
 
 type ImportedImage = Exclude<LocalImageProps['src'], Promise<unknown>>;
 
@@ -25,22 +26,21 @@ interface GalleryImage {
 
 const { images = [] } = Astro.props as { images?: GalleryImage[] };
 const galleryId = `gallery-${crypto.randomUUID()}`;
-const withStructuredCaptions = images.some(({ captionParts }) => Boolean(captionParts?.length));
-const withCaptions = withStructuredCaptions || images.some(({ caption }) => Boolean(caption));
-
 const galleryImages = await Promise.all(images.map(async (img) => {
-  const lightbox = await getImage({
-    src: img.src,
-    width: 1800,
-    format: 'webp',
-    quality: 82,
-  });
+  const file = eventPhotoFile(img.src);
+  const [lightbox, credit] = await Promise.all([
+    getImage({ src: img.src, width: 1800, format: 'webp', quality: 82 }),
+    file ? readPhotoCreditFile(file) : undefined,
+  ]);
 
   return {
     ...img,
+    credit,
     lightboxSrc: lightbox.src,
   };
 }));
+const withStructuredCaptions = galleryImages.some(({ captionParts, credit }) => Boolean(captionParts?.length || credit));
+const withCaptions = withStructuredCaptions || images.some(({ caption }) => Boolean(caption));
 ---
 
 <style>
@@ -95,6 +95,16 @@ const galleryImages = await Promise.all(images.map(async (img) => {
 .gallery__caption-part svg {
   flex: none;
 }
+.gallery__credit {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.3rem;
+  font-size: 0.875em;
+}
+.gallery__credit svg {
+  flex: none;
+}
 .gallery img {
   display: block;
   width: 100%;
@@ -129,14 +139,14 @@ const galleryImages = await Promise.all(images.map(async (img) => {
 <div id={galleryId} class:list={['gallery', { 'gallery--captioned': withCaptions }]} data-gallery-id={galleryId}>
   {galleryImages.map((img, index) => {
     const captionClass = `${galleryId}-caption-${index}`;
-    const structuredCaption = Boolean(img.captionParts?.length);
+    const structuredCaption = Boolean(img.captionParts?.length || img.credit);
     return (
       <a
         href={img.lightboxSrc}
         class="glightbox"
         data-gallery={galleryId}
         data-type="image"
-        data-title={structuredCaption ? undefined : img.title || img.alt}
+        data-title={structuredCaption && (img.captionParts?.length || img.caption) ? undefined : img.title || img.alt}
         data-description={structuredCaption ? `.${captionClass}` : undefined}
         data-index={index}
       >
@@ -153,14 +163,21 @@ const galleryImages = await Promise.all(images.map(async (img) => {
         />
         {structuredCaption ? (
           <span class:list={['gallery__caption', captionClass]}>
-            <span class="gallery__caption-content">
+            {img.caption && <span>{img.caption}</span>}
+            {!!img.captionParts?.length && <span class="gallery__caption-content">
               {img.captionParts?.map(({ icon, label, value }) => (
                 <span class="gallery__caption-part">
                   {icon && <Icon name={icon} size={16} role="img" aria-label={label} />}
                   {value}
                 </span>
               ))}
-            </span>
+            </span>}
+            {img.credit && (
+              <span class="gallery__credit">
+                <Icon name="lucide:camera" size={16} role="img" aria-label="Foto" />
+                {img.credit.creator}
+              </span>
+            )}
           </span>
         ) : img.caption && <span class="gallery__caption">{img.caption}</span>}
       </a>

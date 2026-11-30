@@ -13,6 +13,7 @@ export default defineConfig({
     server: { port: 4322 },
     image: {
         domains: ['m.media-amazon.com'],
+        service: { entrypoint: './src/lib/event-photo-image-service.ts' },
     },
     integrations: [
         preact(),
