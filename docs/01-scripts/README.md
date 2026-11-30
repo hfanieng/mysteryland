@@ -367,22 +367,9 @@ Beispiel:
 artist: ["Alice Cooper", "Danko Jones", "H-BLOCKX", "The New Roses", "Thundermother", "Ugly Kid Joe"]
 ```
 
-## Artist-Profile synchronisieren
+## Künstlerprofile pflegen
 
-Modul: `src/scripts/artist/sync.ts`
-
-```bash
-npm run artist:sync
-```
-
-Das Skript:
-
-- liest `artist`, `support` und `guest` aus allen Event-MDX-Dateien,
-- erzeugt fehlende Artist-Profile unter `src/content/docs/artists/<slug>.mdx`,
-- nutzt deutsch lesbare Slugs wie `die-aerzte` oder `herbert-groenemeyer`,
-- überschreibt keine manuell gepflegten Artist-Seiten,
-- repariert nur unveränderte automatisch erzeugte Platzhalterprofile, wenn sich deren Slug oder Canonical ändern muss,
-- schreibt erste Archiv-Zähler für Headliner-, Support- und Gast-Rollen in die Seite.
+Künstlerprofile liegen in `src/content/docs/artists/`. Die Einträge im Eventarchiv liefern die Termine für die Künstlerseiten.
 
 Artist-Profile verwenden mindestens dieses Frontmatter:
 
@@ -439,5 +426,3 @@ Nach jedem Event:
 npm exec astro check
 npm run build
 ```
-
-Die Label-Taxonomie und das empfohlene GitHub-Projects-Setup sind in [GitHub-Planung und Automatisierung](./github-planning.md) beschrieben.

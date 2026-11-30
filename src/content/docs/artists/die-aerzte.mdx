@@ -3,6 +3,7 @@ title: "die ärzte"
 description: "Artist-Profil zu die ärzte im Mysteryland Konzertarchiv."
 artistName: "die ärzte"
 artistPage: "/artists/die-aerzte/"
+artistArchive: true
 artistType: "TBA"
 aliases: ["Nackt unter Kannibalen", "Nudo Tra I Cannibali", "Laternen Joe"]
 origin: "TBA"
@@ -15,12 +16,6 @@ canonicalUrl: "/artists/die-aerzte/"
 tags: ["Artist", "TBA"]
 ---
 
-## Überblick
+import ArtistArchive from '@components/ArtistArchive.astro';
 
-TBA
-
-## Archiv
-
-- Headliner: 30
-- Support: 0
-- Gast: 1
+<ArtistArchive artist={frontmatter.artistName} aliases={frontmatter.aliases} />

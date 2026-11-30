@@ -21,7 +21,7 @@ ogImage: "/og/events/1987/1987-11-06.jpg"
 canonicalUrl: "/events/1987/1987-11-06/"
 tags: ["1987", "Bonfire", "Bonnie Tyler", "Brigitte Nielsen", "Bryan Adams", "Bryan Ferry", "Dalbello", "Dancin' Machine", "Depeche Mode", "Den Harrow", "Desireless", "Deutschland", "Dortmund", "Double", "Erasure", "Eros Ramazzotti", "Gary Moore", "Gianna Nannini", "Klaus Lage", "Kool & The Gang", "Living In A Box", "Loverboy", "Mandy", "Manfred Mann", "Mike Oldfield", "Mister Mister", "Münchener Freiheit", "Perrish & Toppano", "Pet Shop Boys", "Peter's Pop Show", "Robbie Zieger", "Saga", "Sandra", "The Other Ones", "Wax", "Westfalenhalle", "Festival"]
 ---
-import { Card, LinkCard } from '@astrojs/starlight/components';
+import { Card } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
@@ -133,9 +133,3 @@ Auch diese Ausgabe gehört für mich zu den frühen prägenden Pop-Show-Erinneru
         <Image src={albumB0000923OJ} alt="Peter's Pop Show (1987) [Vinyl LP]" width={300} height={300} />
     </a>
 </Card>
-
-<LinkCard
-    title="Mehr Informationen"
-    href="https://fanieng.com/1987/11/06/06-11-1987-peters-pop-show-dortmund-westfalenhalle/"
-/>
-

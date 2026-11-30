@@ -32,7 +32,6 @@ export const commands: Command[] = [
   { id: 'outbox', label: 'Allgemeine Event-Outbox erzeugen', script: 'event:outbox', inputs: [{ name: 'date', label: 'Optional nur dieses Eventdatum (YYYY-MM-DD)', required: false, pattern: DATE_PATTERN }] },
   { id: 'seo', label: 'Event-SEO prüfen oder aktualisieren', script: 'event:seo', flag: { label: 'Änderungen schreiben', value: '--write', defaultValue: false } },
   { id: 'covers', label: 'Albumcover lokalisieren', script: 'event:covers' },
-  { id: 'artists', label: 'Artist-Profile und Statistiken synchronisieren', script: 'artist:sync' },
   { id: 'verify', label: 'Vollständige Projektprüfung ausführen', script: 'verify' },
 ];
 

@@ -23,7 +23,7 @@ canonicalUrl: "/events/1994/1994-03-28/"
 tags: ["€14.50", "1994", "Deutschland", "Dortmund", "Herbert Grönemeyer", "Westfalenhalle", "Chaos", "Konzert"]
 ---
 import { Image } from 'astro:assets';
-import { Card, LinkCard } from '@astrojs/starlight/components';
+import { Card } from '@astrojs/starlight/components';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
 import img200000 from '../../../gallery/1994/03/28/1994-03-28_20-00-00.jpg';
@@ -96,8 +96,3 @@ Das Ticket dokumentiert ein Konzert aus der Phase rund um das Album **Chaos**, m
         <Image src={albumB07BF1Z3HP} alt="Herbert Grönemeyer - Chaos" width={300} height={300} />
     </a>
 </Card>
-
-<LinkCard
-    title="Mehr Informationen"
-    href="https://fanieng.com/1994/03/28/1994-03-28-herbert-groenemeyer-dortmund-westfalenhalle/"
-/>

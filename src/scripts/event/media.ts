@@ -1,39 +1,61 @@
-// src/scripts/event/media.ts
 // Moves images from the gallery inbox into YYYY/MM/DD directories.
 // Target filenames are generated as YYYY-MM-DD_HH-MM-SS.ext.
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { loadEnv, runCapture } from '../lib/core.ts';
 
-loadEnv();
+type ExifValue = string | number | (string | number)[];
 
-const galleryRoot = process.env.GALLERY_ROOT || './src/content/gallery';
-const inboxDir = process.env.GALLERY_INBOX || path.join(galleryRoot, 'inbox');
-const exiftool =
-  process.env.EXIFTOOL_PATH
-  || ['/opt/homebrew/bin/exiftool', '/usr/local/bin/exiftool'].find((candidate) =>
-    fs.existsSync(candidate)
-  )
-  || 'exiftool';
-
-function ensureExiftool() {
-  try {
-    runCapture(exiftool, ['-ver']);
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException)?.code !== 'ENOENT') throw error;
-
-    console.error([
-      'ExifTool wurde nicht gefunden.',
-      'Installiere es unter macOS mit: brew install exiftool',
-      'Alternativ kannst du EXIFTOOL_PATH in deiner .env-Datei setzen.',
-    ].join('\n'));
-    process.exit(1);
-  }
+interface ExifMetadata {
+  SourceFile: string;
+  FileTypeExtension?: string;
+  [tag: string]: ExifValue | undefined;
 }
 
-type ImageMetadata = Record<string, string> & { SourceFile: string };
+interface MediaImportPaths {
+  galleryRoot: string;
+  inboxDir: string;
+  exiftool: string;
+}
 
-function timestamp(raw: unknown) {
+interface InboxEntry {
+  sourceFile: string;
+  name: string;
+  ino: number;
+  size: number;
+  mtimeMs: number;
+  metadata: [label: string, value: string][];
+}
+
+type DateSource = 'filename' | 'DateTimeOriginal' | 'SubSecDateTimeOriginal' | 'ContentCreateDate' | 'CreationDate' | 'title';
+
+interface ImportableImage extends InboxEntry {
+  target: string;
+  targetFile: string;
+  dateSource: DateSource;
+  reason?: never;
+}
+
+interface SkippedImage extends InboxEntry {
+  target?: string;
+  dateSource?: DateSource;
+  reason: string;
+}
+
+export type MediaImportEntry = ImportableImage | SkippedImage;
+
+export function mediaImportPaths(root = process.cwd()) {
+  loadEnv(path.resolve(root, '.env'));
+  const galleryRoot = path.resolve(root, process.env.GALLERY_ROOT || 'src/content/gallery');
+  const inboxDir = path.resolve(root, process.env.GALLERY_INBOX || path.join(galleryRoot, 'inbox'));
+  const exiftool = process.env.EXIFTOOL_PATH
+    || ['/opt/homebrew/bin/exiftool', '/usr/local/bin/exiftool'].find(candidate => fs.existsSync(candidate))
+    || 'exiftool';
+  return { galleryRoot, inboxDir, exiftool };
+}
+
+function timestamp(raw: ExifValue | undefined) {
   const match = String(raw || '').match(
     /^(\d{4}):(\d{2}):(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/,
   );
@@ -49,7 +71,7 @@ function timestampFromFilename(file: string) {
   return match ? `${match[1]}_${match[2]}` : '';
 }
 
-function timestampFromTitle(meta: ImageMetadata) {
+function timestampFromTitle(meta: ExifMetadata) {
   const title = [meta.ObjectName, meta.Title, meta.Headline]
     .flat()
     .find((value) => String(value || '').trim());
@@ -57,7 +79,7 @@ function timestampFromTitle(meta: ImageMetadata) {
   return match ? `${match[3]}-${match[2]}-${match[1]}_00-00-00` : '';
 }
 
-function mediaTimestamp(meta: ImageMetadata) {
+function mediaTimestamp(meta: ExifMetadata): { value: string; source: DateSource } | null {
   const fromFilename = timestampFromFilename(meta.SourceFile);
   if (fromFilename) return { value: fromFilename, source: 'filename' };
 
@@ -66,7 +88,7 @@ function mediaTimestamp(meta: ImageMetadata) {
     ['SubSecDateTimeOriginal', meta.SubSecDateTimeOriginal],
     ['ContentCreateDate', meta.ContentCreateDate],
     ['CreationDate', meta.CreationDate],
-  ];
+  ] as const;
 
   for (const [source, value] of candidates) {
     const result = timestamp(value);
@@ -77,94 +99,159 @@ function mediaTimestamp(meta: ImageMetadata) {
   return fromTitle ? { value: fromTitle, source: 'title' } : null;
 }
 
-function normalizedExtension(meta: ImageMetadata) {
+function normalizedExtension(meta: ExifMetadata) {
   const extension = String(
     meta.FileTypeExtension || path.extname(meta.SourceFile).slice(1),
   ).toLocaleLowerCase('en-US');
   return extension === 'jpeg' ? 'jpg' : extension;
 }
 
-if (!fs.existsSync(inboxDir)) {
-  console.error(`Gallery inbox not found: ${inboxDir}`);
-  process.exit(1);
+export function inboxImages(inboxDir: string) {
+  return fs.readdirSync(inboxDir, { withFileTypes: true })
+    .filter(entry => entry.isFile() && /\.(jpe?g|png|webp)$/i.test(entry.name))
+    .map(entry => path.join(inboxDir, entry.name))
+    .sort();
 }
 
-const imageFiles = fs.readdirSync(inboxDir)
-  .filter((name) => /\.(jpe?g|png|webp)$/i.test(name))
-  .sort()
-  .map((name) => path.join(inboxDir, name));
-
-if (!imageFiles.length) {
-  console.log(`No supported images found in ${inboxDir}`);
-  process.exit(0);
+function readImageMetadata(exiftool: string, imageFiles: string[]): ExifMetadata[] {
+  try {
+    return JSON.parse(runCapture(exiftool, [
+      '-j',
+      '-FileTypeExtension',
+      '-DateTimeOriginal',
+      '-SubSecDateTimeOriginal',
+      '-ContentCreateDate',
+      '-CreationDate',
+      '-IPTC:ObjectName',
+      '-XMP-dc:Title',
+      '-IPTC:Headline',
+      '-CreateDate',
+      '-Description', '-Caption-Abstract', '-ImageDescription',
+      '-Keywords', '-Subject',
+      '-Location', '-Sub-location', '-City', '-State', '-Province-State',
+      '-Country', '-Country-PrimaryLocationName', '-CountryCode', '-Country-PrimaryLocationCode',
+      '-Creator', '-By-line', '-Artist', '-Copyright', '-CopyrightNotice', '-Rights',
+      '-ImageWidth', '-ImageHeight',
+      ...imageFiles,
+    ]));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    throw new Error('ExifTool wurde nicht gefunden. Installiere es mit brew install exiftool oder setze EXIFTOOL_PATH.');
+  }
 }
 
-ensureExiftool();
-
-const metadata: ImageMetadata[] = JSON.parse(runCapture(exiftool, [
-  '-j',
-  '-FileTypeExtension',
-  '-DateTimeOriginal',
-  '-SubSecDateTimeOriginal',
-  '-ContentCreateDate',
-  '-CreationDate',
-  '-IPTC:ObjectName',
-  '-XMP-dc:Title',
-  '-IPTC:Headline',
-  ...imageFiles,
-]));
-
-const imports = [];
-const reservedTargets = new Set();
-let skipped = 0;
-
-for (const meta of metadata) {
-  const date = mediaTimestamp(meta);
-  const extension = normalizedExtension(meta);
-
-  if (!date) {
-    console.error(`Cannot determine date and time: ${meta.SourceFile}`);
-    skipped += 1;
-    continue;
+function previewMetadata(meta: ExifMetadata): InboxEntry['metadata'] {
+  function values(...fields: (ExifValue | undefined)[]) {
+    return [...new Set(fields.flat()
+      .filter(value => typeof value === 'string' || typeof value === 'number')
+      .map(value => String(value).trim())
+      .filter(Boolean))].join(', ');
   }
 
-  if (!['jpg', 'png', 'webp'].includes(extension)) {
-    console.error(`Unsupported image type: ${meta.SourceFile} (${extension || 'unknown'})`);
-    skipped += 1;
-    continue;
+  const fields: InboxEntry['metadata'] = [
+    ['Aufnahmedatum', values(meta.SubSecDateTimeOriginal || meta.DateTimeOriginal)],
+    ['Erstellungsdatum', values(meta.ContentCreateDate, meta.CreationDate, meta.CreateDate)],
+    ['Titel', values(meta.ObjectName, meta.Title, meta.Headline)],
+    ['Beschreibung', values(meta.Description, meta['Caption-Abstract'], meta.ImageDescription)],
+    ['Stichwörter', values(meta.Keywords, meta.Subject)],
+    ['Ort', values(meta.Location, meta['Sub-location'])],
+    ['Stadt', values(meta.City)],
+    ['Region', values(meta.State, meta['Province-State'])],
+    ['Land', values(meta.Country, meta['Country-PrimaryLocationName'], meta.CountryCode, meta['Country-PrimaryLocationCode'])],
+    ['Urheber', values(meta.Creator, meta['By-line'], meta.Artist)],
+    ['Copyright', values(meta.Copyright, meta.CopyrightNotice, meta.Rights)],
+    ['Bildgröße', meta.ImageWidth && meta.ImageHeight ? `${meta.ImageWidth} × ${meta.ImageHeight} px` : ''],
+  ];
+  return fields.filter(([, value]) => value);
+}
+
+export function planMediaImport(
+  { galleryRoot, inboxDir, exiftool }: MediaImportPaths,
+  readMetadata = readImageMetadata,
+): MediaImportEntry[] {
+  if (!fs.existsSync(inboxDir)) throw new Error(`Gallery inbox not found: ${inboxDir}`);
+  const files = inboxImages(inboxDir);
+  if (files.length === 0) return [];
+
+  const metadata = new Map(readMetadata(exiftool, files).map(meta => [path.resolve(meta.SourceFile), meta]));
+  const reservedTargets = new Set<string>();
+  return files.map(sourceFile => {
+    const { ino, size, mtimeMs } = fs.statSync(sourceFile);
+    const meta = metadata.get(sourceFile) ?? { SourceFile: sourceFile };
+    const entry = { sourceFile, name: path.basename(sourceFile), ino, size, mtimeMs, metadata: previewMetadata(meta) };
+    const date = mediaTimestamp(meta);
+    const extension = normalizedExtension(meta);
+
+    if (!date) return { ...entry, reason: 'Kein Aufnahmedatum ermittelbar.' };
+    if (!['jpg', 'png', 'webp'].includes(extension)) {
+      return { ...entry, reason: `Bildformat nicht unterstützt (${extension || 'unbekannt'}).` };
+    }
+
+    const [eventDate] = date.value.split('_');
+    const target = `${eventDate.replaceAll('-', '/')}/${date.value}.${extension}`;
+    const targetFile = path.join(galleryRoot, target);
+    if (fs.existsSync(targetFile) || reservedTargets.has(targetFile)) {
+      return { ...entry, target, reason: 'Zieldatei bereits vorhanden oder eingeplant.' };
+    }
+
+    reservedTargets.add(targetFile);
+    return { ...entry, target, targetFile, dateSource: date.source };
+  });
+}
+
+export function importMedia(plan: MediaImportEntry[]) {
+  const imported: ImportableImage[] = [];
+  const skipped: SkippedImage[] = [];
+
+  for (const entry of plan) {
+    if (entry.reason !== undefined) {
+      skipped.push(entry);
+      continue;
+    }
+    try {
+      fs.mkdirSync(path.dirname(entry.targetFile), { recursive: true });
+      fs.copyFileSync(entry.sourceFile, entry.targetFile, fs.constants.COPYFILE_EXCL);
+      try {
+        fs.unlinkSync(entry.sourceFile);
+      } catch (error) {
+        fs.unlinkSync(entry.targetFile);
+        throw error;
+      }
+      imported.push(entry);
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      skipped.push({ ...entry, reason: code === 'EEXIST'
+        ? 'Zieldatei bereits vorhanden.'
+        : `Datei konnte nicht verschoben werden (${code || 'unbekannter Fehler'}).` });
+    }
+  }
+  return { imported, skipped };
+}
+
+function run() {
+  const paths = mediaImportPaths();
+  const plan = planMediaImport(paths);
+  if (!plan.length) {
+    console.log(`No supported images found in ${paths.inboxDir}`);
+    return;
   }
 
-  const [eventDate] = date.value.split('_');
-  const [year, month, day] = eventDate.split('-');
-  const targetFile = path.join(
-    galleryRoot,
-    year,
-    month,
-    day,
-    `${date.value}.${extension}`,
-  );
-
-  if (fs.existsSync(targetFile) || reservedTargets.has(targetFile)) {
-    console.error(`Target already exists: ${targetFile}`);
-    skipped += 1;
-    continue;
+  const { imported, skipped } = importMedia(plan);
+  for (const { name, target, dateSource } of imported) console.log(`${name} -> ${target} (${dateSource})`);
+  for (const { name, reason } of skipped) console.error(`${name}: ${reason}`);
+  if (skipped.length) {
+    console.error(`Imported ${imported.length} image(s); ${skipped.length} file(s) remain in the inbox`);
+    process.exitCode = 1;
+  } else {
+    console.log(`Imported ${imported.length} image(s) from ${paths.inboxDir}`);
   }
-
-  reservedTargets.add(targetFile);
-  imports.push({ sourceFile: meta.SourceFile, targetFile, dateSource: date.source });
 }
 
-for (const { sourceFile, targetFile, dateSource } of imports) {
-  fs.mkdirSync(path.dirname(targetFile), { recursive: true });
-  fs.renameSync(sourceFile, targetFile);
-  console.log(
-    `${path.basename(sourceFile)} -> ${path.relative(galleryRoot, targetFile)} (${dateSource})`,
-  );
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  try {
+    run();
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  }
 }
-
-if (skipped) {
-  console.error(`Imported ${imports.length} image(s); ${skipped} file(s) remain in the inbox`);
-  process.exit(1);
-}
-
-console.log(`Imported ${imports.length} image(s) from ${inboxDir}`);

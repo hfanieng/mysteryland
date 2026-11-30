@@ -1,0 +1,146 @@
+---
+import type { ImageMetadata } from 'astro';
+import { artistToursHeading, getArtistArchive } from '../lib/artist-archive';
+import EventFacts from './EventFacts.astro';
+import Gallery from './Gallery.astro';
+
+interface Props {
+  artist: string;
+  aliases?: string[];
+  galleryFallbacks?: Partial<Record<string, ImageMetadata>>;
+  fallbackToPhoto?: boolean;
+}
+
+const { artist, aliases = [], galleryFallbacks = {}, fallbackToPhoto = false } = Astro.props;
+const { events, tourGroups, ticketTotalCents, seenCount, upcomingCount } = await getArtistArchive(artist, aliases);
+const euro = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
+const galleryImages = import.meta.glob<{ default: ImageMetadata }>('../content/gallery/**/*.{jpg,jpeg,png,webp}');
+
+const images = (await Promise.all(events.map(async ({ id, body = '', dateLabel, location }) => {
+  // Event reports explicitly label ticket images in their Gallery entries.
+  const caption = `${dateLabel} · ${location}`;
+  const imports = new Map(Array.from(
+    body.matchAll(/^import\s+(\w+)\s+from\s+['"](?:\.\.\/)+gallery\/([^'"]+)['"]/gm),
+    ([, name, file]) => [name, `../content/gallery/${file}`],
+  ));
+  let firstPhoto: { load: (typeof galleryImages)[string]; alt?: string } | undefined;
+
+  for (const [gallery] of body.matchAll(/<Gallery\b[\s\S]*?\/>/g)) {
+    for (const [, name, attributes] of gallery.matchAll(/\{\s*src:\s*(\w+)\b([^{}]*)\}/g)) {
+      const path = imports.get(name);
+      const load = path && galleryImages[path];
+      if (!load) continue;
+
+      const title = attributes.match(/\btitle:\s*(['"])(.*?)\1/i)?.[2];
+      const alt = attributes.match(/\balt:\s*(['"])(.*?)\1/i)?.[2];
+      const labels = [title ?? '', alt ?? ''];
+      const ticket = labels.find((label) => /^Ticket/i.test(label));
+      if (ticket) {
+        const { default: src } = await load();
+        return { src, alt: `${ticket} · ${artist} · ${caption}`, caption, fit: 'contain' as const };
+      }
+
+      if (fallbackToPhoto && !firstPhoto && !labels.some((label) => /Flyer|Plakat|VIP-Karte|Standbild/i.test(label))) {
+        firstPhoto = { load, alt };
+      }
+    }
+  }
+
+  const poster = galleryFallbacks[id];
+  if (poster) {
+    return { src: poster, alt: `Tourplakat · ${artist} · ${caption}`, caption: `${caption} · Tourplakat`, fit: 'contain' as const };
+  }
+
+  if (firstPhoto) {
+    const { default: src } = await firstPhoto.load();
+    return { src, alt: firstPhoto.alt || `Foto · ${artist} · ${caption}`, caption, fit: 'contain' as const };
+  }
+}))).filter((image) => image !== undefined);
+---
+
+<EventFacts facts={[
+  { icon: 'lucide:eye', label: 'Gesehen', value: `${seenCount}×` },
+  { icon: 'lucide:calendar-clock', label: 'Kommende Events', value: String(upcomingCount) },
+  { icon: 'lucide:badge-euro', label: 'Preis', value: ticketTotalCents === undefined ? '–' : euro.format(ticketTotalCents / 100) },
+]} />
+
+{images.length > 0 && <Gallery images={images} />}
+
+{events.length > 0 && (
+  <section class="artist-events" aria-labelledby={artistToursHeading.slug}>
+    <h2 id={artistToursHeading.slug}>{artistToursHeading.text}</h2>
+    {tourGroups.map(({ slug, text, dates }) => (
+      <div class="artist-tour">
+        <h3 id={slug}>{text}</h3>
+        <ul class="artist-tour__dates" role="list">
+          {dates.map(({ id, date, dateLabel, location, credit }) => (
+            <li>
+              <a href={`/${id}/`}>
+                <time datetime={date.toISOString().slice(0, 10)}>{dateLabel}</time>
+                <span>{location}{credit && <small>{credit}</small>}</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </section>
+)}
+
+<style>
+  .artist-events {
+    margin-top: 3rem;
+  }
+
+  .artist-tour {
+    margin-top: 1.5rem;
+  }
+
+  .artist-tour h3 {
+    font-size: var(--sl-text-lg);
+  }
+
+  .artist-tour__dates {
+    border-block-start: 1px solid var(--sl-color-gray-5);
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+  }
+
+  .artist-tour__dates li {
+    border-block-end: 1px solid var(--sl-color-gray-5);
+    margin: 0;
+  }
+
+  .artist-tour__dates a {
+    align-items: baseline;
+    color: var(--sl-color-white);
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: max-content 1fr auto;
+    padding: 0.65rem 0.5rem;
+    text-decoration: none;
+  }
+
+  .artist-tour__dates a:hover,
+  .artist-tour__dates a:focus-visible {
+    background: var(--sl-color-gray-6);
+    color: var(--sl-color-text-accent);
+  }
+
+  .artist-tour__dates time,
+  .artist-tour__dates small {
+    color: var(--sl-color-gray-2);
+    font-size: var(--sl-text-sm);
+  }
+
+  .artist-tour__dates time {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .artist-tour__dates small {
+    display: block;
+    margin: 0;
+  }
+</style>

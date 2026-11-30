@@ -3,6 +3,7 @@ title: "Die Toten Hosen"
 description: "Artist-Profil zu Die Toten Hosen im Mysteryland Konzertarchiv."
 artistName: "Die Toten Hosen"
 artistPage: "/artists/die-toten-hosen/"
+artistArchive: true
 artistType: "TBA"
 aliases: []
 origin: "TBA"
@@ -15,12 +16,6 @@ canonicalUrl: "/artists/die-toten-hosen/"
 tags: ["Artist", "TBA"]
 ---
 
-## Überblick
+import ArtistArchive from '@components/ArtistArchive.astro';
 
-TBA
-
-## Archiv
-
-- Headliner: 10
-- Support: 1
-- Gast: 0
+<ArtistArchive artist={frontmatter.artistName} aliases={frontmatter.aliases} />

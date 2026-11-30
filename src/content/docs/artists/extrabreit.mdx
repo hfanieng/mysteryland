@@ -3,6 +3,7 @@ title: "Extrabreit"
 description: "Artist-Profil zu Extrabreit im Mysteryland Konzertarchiv."
 artistName: "Extrabreit"
 artistPage: "/artists/extrabreit/"
+artistArchive: true
 artistType: "TBA"
 aliases: []
 origin: "TBA"
@@ -15,12 +16,6 @@ canonicalUrl: "/artists/extrabreit/"
 tags: ["Artist", "TBA"]
 ---
 
-## Überblick
+import ArtistArchive from '@components/ArtistArchive.astro';
 
-TBA
-
-## Archiv
-
-- Headliner: 6
-- Support: 0
-- Gast: 0
+<ArtistArchive artist={frontmatter.artistName} aliases={frontmatter.aliases} fallbackToPhoto />

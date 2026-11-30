@@ -11,6 +11,7 @@ export const knownOrganizers = [
   'emschertainment GmbH',
   'Karsten Jahnke Konzertdirektion',
   'Kingstar GmbH',
+  'STP HAMBURG KONZERTE GmbH',
   'KKT',
   'Koopmann Concerts & Promotion GbR',
   'Konzertbüro Schoneberg',
@@ -41,6 +42,7 @@ const organizerUrls = new Map([
   ['Concertteam NRW', 'https://www.concertteam.de/'],
   ['Kingstar GmbH', 'https://www.kingstar-music.com/'],
   ['KKT', 'https://kkt.berlin/'],
+  ['STP HAMBURG KONZERTE GmbH', 'https://hamburgkonzerte.de/'],
 ].map(([name, url]) => [normalize(name), url]));
 
 function normalize(value: unknown) {

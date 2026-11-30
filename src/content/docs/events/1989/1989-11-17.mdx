@@ -22,7 +22,7 @@ ogImage: "/og/events/1989/1989-11-17.jpg"
 canonicalUrl: "/events/1989/1989-11-17/"
 tags: ["1989", "Blue System", "Bonfire", "Camouflage", "Chris de Burgh", "David Hasselhoff", "Deborah Harry", "Depeche Mode", "Deutschland", "Dortmund", "Edoardo Bennato", "Erasure", "Fine Young Cannibals", "Janet Jackson", "Jennifer Rush", "Jermaine Stewart", "Kaoma", "Lisa Stansfield", "Mike Oldfield", "Milli Vanilli", "Natalie Cole", "Peter Maffay", "Peter's Pop Show", "Rainhard Fendrich", "Richard Marx", "Robbie Zieger", "Robin Beck", "Roxette", "Silly", "Taylor Dayne", "Tina Turner", "Udo Lindenberg", "Westfalenhalle", "Festival"]
 ---
-import { Card, LinkCard } from '@astrojs/starlight/components';
+import { Card } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
@@ -133,9 +133,3 @@ Auch diese Ausgabe gehört zu den frühen Pop-Show-Erinnerungen, die über den B
         <Image src={albumB0000923SU} alt="Peter's Pop Show (1989)" width={300} height={300} />
     </a>
 </Card>
-
-<LinkCard
-    title="Mehr Informationen"
-    href="https://fanieng.com/1989/11/17/17-11-1989-peters-pop-show-dortmund-westfalenhalle/"
-/>
-

@@ -49,7 +49,7 @@ Server übernehmen die neue Zuordnung erst nach einem Neustart durch den Benutze
 
 ## Lokaler Einstieg
 
-### Browserprüfung mit WebKit und Safari
+### Safari-Prüfung und Playwright-E2E
 
 Den Dev-Server startet der Benutzer mit `npm run dev`. Playwright startet keinen
 eigenen Server. Standardziel ist `http://localhost:4322`. Bei einer ausdrücklich abweichenden
@@ -57,20 +57,24 @@ Server-URL kann `PLAYWRIGHT_BASE_URL` das Ziel überschreiben.
 
 ```sh
 # macOS / Linux: URL durch die Ausgabe des eigenen Dev-Servers ersetzen
+npx playwright install webkit
 export PLAYWRIGHT_BASE_URL=http://localhost:4322
 npm run test:e2e:ui
 ```
 
 ```powershell
 # Windows PowerShell
+npx playwright install webkit
 $env:PLAYWRIGHT_BASE_URL = 'http://localhost:4322'
 npm run test:e2e:ui
 ```
 
-Die Testlaufzeit mit `npx playwright install webkit` installieren. Playwright nutzt
-das Profil Desktop Safari. `test:e2e:ui` öffnet die Testoberfläche, `test:e2e:debug`
-den Inspector und `test:e2e` startet den automatisierten Lauf. Auf dem Mac die
-Eventseite zusätzlich im installierten Safari prüfen und zur Übergabe geöffnet lassen.
+Die sichtbare Prüfung erfolgt in Apple Safari auf macOS. Die geprüfte Seite bleibt
+zur Übergabe in einem separaten Safari-Tab geöffnet.
+
+Playwright verwendet sein eigenes WebKit mit dem Profil Desktop Safari. `test:e2e:ui` öffnet die
+Playwright-Oberfläche, `test:e2e:debug` den Inspector mit sichtbarem WebKit.
+`test:e2e` startet den automatisierten Lauf.
 Die Tests laufen sequenziell; Fehlerartefakte liegen in `test-results/`, der Bericht
 in `playwright-report/`. Beide Verzeichnisse sind vom Commit ausgeschlossen.
 
@@ -111,6 +115,8 @@ Die folgende Übersicht umfasst alle Skripte aus [`package.json`](./package.json
 | Kommando | Zweck |
 | --- | --- |
 | `npm run dev` | Lokalen Entwicklungsserver starten |
+| `npm run social` | Lokale Social-Werkstatt in Safari öffnen |
+| `npm run bilder` | Lokalen Bildimport in Safari öffnen |
 | `npm run build` | Produktionsversion nach `dist/` bauen |
 | `npm run preview` | Den Produktions-Build lokal anzeigen |
 | `npm run astro -- --help` | Astro-CLI und ihre Optionen anzeigen |
@@ -137,7 +143,6 @@ Die folgende Übersicht umfasst alle Skripte aus [`package.json`](./package.json
 | `npm run event:covers` | Vorhandene externe Amazon-Cover lokalisieren und die Verweise aktualisieren |
 | `npm run event:outbox -- YYYY-MM-DD` | Event-Outbox für die weitere Verarbeitung vorbereiten |
 | `npm run event:social -- YYYY-MM-DD` | Plattformspezifische Social-Media-Texte und Bilder erzeugen |
-| `npm run artist:sync` | Künstlerprofile und Statistiken synchronisieren |
 
 Die [lokale Social-Werkstatt](docs/01-scripts/social-workspace.md) unter
 `http://localhost:4322/__social/` unterstützt getrennte Ankündigungen und Rückblicke,
@@ -180,7 +185,11 @@ Eine vollständige Beschreibung der einzelnen Schritte und der erwarteten Event-
 
 ### Neue Bilder aus der Inbox importieren
 
-Exportierte JPG/JPEG-, PNG- oder WebP-Dateien werden in [`src/content/gallery/inbox/`](./src/content/gallery/inbox/) abgelegt. Für den Import muss `exiftool` verfügbar sein. Anschließend im Repository-Hauptverzeichnis ausführen:
+Exportierte JPG/JPEG-, PNG- oder WebP-Dateien werden in [`src/content/gallery/inbox/`](./src/content/gallery/inbox/) abgelegt. Für den Import muss `exiftool` verfügbar sein.
+
+Im laufenden lokalen Dev-Server öffnet der [Bildimport](http://localhost:4322/__media-import/) die Inbox mit Bildvorschauen, Zielpfaden und Hinweisen zu Konflikten. „Bilder importieren“ verschiebt alle Dateien, die in der Vorschau als bereit markiert sind. Der Bildimport ist nur auf localhost verfügbar.
+
+Alternativ im Repository-Hauptverzeichnis ausführen:
 
 ```bash
 npm run event:media

@@ -20,8 +20,6 @@ ogImage: "/og/events/1988/1988-11-06.jpg"
 canonicalUrl: "/events/1988/1988-11-06/"
 tags: ["1988", "Deutschland", "Dortmund", "Festival", "Milli Vanilli", "Robbie Zieger", "Westfalenhalle", "Welttanztag"]
 ---
-import { Card, LinkCard } from '@astrojs/starlight/components';
-import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
 import img153000 from '../../../gallery/1988/11/06/1988-11-06_15-30-00.jpg';
@@ -54,9 +52,4 @@ Dieser Auftritt war eine der frühen Bühnenpräsentationen von Milli Vanilli vo
     images={[
         { src: img153000, alt: "Ticket 1. Welttanztag 1988 in Dortmund", title: "Ticket" },
     ]}
-/>
-
-<LinkCard
-    title="Mehr Informationen"
-    href="https://fanieng.com/1988/11/06/06-11-1988-1-welttanztag-dortmund-westfalenhalle-4/"
 />

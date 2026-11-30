@@ -21,7 +21,7 @@ ogImage: "/og/events/1986/1986-11-22.jpg"
 canonicalUrl: "/events/1986/1986-11-22/"
 tags: ["1986", "Barclay James Harvest", "Billy Idol", "Bob Geldof", "C.C. Catch", "Chris Norman", "Corey Hart", "Depeche Mode", "Deutschland", "Dortmund", "Eros Ramazzotti", "Europe", "Fahrenheit", "Falco", "Frankie Goes To Hollywood", "Gianna Nannini", "Go West", "Hubert Kah", "Kim Wilde", "Kool & The Gang", "Modern Talking", "Münchener Freiheit", "Patty LaBelle", "Paul Young", "Pet Shop Boys", "Peter Cetera", "Peter's Pop Show", "Playing Games", "Ric Ocasek", "Robbie Zieger", "Robert Palmer", "Samantha Fox", "Sandra", "Sigue Sigue Sputnik", "Silent Circle", "Spandau Ballet", "Tina Turner", "Trio Rio", "Westfalenhalle", "Festival"]
 ---
-import { Card, LinkCard } from '@astrojs/starlight/components';
+import { Card } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
@@ -153,8 +153,3 @@ Robbie war bei den Pop-Shows im technischen Umfeld aktiv und hat meine frühe Fa
         <Image src={albumB0000923NZ} alt="Peter's Pop Show (1986) [Vinyl LP]" width={300} height={300} />
     </a>
 </Card>
-
-<LinkCard
-    title="Mehr Informationen"
-    href="https://fanieng.com/1986/11/22/22-11-1986-peters-pop-show-dortmund-westfalenhalle/"
-/>

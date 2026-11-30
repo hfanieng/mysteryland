@@ -2,6 +2,7 @@
 interface TopListItem {
     name: string;
     total: number;
+    detail?: string;
 }
 
 interface Props {
@@ -26,7 +27,9 @@ const {
             <ol>
                 {items.map((item) => (
                     <li>
-                        <span class="top-list-name">{item.name}</span>
+                        <span class:list={['top-list-name', { 'with-detail': item.detail }]}>
+                            {item.name}{item.detail && <> <span class="top-list-detail">| {item.detail}</span></>}
+                        </span>
                         <span class="top-list-count">{item.total}</span>
                     </li>
                 ))}
@@ -67,5 +70,14 @@ const {
     .top-list-count {
         color: var(--sl-color-gray-2);
         font-variant-numeric: tabular-nums;
+    }
+
+    .with-detail {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .top-list-detail {
+        white-space: nowrap;
     }
 </style>

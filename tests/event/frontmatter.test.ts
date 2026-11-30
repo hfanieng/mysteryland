@@ -13,7 +13,7 @@ for (const [format, artist] of [
   ['inline', 'artist: [Airbourne, Nestor] # Line-up'],
   ['multiline', 'artist:\r\n  - Airbourne\r\n  - Nestor # Line-up'],
 ]) {
-  test(`social, artist sync and SEO agree on ${format} YAML lists`, async context => {
+  test(`social and SEO agree on ${format} YAML lists`, async context => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mdx-frontmatter-'));
     context.after(() => fs.rmSync(root, { recursive: true, force: true }));
     const events = path.join(root, 'src/content/docs/events');
@@ -36,12 +36,8 @@ for (const [format, artist] of [
     assert.match(fs.readFileSync(path.join(pack.targetRoot, 'facebook/post.txt'), 'utf8'), /^Airbourne, Nestor – BOB!Fest/);
     const run = (script: string, ...args: string[]) => execFileSync(process.execPath, [path.join(scripts, script), ...args], {
       cwd: root,
-      env: { ...process.env, EVENTS_ROOT: events, ARTISTS_ROOT: path.join(root, 'artists'),
-        TOP_ARTISTS_FILE: path.join(root, 'artists.json'), TOP_VENUES_FILE: path.join(root, 'venues.json') },
+      env: { ...process.env, EVENTS_ROOT: events },
     });
-    run('artist/sync.ts');
-    const counts: { name: string; total: number }[] = JSON.parse(fs.readFileSync(path.join(root, 'artists.json'), 'utf8'));
-    assert.deepEqual(counts.map(({ name, total }) => [name, total]), [['Airbourne', 1], ['Nestor', 1]]);
 
     run('event/seo.ts', '--write');
     const description = 'Eventbericht über BOB!Fest am 25. Juli 2026 mit Airbourne und Nestor.';

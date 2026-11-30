@@ -5,6 +5,7 @@ import starlight from '@astrojs/starlight';
 import icon from 'astro-icon';
 import path from 'path';
 import socialDevPlugin from './scripts/social/dev-plugin.ts';
+import mediaImportDevPlugin from './scripts/dev/media-import.ts';
 
 // https://astro.build/config
 export default defineConfig({
@@ -39,6 +40,7 @@ export default defineConfig({
                 './src/styles/token.css',
                 './src/styles/custom.css',
             ],
+            routeMiddleware: './src/artist-route-data.ts',
             components: {
                 Head: './src/components/Head.astro',
                 PageTitle: './src/components/PageTitle.astro',
@@ -351,7 +353,7 @@ export default defineConfig({
     ],
     vite: {
         // Local editing and approvals are served only by the existing dev server.
-        plugins: [socialDevPlugin(process.cwd())],
+        plugins: [socialDevPlugin(process.cwd()), mediaImportDevPlugin()],
         server: { strictPort: true },
         resolve: {
             alias: {

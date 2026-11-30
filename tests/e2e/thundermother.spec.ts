@@ -22,7 +22,7 @@ test('Eventdaten und gemeinsame UI werden angezeigt', async ({ page }) => {
   });
 });
 
-test('Helles und dunkles Design sowie Tastaturfokus', async ({ page }) => {
+test('Helles und dunkles Design sowie Tastaturfokus', async ({ page, browserName }) => {
   await page.goto(eventPath);
   const theme = page.getByRole('combobox', { name: 'Farbschema wählen' });
   for (const [label, value] of [['Hell', 'light'], ['Dunkel', 'dark']]) {
@@ -34,8 +34,8 @@ test('Helles und dunkles Design sowie Tastaturfokus', async ({ page }) => {
   }
   const firstLink = page.getByRole('link', { name: 'Konzertinformationen und Tickets' });
   await firstLink.focus();
-  // On macOS, Option-Tab includes links in Safari's keyboard navigation.
-  await page.keyboard.press(process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
+  // WebKit on macOS follows Safari’s default keyboard shortcut for links.
+  await page.keyboard.press(browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
   const secondLink = page.getByRole('link', { name: 'Thundermother in der Zeche Bochum' });
   await expect(secondLink).toBeFocused();
   await expect(secondLink).toHaveCSS('outline-style', 'solid');

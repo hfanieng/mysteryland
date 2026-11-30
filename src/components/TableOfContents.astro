@@ -2,8 +2,14 @@
 import DefaultTableOfContents from '@astrojs/starlight/components/TableOfContents.astro';
 import TopArtists from './TopArtists.astro';
 import TopVenues from './TopVenues.astro';
+
+const isArtist = Astro.locals.starlightRoute.id.startsWith('artists/');
 ---
 
 <DefaultTableOfContents />
-<TopArtists />
-<TopVenues />
+{!isArtist && (
+  <>
+    <TopArtists />
+    <TopVenues />
+  </>
+)}
