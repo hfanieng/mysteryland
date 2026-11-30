@@ -22,7 +22,7 @@ canonicalUrl: "/events/1995/1995-10-01/"
 tags: ["€12.00", "1995", "Deutschland", "die ärzte", "Eine Frage der Ehre", "Stadthalle", "Unna", "Konzert"]
 ---
 import { Image } from 'astro:assets';
-import { Card, LinkCard } from '@astrojs/starlight/components';
+import { Card } from '@astrojs/starlight/components';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
 import img190000 from '../../../gallery/1995/10/01/1995-10-01_19-00-00.jpg';
@@ -105,8 +105,3 @@ Das Konzert liegt in der Phase rund um **Planet Punk** und dokumentiert eine seh
         <Image src={albumB000MGAZ2K} alt="Die Ärzte - Planet Punk" width={300} height={300} />
     </a>
 </Card>
-
-<LinkCard
-    title="Mehr Informationen"
-    href="https://fanieng.com/1995/10/01/1995-10-01-die-aerzte-unna-stadthalle/"
-/>
