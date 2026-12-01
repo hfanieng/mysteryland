@@ -38,6 +38,26 @@ import { Image } from 'astro:assets';
 import albumB0000AN32D from '../../../gallery/cover/B0000AN32D.jpg';
 import albumB0002F4RS4 from '../../../gallery/cover/B0002F4RS4.jpg';
 
+export const ticketDate = { icon: 'lucide:calendar', label: 'Datum', value: '04.03.2003' };
+
+export const ticketCaption = [
+    ticketDate,
+    { icon: 'lucide:ticket', label: 'Preis laut Ticket', value: '17,00 €' },
+    { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '20:00' },
+];
+
+export const ticketBackCaption = [
+    ticketDate,
+    { icon: 'lucide:ticket', label: 'Ticketrückseite' },
+];
+
+export const photoCaption = (time, exposure) => [
+    { icon: 'lucide:clock', label: 'Aufnahmezeit', value: time },
+    { icon: 'lucide:camera', label: 'Kamera', value: 'Canon Digital IXUS v2' },
+    { icon: 'lucide:aperture', label: 'Blende', value: 'ƒ/4,0' },
+    { icon: 'lucide:timer', label: 'Belichtungszeit', value: exposure },
+];
+
 <EventFacts
     facts={[
         { icon: 'lucide:calendar-days', label: 'Datum', value: "04.03.2003" },
@@ -60,14 +80,14 @@ Das Konzert gehörte zur **Kegeln for Kreuzberg Tour**, einer Reihe von zehn Clu
 
 <Gallery
     images={[
-        { src: img200000, alt: "Ticketvorderseite für die ärzte als Nackt unter Kannibalen in der Kulturfabrik Krefeld", title: "Ticketvorderseite" },
-        { src: img200002, alt: "Ticketrückseite für die ärzte als Nackt unter Kannibalen in der Kulturfabrik Krefeld", title: "Ticketrückseite" },
-        { src: img201056, alt: "die ärzte als Nackt unter Kannibalen live in der Kulturfabrik Krefeld", title: "Konzertfoto 1" },
-        { src: img202016, alt: "die ärzte auf der Kegeln for Kreuzberg Tour in Krefeld", title: "Konzertfoto 2" },
-        { src: img202346, alt: "Nackt unter Kannibalen live am 4. März 2003 in Krefeld", title: "Konzertfoto 3" },
-        { src: img214840, alt: "Bühne beim Geheimkonzert von die ärzte in der Kulturfabrik", title: "Konzertfoto 4" },
-        { src: img215510, alt: "die ärzte unter dem Namen Nackt unter Kannibalen auf der Bühne", title: "Konzertfoto 5" },
-        { src: img220950, alt: "Finale des Clubkonzerts von die ärzte in Krefeld", title: "Konzertfoto 6" },
+        { src: img200000, alt: "Ticketvorderseite für die ärzte als Nackt unter Kannibalen in der Kulturfabrik Krefeld", title: "Ticketvorderseite", fit: "contain", captionParts: ticketCaption },
+        { src: img200002, alt: "Ticketrückseite für die ärzte als Nackt unter Kannibalen in der Kulturfabrik Krefeld", title: "Ticketrückseite", fit: "contain", captionParts: ticketBackCaption },
+        { src: img201056, alt: "die ärzte als Nackt unter Kannibalen live in der Kulturfabrik Krefeld", title: "Konzertfoto 1", captionParts: photoCaption('20:10', '1/100 s') },
+        { src: img202016, alt: "die ärzte auf der Kegeln for Kreuzberg Tour in Krefeld", title: "Konzertfoto 2", captionParts: photoCaption('20:20', '1/60 s') },
+        { src: img202346, alt: "Nackt unter Kannibalen live am 4. März 2003 in Krefeld", title: "Konzertfoto 3", fit: "contain", captionParts: photoCaption('20:23', '1/60 s') },
+        { src: img214840, alt: "Bühne beim Geheimkonzert von die ärzte in der Kulturfabrik", title: "Konzertfoto 4", captionParts: photoCaption('21:48', '1/60 s') },
+        { src: img215510, alt: "die ärzte unter dem Namen Nackt unter Kannibalen auf der Bühne", title: "Konzertfoto 5", captionParts: photoCaption('21:55', '1/60 s') },
+        { src: img220950, alt: "Finale des Clubkonzerts von die ärzte in Krefeld", title: "Konzertfoto 6", captionParts: photoCaption('22:09', '1/60 s') },
     ]}
 />
 
