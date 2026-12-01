@@ -21,6 +21,7 @@ interface GalleryImage {
   title?: string;
   caption?: string;
   captionParts?: CaptionPart[];
+  posterCredit?: string;
   fit?: 'cover' | 'contain';
 }
 
@@ -32,9 +33,16 @@ const galleryImages = await Promise.all(images.map(async (img) => {
     getImage({ src: img.src, width: 1800, format: 'webp', quality: 82 }),
     file ? readPhotoCreditFile(file) : undefined,
   ]);
+  const isPoster = Boolean(img.posterCredit || /\b(?:Tour)?plakat\b/i.test(img.title ?? '')
+    || /^(?:Tour)?plakat$/i.test(img.caption ?? ''));
+  const posterCaption = isPoster
+    ? [{ icon: 'lucide:file-image', label: 'Plakat', value: img.posterCredit ? `© ${img.posterCredit}` : undefined }]
+    : [];
 
   return {
     ...img,
+    caption: isPoster && /^(?:Tour)?plakat$/i.test(img.caption ?? '') ? undefined : img.caption,
+    captionParts: [...posterCaption, ...(img.captionParts ?? [])],
     credit,
     lightboxSrc: lightbox.src,
   };
