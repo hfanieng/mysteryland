@@ -2,31 +2,29 @@
   {
     "name": "Westfalenhalle",
     "city": "Dortmund",
-    "country": "Deutschland",
-    "total": 30
+    "country": "Deutschland"
   },
   {
     "name": "Mitsubishi Electric Halle",
+    "aliases": ["Philipshalle"],
     "city": "Düsseldorf",
-    "country": "Deutschland",
-    "total": 9
+    "country": "Deutschland"
   },
   {
     "name": "Merkur Spiel-Arena",
+    "aliases": ["LTU-Arena", "Esprit Arena"],
     "city": "Düsseldorf",
-    "country": "Deutschland",
-    "total": 8
+    "country": "Deutschland"
   },
   {
     "name": "Stadthalle",
     "city": "Hagen",
-    "country": "Deutschland",
-    "total": 8
+    "country": "Deutschland"
   },
   {
     "name": "Lanxess-Arena",
+    "aliases": ["Kölnarena"],
     "city": "Köln",
-    "country": "Deutschland",
-    "total": 7
+    "country": "Deutschland"
   }
 ]
