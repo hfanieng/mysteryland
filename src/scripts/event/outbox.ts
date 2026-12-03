@@ -7,6 +7,7 @@ import { replaceExportDirectory } from '../lib/export-directory.ts';
 import sharp from 'sharp';
 import { parse as parseYaml } from 'yaml';
 import { socialImageFormats } from './social-image-formats.ts';
+import { photoCreditXmp, readPhotoCredit } from '../../lib/photo-credit.ts';
 
 const DEFAULT_EVENTS_ROOT = './src/content/docs/events';
 const DEFAULT_GALLERY_ROOT = './src/content/gallery';
@@ -88,8 +89,10 @@ function keepOtherDates(staged: string, onlyDate: string) {
   });
 }
 
-async function renderSocialImage({ source, target, width, height }: { source: string; target: string; width: number; height: number }) {
-  const resized = await sharp(source)
+async function renderSocialImage({ image, xmp, target, width, height }: {
+  image: Buffer; xmp?: string; target: string; width: number; height: number;
+}) {
+  const resized = await sharp(image)
     .rotate()
     .resize({
       width,
@@ -99,17 +102,16 @@ async function renderSocialImage({ source, target, width, height }: { source: st
     })
     .toBuffer();
 
-  await sharp({
+  const output = sharp({
     create: {
       width,
       height,
       channels: 3,
       background: '#000000',
     },
-  })
-    .composite([{ input: resized, gravity: 'center' }])
-    .jpeg({ quality: 86 })
-    .toFile(target);
+  }).composite([{ input: resized, gravity: 'center' }]);
+  if (xmp) output.withXmp(xmp);
+  await output.jpeg({ quality: 86 }).toFile(target);
 }
 
 function readEvents({ onlyDate }: { onlyDate?: string } = {}) {
@@ -155,11 +157,14 @@ export async function createEventOutboxImages({
       }
 
       for (const source of images) {
+        const image = await fs.promises.readFile(source);
+        const credit = readPhotoCredit(image);
+        const xmp = credit && photoCreditXmp(credit);
         for (const { outboxName, width, height } of socialImageFormats) {
           const presetDir = path.join(staged, outboxName);
           fs.mkdirSync(presetDir, { recursive: true });
           const target = path.join(presetDir, outputName(event.eventDate, source));
-          await renderSocialImage({ source, target, width, height });
+          await renderSocialImage({ image, xmp, target, width, height });
           results.push({
             eventDate: event.eventDate,
             preset: outboxName,

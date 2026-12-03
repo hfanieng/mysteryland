@@ -23,7 +23,7 @@ canonicalUrl: "/events/2023/2023-06-02/"
 tags: ["Deutschland", "Konzert", "Gelsenkirchen", "Amphitheater", "2023", "Peter Maffay", "Bülent Ceylan"]
 ---
 
-import { Card, LinkCard } from '@astrojs/starlight/components';
+import { Card } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
@@ -131,8 +131,3 @@ Das Amphitheater gab dem Konzert dabei eine offene, sommerliche Atmosphäre.
     <Image src={albumB099BYDLLT} alt="Peter Maffay - So Weit" width={300} height={300} />
   </a>
 </Card>
-
-<LinkCard
-    title="Mehr Informationen"
-    href="https://fanieng.com/2023/06/02/peter-maffay-gelsenkirchen-amphitheater/"
-/>

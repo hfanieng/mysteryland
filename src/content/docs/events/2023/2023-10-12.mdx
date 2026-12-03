@@ -23,7 +23,7 @@ canonicalUrl: "/events/2023/2023-10-12/"
 tags: ["Deutschland", "Turbinenhalle", "Konzert", "Herbst des Lebens", "die ärzte", "Oberhausen", "2023"]
 ---
 
-import { Card, LinkCard } from '@astrojs/starlight/components';
+import { Card } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
@@ -146,8 +146,3 @@ Gerade in der Turbinenhalle funktionierte diese Mischung aus Nähe, Energie und 
     <Image src={albumB096TJP6H3} alt="die ärzte - Dunkel" width={300} height={300} />
   </a>
 </Card>
-
-<LinkCard
-    title="Mehr Informationen"
-    href="https://fanieng.com/2023/10/12/die-aerzte-oberhausen-turbinenhalle/"
-/>

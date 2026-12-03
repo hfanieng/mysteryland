@@ -23,7 +23,7 @@ canonicalUrl: "/events/2022/2022-06-07/"
 tags: ["Udopium", "Deutschland", "Konzert", "Dortmund", "Udo Lindenberg", "Westfalenhalle", "2022"]
 ---
 
-import { Card, LinkCard } from '@astrojs/starlight/components';
+import { Card } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
@@ -146,8 +146,3 @@ Die Seite dokumentiert einen weiteren großen Westfalenhallen-Abend im Archiv. D
     <Image src={albumB09242WTCG} alt="Udo Lindenberg - Udopium" width={300} height={300} />
   </a>
 </Card>
-
-<LinkCard
-    title="Mehr Informationen"
-    href="https://fanieng.com/2022/06/07/udo-lindenberg-dortmund-westfalenhalle/"
-/>

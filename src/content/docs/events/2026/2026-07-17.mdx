@@ -63,8 +63,12 @@ import img221220 from '../../../gallery/2026/07/17/2026-07-17_22-12-20.jpg';
 import img222556 from '../../../gallery/2026/07/17/2026-07-17_22-25-56.jpg';
 import albumB0H2VT1RCF from '../../../gallery/cover/B0H2VT1RCF.jpg';
 
-export const ticketCaption = [
+export const posterCaption = [
+    { icon: 'lucide:file-image', label: 'Plakatquelle', value: 'JKP' },
     { icon: 'lucide:calendar', label: 'Datum', value: '17.07.2026' },
+];
+
+export const ticketCaption = [
     { icon: 'lucide:ticket', label: 'Ticket', value: '89,00 €' },
     { icon: 'lucide:clock', label: 'Beginn laut Veranstalter', value: '17:30' },
 ];
@@ -100,19 +104,19 @@ Unvergessen bleibt mir der Moment, nachdem ich am 25. Juni 2023 die **Toten Hose
 
 <Gallery
     images={[
-        { src: img0000, alt: 'Plakat', title: 'Plakat' },
+        { src: img0000, alt: 'Plakat der Toten Hosen', title: 'Die Toten Hosen', captionParts: posterCaption },
         { src: img1730, alt: 'Ticket', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
-        { src: img190823, alt: 'Antilopen Gang live um 19:08 Uhr', title: '19:08', captionParts: photoCaption('19:08', '1/291 s', '40') },
-        { src: img200711, alt: 'Die Toten Hosen live um 20:07 Uhr', title: '20:07', captionParts: photoCaption('20:07', '1/951 s', '50') },
-        { src: img203045, alt: 'Die Toten Hosen live um 20:30 Uhr', title: '20:30', captionParts: photoCaption('20:30', '1/369 s', '50') },
-        { src: img205641, alt: 'Die Toten Hosen live um 20:56 Uhr', title: '20:56', captionParts: photoCaption('20:56', '1/271 s', '50') },
-        { src: img210109, alt: 'Die Toten Hosen live um 21:01 Uhr', title: '21:01', captionParts: photoCaption('21:01', '1/537 s', '50') },
-        { src: img210718, alt: 'Die Toten Hosen live um 21:07 Uhr', title: '21:07', captionParts: photoCaption('21:07', '1/240 s', '50') },
-        { src: img213656, alt: 'Die Toten Hosen live um 21:36 Uhr', title: '21:36', captionParts: photoCaption('21:36', '1/100 s', '100') },
-        { src: img214415, alt: 'Die Toten Hosen live um 21:44 Uhr', title: '21:44', captionParts: photoCaption('21:44', '1/84 s', '125') },
-        { src: img215603, alt: 'Die Toten Hosen live um 21:56 Uhr', title: '21:56', captionParts: photoCaption('21:56', '1/57 s', '160') },
-        { src: img221220, alt: 'Die Toten Hosen live um 22:12 Uhr', title: '22:12', captionParts: photoCaption('22:12', '1/40 s', '640') },
-        { src: img222556, alt: 'Die Toten Hosen live um 22:25 Uhr', title: '22:25', captionParts: photoCaption('22:25', '1/40 s', '640') },
+        { src: img190823, alt: 'Antilopen Gang live um 19:08 Uhr', title: '19:08', photoDetails: photoCaption('19:08', '1/291 s', '40') },
+        { src: img200711, alt: 'Die Toten Hosen live um 20:07 Uhr', title: '20:07', photoDetails: photoCaption('20:07', '1/951 s', '50') },
+        { src: img203045, alt: 'Die Toten Hosen live um 20:30 Uhr', title: '20:30', photoDetails: photoCaption('20:30', '1/369 s', '50') },
+        { src: img205641, alt: 'Die Toten Hosen live um 20:56 Uhr', title: '20:56', photoDetails: photoCaption('20:56', '1/271 s', '50') },
+        { src: img210109, alt: 'Die Toten Hosen live um 21:01 Uhr', title: '21:01', photoDetails: photoCaption('21:01', '1/537 s', '50') },
+        { src: img210718, alt: 'Die Toten Hosen live um 21:07 Uhr', title: '21:07', photoDetails: photoCaption('21:07', '1/240 s', '50') },
+        { src: img213656, alt: 'Die Toten Hosen live um 21:36 Uhr', title: '21:36', photoDetails: photoCaption('21:36', '1/100 s', '100') },
+        { src: img214415, alt: 'Die Toten Hosen live um 21:44 Uhr', title: '21:44', photoDetails: photoCaption('21:44', '1/84 s', '125') },
+        { src: img215603, alt: 'Die Toten Hosen live um 21:56 Uhr', title: '21:56', photoDetails: photoCaption('21:56', '1/57 s', '160') },
+        { src: img221220, alt: 'Die Toten Hosen live um 22:12 Uhr', title: '22:12', photoDetails: photoCaption('22:12', '1/40 s', '640') },
+        { src: img222556, alt: 'Die Toten Hosen live um 22:25 Uhr', title: '22:25', photoDetails: photoCaption('22:25', '1/40 s', '640') },
     ]}
 />
 
@@ -180,10 +184,3 @@ Unvergessen bleibt mir der Moment, nachdem ich am 25. Juni 2023 die **Toten Hose
         <Image src={albumB0H2VT1RCF} alt="Die Toten Hosen - Trink aus! Wir müssen gehen" width={300} height={300} />
     </a>
 </Card>
-
-
-
-<LinkCard
-    title="Mehr Informationen"
-    href="https://fanieng.com/2026/07/17/die-toten-hosen-koeln-rheinergiestadion"
-/>

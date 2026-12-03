@@ -21,7 +21,7 @@ ogImage: "/og/events/2025/2025-05-17.jpg"
 canonicalUrl: "/events/2025/2025-05-17/"
 tags: ["Ticket", "Bochum", "Deutschland", "Konzert", "2025", "RuhrCongress", "Holly Johnson", "Frankie Goes to Hollywood", "Foto"]
 ---
-import { Card, LinkCard } from '@astrojs/starlight/components';
+import { Card } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
@@ -127,8 +127,3 @@ Der Abend war ein unvergessliches Erlebnis, das die Fans auf eine musikalische R
         <Image src={albumB08GG2RKD4} alt="Holly Johnson und Frankie Goes to Hollywood - Welcome to the Pleasuredome" width={300} height={300} />
     </a>
 </Card>
-
-<LinkCard
-    title="Mehr Informationen"
-    href="https://fanieng.com/2025/05/17/holly-johnson-bochum-ruhrcongress/"
-/>

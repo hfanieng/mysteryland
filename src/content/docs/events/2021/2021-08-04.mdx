@@ -27,7 +27,7 @@ tags:
   - "Foto"
 ---
 
-import { Card, LinkCard } from '@astrojs/starlight/components';
+import { Card } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
@@ -84,8 +84,3 @@ Die Seite ist als Lesung ein Sonderfall im Konzertarchiv. Sie verbindet die pers
     <Image src={album3492318452} alt="Campino - Hope Street" width={300} height={300} />
   </a>
 </Card>
-
-<LinkCard
-    title="Mehr Informationen"
-    href="https://fanieng.com/2021/08/04/campino-dortmund-westfalenpark/"
-/>

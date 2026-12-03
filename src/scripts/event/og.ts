@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { photoCreditXmp, readPhotoCredit } from '../../lib/photo-credit.ts';
 
 const DEFAULT_GALLERY_ROOT = './src/content/gallery';
 const DEFAULT_OG_ROOT = './public/og/events';
@@ -54,7 +55,9 @@ export async function createEventOgImage({
   const target = eventOgFilePath(eventDate, ogRoot);
   fs.mkdirSync(path.dirname(target), { recursive: true });
 
-  const resized = await sharp(source)
+  const image = await fs.promises.readFile(source);
+  const credit = readPhotoCredit(image);
+  const resized = await sharp(image)
     .rotate()
     .resize({
       width: 1120,
@@ -64,17 +67,16 @@ export async function createEventOgImage({
     })
     .toBuffer();
 
-  await sharp({
+  const output = sharp({
     create: {
       width: 1200,
       height: 630,
       channels: 3,
       background: '#000000',
     },
-  })
-    .composite([{ input: resized, gravity: 'center' }])
-    .jpeg({ quality: 82 })
-    .toFile(target);
+  }).composite([{ input: resized, gravity: 'center' }]);
+  if (credit) output.withXmp(photoCreditXmp(credit));
+  await output.jpeg({ quality: 82 }).toFile(target);
 
   return {
     filePath: target,

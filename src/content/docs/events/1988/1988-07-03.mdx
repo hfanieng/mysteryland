@@ -22,7 +22,7 @@ ogImage: "/og/events/1988/1988-07-03.jpg"
 canonicalUrl: "/events/1988/1988-07-03/"
 tags: ["€9.50", "1988", "Deutschland", "die ärzte", "Hagen", "Stadhalle", "Konzert"]
 ---
-import { Card, LinkCard } from '@astrojs/starlight/components';
+import { Card } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
@@ -112,8 +112,3 @@ Musikalisch präsentierte sich die Band auf dem Höhepunkt ihrer ersten Erfolgsp
         <Image src={albumB00000AQ3W} alt="Das ist nicht die ganze Wahrheit..." width={300} height={300} />
     </a>
 </Card>
-
-<LinkCard
-    title="Mehr Informationen"
-    href="https://fanieng.com/1988/07/03/03-07-1988-die-aerzte-hagen-stadthalle/"
-/>

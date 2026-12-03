@@ -55,8 +55,11 @@ import img214801 from '../../../gallery/2026/09/01/2026-09-01_21-48-01.jpg';
 import img215019 from '../../../gallery/2026/09/01/2026-09-01_21-50-19.jpg';
 import albumB0CGG5NQXP from '../../../gallery/cover/B0CGG5NQXP.jpg';
 
-export const ticketCaption = [
+export const posterCaption = [
     { icon: 'lucide:calendar', label: 'Datum', value: '01.09.2026' },
+];
+
+export const ticketCaption = [
     { icon: 'lucide:ticket', label: 'Preis laut Ticket', value: '64,20 €' },
     { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '20:15' },
 ];
@@ -83,15 +86,15 @@ Im letzten Teil des Hauptsets bestimmten wieder die eingängigen Melodien und Rh
 
 <Gallery
     images={[
-        { src: img0000, alt: 'Plakat zu OMD’s Summer of Hits', title: 'Plakat', fit: 'contain', caption: 'Tourplakat' },
+        { src: img0000, alt: 'Plakat zu OMD’s Summer of Hits', title: 'Plakat', fit: 'contain', posterPromoter: 'Wizard Live', captionParts: posterCaption },
         { src: img2015, alt: 'Ticket', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
-        { src: img203635, alt: 'OMD live um 20:36 Uhr', title: '20:36', captionParts: photoCaption('20:36', '1/63 s', '125') },
-        { src: img210622, alt: 'OMD live um 21:06 Uhr', title: '21:06', captionParts: photoCaption('21:06', '1/109 s', '125') },
-        { src: img212023, alt: 'OMD live um 21:20 Uhr', title: '21:20', captionParts: photoCaption('21:20', '1/60 s', '400') },
-        { src: img213227, alt: 'OMD live um 21:32 Uhr', title: '21:32', captionParts: photoCaption('21:32', '1/60 s', '500') },
-        { src: img214757, alt: 'OMD live um 21:47 Uhr', title: '21:47', fit: 'contain', captionParts: photoCaption('21:47', '1/100 s', '125') },
-        { src: img214801, alt: 'OMD live um 21:48 Uhr', title: '21:48', fit: 'contain', captionParts: photoCaption('21:48', '1/120 s', '125') },
-        { src: img215019, alt: 'OMD live um 21:50 Uhr', title: '21:50', captionParts: photoCaption('21:50', '1/100 s', '100') },
+        { src: img203635, alt: 'OMD live um 20:36 Uhr', title: '20:36', photoDetails: photoCaption('20:36', '1/63 s', '125') },
+        { src: img210622, alt: 'OMD live um 21:06 Uhr', title: '21:06', photoDetails: photoCaption('21:06', '1/109 s', '125') },
+        { src: img212023, alt: 'OMD live um 21:20 Uhr', title: '21:20', photoDetails: photoCaption('21:20', '1/60 s', '400') },
+        { src: img213227, alt: 'OMD live um 21:32 Uhr', title: '21:32', photoDetails: photoCaption('21:32', '1/60 s', '500') },
+        { src: img214757, alt: 'OMD live um 21:47 Uhr', title: '21:47', fit: 'contain', photoDetails: photoCaption('21:47', '1/100 s', '125') },
+        { src: img214801, alt: 'OMD live um 21:48 Uhr', title: '21:48', fit: 'contain', photoDetails: photoCaption('21:48', '1/120 s', '125') },
+        { src: img215019, alt: 'OMD live um 21:50 Uhr', title: '21:50', photoDetails: photoCaption('21:50', '1/100 s', '100') },
     ]}
 />
 

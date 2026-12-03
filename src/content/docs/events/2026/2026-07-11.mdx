@@ -65,8 +65,11 @@ import img2315 from '../../../gallery/2026/07/11/2026-07-11_23-15-07.jpg';
 import img2318 from '../../../gallery/2026/07/11/2026-07-11_23-18-55.jpg';
 import albumB0CY31TLQY from '../../../gallery/cover/B0CY31TLQY.jpg';
 
-export const ticketCaption = [
+export const posterCaption = [
     { icon: 'lucide:calendar', label: 'Datum', value: '11.07.2026' },
+];
+
+export const ticketCaption = [
     { icon: 'lucide:ticket', label: 'Ticket', value: '84,90 €' },
     { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '19:00' },
 ];
@@ -103,20 +106,20 @@ Zum Abschluss folgte auf das musikalische Feuerwerk auch ein tatsächliches: Ben
 
 <Gallery
     images={[
-        { src: img0000, alt: 'Plakat', title: 'Plakat', posterCredit: 'Kingstar GmbH' },
+        { src: img0000, alt: 'Plakat', title: 'Plakat', posterCredit: 'Kingstar GmbH', captionParts: posterCaption },
         { src: img1600, alt: 'Ticket für die Ultrabowl 2026', title: '16:00', fit: 'contain', captionParts: ticketCaption },
-        { src: img2047, alt: 'Broilers und Gäste beim Finale auf der Bühne', title: '20:47', captionParts: photoCaption('20:47', '1/120 s', '125') },
-        { src: img2113, alt: 'Sänger auf der Bühne der Merkur Spiel-Arena', title: '21:13', fit: 'contain', captionParts: photoCaption('21:13', '1/120 s', '40') },
-        { src: img2131, alt: 'Broilers vor der farbig beleuchteten Stadionbühne', title: '21:31', captionParts: photoCaption('21:31', '1/118 s', '100') },
-        { src: img2133, alt: 'Konfettiregen über Bühne und Publikum', title: '21:33', captionParts: photoCaption('21:33', '1/60 s', '80') },
-        { src: img2137, alt: 'Sänger vor der großen Bühnenprojektion', title: '21:37', captionParts: photoCaption('21:37', '1/80 s', '100') },
-        { src: img2208, alt: 'Blau beleuchtete Bühne in der Merkur Spiel-Arena', title: '22:08', captionParts: photoCaption('22:08', '1/60 s', '500') },
-        { src: img2212, alt: 'Sänger und Videowand im roten Bühnenlicht', title: '22:12', fit: 'contain', captionParts: photoCaption('22:12', '1/120 s', '125') },
-        { src: img2221, alt: 'Broilers unter weißen Scheinwerfern', title: '22:21', captionParts: photoCaption('22:21', '1/63 s', '125') },
-        { src: img2250, alt: 'Publikum vor der rot beleuchteten Bühne', title: '22:50', captionParts: photoCaption('22:50', '1/100 s', '100') },
-        { src: img2308, alt: 'Orange beleuchtete Bühne während der Zugabe', title: '23:08', captionParts: photoCaption('23:08', '1/60 s', '125') },
-        { src: img2315, alt: 'Band vor violetten und weißen Scheinwerfern', title: '23:15', captionParts: photoCaption('23:15', '1/59 s', '80') },
-        { src: img2318, alt: 'Blick über das Stadionpublikum im pinken Licht', title: '23:18', fit: 'contain', captionParts: photoCaption('23:18', '1/59 s', '200') },
+        { src: img2047, alt: 'Broilers und Gäste beim Finale auf der Bühne', title: '20:47', photoDetails: photoCaption('20:47', '1/120 s', '125') },
+        { src: img2113, alt: 'Sänger auf der Bühne der Merkur Spiel-Arena', title: '21:13', fit: 'contain', photoDetails: photoCaption('21:13', '1/120 s', '40') },
+        { src: img2131, alt: 'Broilers vor der farbig beleuchteten Stadionbühne', title: '21:31', photoDetails: photoCaption('21:31', '1/118 s', '100') },
+        { src: img2133, alt: 'Konfettiregen über Bühne und Publikum', title: '21:33', photoDetails: photoCaption('21:33', '1/60 s', '80') },
+        { src: img2137, alt: 'Sänger vor der großen Bühnenprojektion', title: '21:37', photoDetails: photoCaption('21:37', '1/80 s', '100') },
+        { src: img2208, alt: 'Blau beleuchtete Bühne in der Merkur Spiel-Arena', title: '22:08', photoDetails: photoCaption('22:08', '1/60 s', '500') },
+        { src: img2212, alt: 'Sänger und Videowand im roten Bühnenlicht', title: '22:12', fit: 'contain', photoDetails: photoCaption('22:12', '1/120 s', '125') },
+        { src: img2221, alt: 'Broilers unter weißen Scheinwerfern', title: '22:21', photoDetails: photoCaption('22:21', '1/63 s', '125') },
+        { src: img2250, alt: 'Publikum vor der rot beleuchteten Bühne', title: '22:50', photoDetails: photoCaption('22:50', '1/100 s', '100') },
+        { src: img2308, alt: 'Orange beleuchtete Bühne während der Zugabe', title: '23:08', photoDetails: photoCaption('23:08', '1/60 s', '125') },
+        { src: img2315, alt: 'Band vor violetten und weißen Scheinwerfern', title: '23:15', photoDetails: photoCaption('23:15', '1/59 s', '80') },
+        { src: img2318, alt: 'Blick über das Stadionpublikum im pinken Licht', title: '23:18', fit: 'contain', photoDetails: photoCaption('23:18', '1/59 s', '200') },
     ]}
 />
 
@@ -184,10 +187,3 @@ Zum Abschluss folgte auf das musikalische Feuerwerk auch ein tatsächliches: Ben
         <Image src={albumB0CY31TLQY} alt="Broilers - Jolly Good Fellas" width={300} height={300} />
     </a>
 </Card>
-
-
-
-<LinkCard
-    title="Mehr Informationen"
-    href="https://fanieng.com/2026/07/11/broilers-duesseldorf-merkur-spiel-arena"
-/>

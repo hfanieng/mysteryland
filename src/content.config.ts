@@ -46,6 +46,7 @@ const docsCollection = defineCollection({
       ogImage: z.string().optional(),
       canonicalUrl: z.string().optional(),
       pubDate: z.coerce.date().optional(),
+      startTime: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/).optional(),
       endDate: z.coerce.date().optional(),
       updatedDate: z.coerce.date().optional(),
       social: z.object({

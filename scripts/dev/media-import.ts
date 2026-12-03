@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { IncomingMessage } from 'node:http';
 import type { Plugin } from 'vite';
-import { importMedia, inboxImages, mediaImportPaths, planMediaImport, type MediaImportEntry } from '../../src/scripts/event/media.ts';
+import { importMedia, inboxImages, mediaImportPaths, planMediaImport, previewEventGalleries, type MediaImportEntry } from '../../src/scripts/event/media.ts';
+import { readFrontmatter } from '../../src/scripts/lib/frontmatter.ts';
 
 const prefix = '/__media-import';
 const assets = new Map<string, [filename: string, type: string]>([
@@ -24,9 +25,40 @@ function displayEntry({ name, target, dateSource, reason }: MediaImportEntry) {
   return { name, target, dateSource, reason };
 }
 
-function preview(plan: MediaImportEntry[]) {
-  const revision = createHash('sha256').update(JSON.stringify(plan)).digest('hex');
-  return { revision, files: plan.map(entry => ({ ...displayEntry(entry), metadata: entry.metadata })) };
+function revisionFor(plan: MediaImportEntry[]) {
+  return createHash('sha256').update(JSON.stringify(plan)).digest('hex');
+}
+
+function ticketStartTime(entry: MediaImportEntry, eventsRoot: string) {
+  if (entry.galleryImage?.kind !== 'ticket') return undefined;
+  const { date, name, city, venue } = entry.event;
+  if (!date || !name || !city || !venue) return undefined;
+  const file = path.join(eventsRoot, date.slice(0, 4), `${date}.mdx`);
+  if (!fs.existsSync(file)) return undefined;
+
+  const data = readFrontmatter(file)?.data;
+  const startTime = data?.startTime;
+  if (typeof startTime !== 'string' || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(startTime)) return undefined;
+  const matches = (left: unknown, right: string) =>
+    typeof left === 'string' && left.trim().toLowerCase() === right.toLowerCase();
+  const artists: unknown[] = Array.isArray(data.artist) ? data.artist : [];
+  const names = [data.displayTitle, data.performingAs, ...artists];
+  if (!matches(data.city, city) || !matches(data.venue, venue) || !names.some(value => matches(value, name))) return undefined;
+  return startTime;
+}
+
+function preview(plan: MediaImportEntry[], eventsRoot: string) {
+  return {
+    revision: revisionFor(plan),
+    galleries: previewEventGalleries(plan),
+    files: plan.map(entry => ({
+      ...displayEntry(entry), metadata: entry.metadata, camera: entry.camera, event: entry.event,
+      credit: entry.credit,
+      isTicket: entry.galleryImage?.kind === 'ticket',
+      isPhoto: entry.galleryImage?.kind === 'photo',
+      startTime: ticketStartTime(entry, eventsRoot),
+    })),
+  };
 }
 
 export type MediaImportPreview = ReturnType<typeof preview>;
@@ -71,7 +103,8 @@ export default function mediaImportDevPlugin(): Plugin {
 
           const paths = mediaImportPaths(server.config.root);
           if (req.method === 'GET' && requestPath === `${prefix}/preview`) {
-            return json(preview(planMediaImport(paths)));
+            const eventsRoot = path.resolve(server.config.root, process.env.EVENTS_ROOT || 'src/content/docs/events');
+            return json(preview(planMediaImport(paths), eventsRoot));
           }
 
           if (req.method === 'GET' && requestPath === `${prefix}/image`) {
@@ -86,7 +119,7 @@ export default function mediaImportDevPlugin(): Plugin {
 
           if (req.method === 'POST' && requestPath === `${prefix}/import`) {
             const plan = planMediaImport(paths);
-            if (req.headers['x-import-revision'] !== preview(plan).revision) {
+            if (req.headers['x-import-revision'] !== revisionFor(plan)) {
               return json({ error: 'Die Inbox hat sich geändert. Prüfe die aktualisierte Vorschau.' }, 409);
             }
             const { imported, skipped } = importMedia(plan);

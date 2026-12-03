@@ -26,12 +26,22 @@ social:
   images: ["2027-02-21_00-00-00"]
 tags: ["Thundermother", "Bonafide", "Deutschland", "Konzert", "Bochum", "Zeche", "Mothers of Thunder Tour 2027", "2027"]
 ---
-import LinkButton from '@hfanieng/ui/link-button';
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
 import EmptyState from '@hfanieng/ui/empty-state';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
 
 import img000000 from '../../../gallery/2027/02/21/2027-02-21_00-00-00.jpg';
+import tourPoster from '../../../gallery/2027/02/21/thundermother-mothers-of-thunder-tour-2027.jpg';
+
+export const posterCaption = [
+    { icon: 'lucide:calendar', label: 'Datum', value: '21.02.2027' },
+];
+
+export const ticketCaption = [
+    { icon: 'lucide:ticket', label: 'Ticketpreis', value: '48,00 €' },
+    { icon: 'lucide:clock', label: 'Konzertbeginn', value: '20:00' },
+];
 
 <EventFacts />
 
@@ -41,9 +51,11 @@ Einlass ist um **19 Uhr**, das Konzert beginnt um **20 Uhr**. Die Zeche befindet
 
 ## Galerie
 
+{/* Plakatquelle: https://www.thundermother.com/wp-content/uploads/2026/09/tour-affisch-2027.jpg */}
 <Gallery
     images={[
-        { src: img000000, alt: 'Eventim-Musterticket mit Thundermother-Motiv und Platzhalterdaten', title: 'Thundermother – Musterticket' },
+        { src: tourPoster, alt: 'Offizielles Plakat zur Mothers of Thunder Tour 2027 mit dem Termin in Bochum', title: 'Mothers of Thunder Tour 2027', fit: 'contain', posterPromoter: 'Cobra Agency', captionParts: posterCaption },
+        { src: img000000, alt: 'Eventim-Musterticket mit Thundermother-Motiv und Platzhalterdaten', title: 'Thundermother – Musterticket', fit: 'contain', captionParts: ticketCaption },
     ]}
 />
 
@@ -53,7 +65,7 @@ Einlass ist um **19 Uhr**, das Konzert beginnt um **20 Uhr**. Die Zeche befindet
 
 ## Weitere Informationen
 
-<div class="event-links">
-  <LinkButton href="https://concertteam.de/events/thundermother-2027-02-21">Konzertinformationen und Tickets</LinkButton>
-  <LinkButton href="https://zeche.net/events/thundermother-2/">Thundermother in der Zeche Bochum</LinkButton>
-</div>
+<CardGrid>
+  <LinkCard title="Konzertinformationen und Tickets" href="https://concertteam.de/events/thundermother-2027-02-21" />
+  <LinkCard title="Thundermother in der Zeche Bochum" href="https://zeche.net/events/thundermother-2/" />
+</CardGrid>

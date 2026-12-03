@@ -92,8 +92,11 @@ import albumB0C8WZSC47 from '../../../gallery/cover/B0C8WZSC47.jpg';
 import albumB0CZ3S5TG6 from '../../../gallery/cover/B0CZ3S5TG6.jpg';
 import albumB0FJQCXVJ3 from '../../../gallery/cover/B0FJQCXVJ3.jpg';
 
-export const ticketCaption = [
+export const posterCaption = [
     { icon: 'lucide:calendar', label: 'Datum', value: '25.07.2026' },
+];
+
+export const ticketCaption = [
     { icon: 'lucide:ticket', label: 'Ticket', value: '106,50 €' },
     { icon: 'lucide:clock', label: 'Uhrzeit laut Ticket', value: '13:30' },
 ];
@@ -130,19 +133,19 @@ Nach dieser Erfahrung freue ich mich schon auf das [BOB!Fest 2027](https://www.r
 
 <Gallery
     images={[
-        { src: img0000, alt: 'Plakat zum BOB!Fest 2026', title: 'Plakat', posterCredit: 'RADIO BOB GmbH & Co. KG und HockeyPark Betriebs GmbH & Co. KG' },
+        { src: img0000, alt: 'Plakat zum BOB!Fest 2026', title: 'Plakat', posterPromoter: 'RADIO BOB', captionParts: posterCaption },
         { src: img1330, alt: 'Ticket', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
-        { src: img135807, alt: 'The Gems', title: '13:58 - The Gems', captionParts: photoCaption('13:58', '1/1096 s', '50') },
-        { src: img141432, alt: 'The Gems', title: '14:14 - The Gems', fit: 'contain', captionParts: photoCaption('14:14', '1/639 s', '50') },
-        { src: img144529, alt: 'Phil Campbell’s Bastard Sons', title: '14:45', captionParts: photoCaption('14:45', '1/347 s', '50') },
-        { src: img144710, alt: 'Phil Campbell’s Bastard Sons', title: '14:47', fit: 'contain', captionParts: photoCaption('14:47', '1/401 s', '50') },
-        { src: img161830, alt: 'Nestor', title: '16:18', captionParts: photoCaption('16:18', '1/392 s', '50') },
-        { src: img172609, alt: 'Beyond The Black', title: '17:26', captionParts: photoCaption('17:26', '1/178 s', '40') },
-        { src: img190526, alt: 'Airbourne', title: '19:05', captionParts: photoCaption('19:05', '1/366 s', '50') },
-        { src: img190936, alt: 'Airbourne', title: '19:09', fit: 'contain', captionParts: photoCaption('19:09', '1/1441 s', '50') },
-        { src: img204138, alt: 'Judas Priest', title: '20:41', fit: 'contain', captionParts: photoCaption('20:41', '1/121 s', '64') },
-        { src: img205124, alt: 'Judas Priest', title: '20:51', captionParts: photoCaption('20:51', '1/121 s', '50') },
         { src: img134500, alt: 'Running Order', title: 'Running Order', fit: 'contain', caption: 'Running Order' },
+        { src: img135807, alt: 'The Gems', title: '13:58 - The Gems', photoDetails: photoCaption('13:58', '1/1096 s', '50') },
+        { src: img141432, alt: 'The Gems', title: '14:14 - The Gems', fit: 'contain', photoDetails: photoCaption('14:14', '1/639 s', '50') },
+        { src: img144529, alt: 'Phil Campbell’s Bastard Sons', title: '14:45', photoDetails: photoCaption('14:45', '1/347 s', '50') },
+        { src: img144710, alt: 'Phil Campbell’s Bastard Sons', title: '14:47', fit: 'contain', photoDetails: photoCaption('14:47', '1/401 s', '50') },
+        { src: img161830, alt: 'Nestor', title: '16:18', photoDetails: photoCaption('16:18', '1/392 s', '50') },
+        { src: img172609, alt: 'Beyond The Black', title: '17:26', photoDetails: photoCaption('17:26', '1/178 s', '40') },
+        { src: img190526, alt: 'Airbourne', title: '19:05', photoDetails: photoCaption('19:05', '1/366 s', '50') },
+        { src: img190936, alt: 'Airbourne', title: '19:09', fit: 'contain', photoDetails: photoCaption('19:09', '1/1441 s', '50') },
+        { src: img204138, alt: 'Judas Priest', title: '20:41', fit: 'contain', photoDetails: photoCaption('20:41', '1/121 s', '64') },
+        { src: img205124, alt: 'Judas Priest', title: '20:51', photoDetails: photoCaption('20:51', '1/121 s', '50') },
     ]}
 />
 

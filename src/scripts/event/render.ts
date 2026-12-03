@@ -345,9 +345,14 @@ export function renderEventMdx(input: EventInput) {
   const setlistHeading = stringList(event.artists || event.artist).length > 1
     ? 'Setlists'
     : 'Setlist';
+  const externalUrl = event.externalUrl?.trim();
+  const externalHost = externalUrl
+    ? URL.parse(externalUrl, 'https://mysteryland.biz')?.hostname.replace(/\.$/, '')
+    : undefined;
+  const includeExternalLink = externalUrl && externalHost !== 'fanieng.com' && externalHost !== 'www.fanieng.com';
   const starlightComponents = [
     'Card',
-    ...(event.externalUrl ? ['LinkCard'] : []),
+    ...(includeExternalLink ? ['LinkCard'] : []),
   ].join(', ');
   const imports = [
     `import { ${starlightComponents} } from '@astrojs/starlight/components';`,
@@ -357,11 +362,11 @@ export function renderEventMdx(input: EventInput) {
     videos.length ? "import YouTubeVideos from '@components/YouTubeVideos.astro';" : '',
     imageImports(images),
   ].filter(Boolean).join('\n');
-  const externalLink = event.externalUrl
+  const externalLink = includeExternalLink
     ? `
 <LinkCard
     title="Mehr Informationen"
-    href=${yamlString(event.externalUrl)}
+    href=${yamlString(externalUrl)}
 />`
     : '';
 

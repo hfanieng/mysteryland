@@ -21,7 +21,7 @@ ogImage: "/apple-touch-icon.png"
 canonicalUrl: "/events/2017/2017-12-26/"
 tags: ["2017", "Concert Team Düsseldorf", "Deutschland", "Die Toten Hosen", "Dortmund", "Konzert", "Laune der Natour", "Westfalenhalle"]
 ---
-import { Card, LinkCard } from '@astrojs/starlight/components';
+import { Card } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import albumB06XKMF71P from '../../../gallery/cover/B06XKMF71P.jpg';
@@ -66,8 +66,3 @@ TBA
         <Image src={albumB06XKMF71P} alt="Laune der Natur Spezial Edition mit Learning English Lesson 2" width={300} height={300} />
     </a>
 </Card>
-
-<LinkCard
-    title="Mehr Informationen"
-    href="https://fanieng.com/2017/12/26/die-toten-hosen-dortmund-westfalenhalle/"
-/>

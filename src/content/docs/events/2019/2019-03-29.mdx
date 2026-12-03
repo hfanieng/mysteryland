@@ -24,7 +24,7 @@ tags:
   - "Lesung"
 ---
 
-import { Card, LinkCard } from '@astrojs/starlight/components';
+import { Card } from '@astrojs/starlight/components';
 import EventFacts from '@components/EventFacts.astro';
 import { Image } from 'astro:assets';
 import album345327136X from '../../../gallery/cover/345327136X.jpg';
@@ -62,8 +62,3 @@ TBA
     <Image src={album345327136X} alt="Buchcover von Scharnow" width={300} height={450} />
   </a>
 </Card>
-
-<LinkCard
-    title="Mehr Informationen"
-    href="https://fanieng.com/2019/03/29/bela-b-essen-zeche-carl/"
-/>

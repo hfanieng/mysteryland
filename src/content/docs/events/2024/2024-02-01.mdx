@@ -23,7 +23,7 @@ canonicalUrl: "/events/2024/2024-02-01/"
 tags: ["Ticket", "2024", "Deutschland", "Konzert", "OMD", "Mitsubishi Electric Halle", "Düsseldorf", "Bauhaus Staircase"]
 ---
 
-import { Card, LinkCard } from '@astrojs/starlight/components';
+import { Card } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
@@ -125,8 +125,3 @@ Der Abend funktionierte als kompakter Querschnitt durch die Bandgeschichte und z
     <Image src={albumB0CGB3MGGR} alt="OMD - Bauhaus Staircase" width={300} height={300} />
   </a>
 </Card>
-
-<LinkCard
-    title="Mehr Informationen"
-    href="https://fanieng.com/2024/02/01/omd-duesseldorf-mitsubishi-electric-halle/"
-/>

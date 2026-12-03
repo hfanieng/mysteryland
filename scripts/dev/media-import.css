@@ -49,6 +49,39 @@ button:not(:disabled):hover { border-color: var(--accent); }
 .files img { display: block; align-self: start; object-fit: contain; border-radius: 0.25rem; }
 .file-details { display: grid; gap: 0.15rem; overflow-wrap: anywhere; }
 .file-details span { font-size: 0.9rem; color: var(--muted); }
+.event-preview,
+.camera-preview {
+  margin-block: 0.55rem 0.25rem;
+  padding-block: 0.6rem;
+  border-block: 1px solid var(--border);
+}
+.event-preview h3, .camera-preview h3 { margin: 0; font-size: 0.95rem; }
+.gallery-preview h3 { margin: 0 0 0.5rem; font-size: 0.95rem; }
+.gallery-preview + .gallery-preview { margin-top: 1.25rem; }
+.gallery-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.65rem;
+}
+.gallery-photos figure {
+  margin: 0;
+  max-width: 17rem;
+  border: 1px solid var(--border);
+  border-radius: 0.45rem;
+  overflow: hidden;
+  background: var(--surface);
+}
+.gallery-photos img { display: block; width: 100%; height: 9rem; object-fit: contain; }
+.gallery-photos figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.65rem;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.9rem;
+}
+.gallery-caption-part { display: inline-flex; align-items: center; gap: 0.4rem; }
+.gallery-caption-part svg { flex: none; }
+.gallery-icon-definitions { position: absolute; width: 0; height: 0; overflow: hidden; }
 .metadata:not([hidden]) {
   display: grid;
   grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
@@ -58,5 +91,8 @@ button:not(:disabled):hover { border-color: var(--accent); }
 }
 .metadata dt { font-weight: 600; }
 .metadata dd { margin: 0; white-space: pre-wrap; }
+@media (max-width: 32rem) {
+  .files li { grid-template-columns: minmax(0, 1fr); }
+}
 .skipped .file-details span { color: var(--accent); }
 #changes { overflow-wrap: anywhere; }

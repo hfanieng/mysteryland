@@ -8,7 +8,7 @@
 
 ## Validierung
 
-- [ ] `npm run verify`
+- [ ] `npm run prepush`
 - [ ] Relevante UI-Änderungen lokal geprüft oder nicht anwendbar
 
 ## Hinweise

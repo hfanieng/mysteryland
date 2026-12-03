@@ -1,5 +1,9 @@
 # Zusammenarbeit
 
+## Veröffentlichung
+
+- Vor jedem Push auf `main` lokal `npm run prepush` ausführen. Nach erfolgreicher Prüfung baut und deployt GitHub Actions den gepushten Commit.
+
 ## Browser und E2E
 
 - Keinen eigenen Dev-Server starten. Der Benutzer startet Mysteryland selbst; seine angezeigte URL verwenden und keinen Server aus einem Schwester-Repo übernehmen.

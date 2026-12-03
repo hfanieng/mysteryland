@@ -37,7 +37,7 @@ canonicalUrl: "/events/2026/2026-06-03/"
 
 tags: ["Ticket", "Volksparkstadion", "Deutschland", "Hamburg", "Konzert", "Linkin Park", "From Zero World Tour", "2026"]
 ---
-import { Card, LinkCard } from '@astrojs/starlight/components';
+import { Card } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
@@ -56,8 +56,11 @@ import img2235 from '../../../gallery/2026/06/03/2026-06-03_22-35-14.jpg';
 import img2301 from '../../../gallery/2026/06/03/2026-06-03_23-01-21.jpg';
 import albumB0F2NCSF75 from '../../../gallery/cover/B0F2NCSF75.jpg';
 
-export const ticketCaption = [
+export const posterCaption = [
     { icon: 'lucide:calendar', label: 'Datum', value: '03.06.2026' },
+];
+
+export const ticketCaption = [
     { icon: 'lucide:ticket', label: 'Ticket', value: '111,00 €' },
     { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '18:30' },
 ];
@@ -97,18 +100,18 @@ Die **"From Zero - World Tour"** von 2025-2026 ist ein Meilenstein in der Geschi
 
 <Gallery
     images={[
-        { src: img0000, thumbnail: img0000, alt: 'Plakat', title: 'Plakat', caption: 'Plakat' },
+        { src: img0000, thumbnail: img0000, alt: 'Plakat', title: 'Plakat', posterPromoter: 'Live Nation', captionParts: posterCaption },
         { src: img1930, thumbnail: img1930, alt: 'Ticket', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
-        { src: img2103, thumbnail: img2103, alt: 'Bühne', title: '21:03', captionParts: photoCaption('21:03', '1/69 s', '125') },
-        { src: img2104, thumbnail: img2104, alt: 'Bühne', title: '21:04', captionParts: photoCaption('21:04', '1/69 s', '125') },
-        { src: img2112, thumbnail: img2112, alt: 'Bühne', title: '21:12', captionParts: photoCaption('21:12', '1/53 s', '160') },
-        { src: img2116, thumbnail: img2116, alt: 'Bühne', title: '21:16', captionParts: photoCaption('21:16', '1/60 s', '250') },
-        { src: img2151, thumbnail: img2151, alt: 'Bühne', title: '21:51', captionParts: photoCaption('21:51', '1/40 s', '500') },
-        { src: img2219, thumbnail: img2219, alt: 'Bühne', title: '22:19', captionParts: photoCaption('22:19', '1/48 s', '500') },
-        { src: img2222, thumbnail: img2222, alt: 'Bühne', title: '22:22', captionParts: photoCaption('22:22', '1/30 s', '500') },
-        { src: img2230, thumbnail: img2230, alt: 'Bühne', title: '22:30', captionParts: photoCaption('22:30', '1/41 s', '500') },
-        { src: img2235, thumbnail: img2235, alt: 'Bühne', title: '22:35', captionParts: photoCaption('22:35', '1/30 s', '800') },
-        { src: img2301, thumbnail: img2301, alt: 'Bühne', title: '23:01', captionParts: photoCaption('23:01', '1/120 s', '64') },
+        { src: img2103, thumbnail: img2103, alt: 'Bühne', title: '21:03', photoDetails: photoCaption('21:03', '1/69 s', '125') },
+        { src: img2104, thumbnail: img2104, alt: 'Bühne', title: '21:04', photoDetails: photoCaption('21:04', '1/69 s', '125') },
+        { src: img2112, thumbnail: img2112, alt: 'Bühne', title: '21:12', photoDetails: photoCaption('21:12', '1/53 s', '160') },
+        { src: img2116, thumbnail: img2116, alt: 'Bühne', title: '21:16', photoDetails: photoCaption('21:16', '1/60 s', '250') },
+        { src: img2151, thumbnail: img2151, alt: 'Bühne', title: '21:51', photoDetails: photoCaption('21:51', '1/40 s', '500') },
+        { src: img2219, thumbnail: img2219, alt: 'Bühne', title: '22:19', photoDetails: photoCaption('22:19', '1/48 s', '500') },
+        { src: img2222, thumbnail: img2222, alt: 'Bühne', title: '22:22', photoDetails: photoCaption('22:22', '1/30 s', '500') },
+        { src: img2230, thumbnail: img2230, alt: 'Bühne', title: '22:30', photoDetails: photoCaption('22:30', '1/41 s', '500') },
+        { src: img2235, thumbnail: img2235, alt: 'Bühne', title: '22:35', photoDetails: photoCaption('22:35', '1/30 s', '800') },
+        { src: img2301, thumbnail: img2301, alt: 'Bühne', title: '23:01', photoDetails: photoCaption('23:01', '1/120 s', '64') },
     ]}
 />
 
@@ -166,9 +169,3 @@ Die **"From Zero - World Tour"** von 2025-2026 ist ein Meilenstein in der Geschi
         <Image src={albumB0F2NCSF75} alt="Linkin Park - From Zero" width={300} height={300} />
     </a>
 </Card>
-
-
-<LinkCard
-    title="Mehr Informationen"
-    href="https://fanieng.com/2026/06/03/linkin-park-hamburg-volksparkstadion/"
-/>

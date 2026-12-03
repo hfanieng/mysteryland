@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadEnv, runCapture } from '../lib/core.ts';
+import { ownPhotoCredit, type PhotoCredit } from '../../lib/photo-credit.ts';
 
 type ExifValue = string | number | (string | number)[];
 
@@ -19,6 +20,12 @@ interface MediaImportPaths {
   exiftool: string;
 }
 
+interface GalleryImage {
+  kind: 'ticket' | 'photo';
+  captureTime?: string;
+  ticketFront?: boolean;
+}
+
 interface InboxEntry {
   sourceFile: string;
   name: string;
@@ -26,9 +33,32 @@ interface InboxEntry {
   size: number;
   mtimeMs: number;
   metadata: [label: string, value: string][];
+  camera: [label: string, value: string][];
+  event: MediaEventData;
+  galleryImage?: GalleryImage;
+  credit?: PhotoCredit;
 }
 
 type DateSource = 'filename' | 'DateTimeOriginal' | 'SubSecDateTimeOriginal' | 'ContentCreateDate' | 'CreationDate' | 'title';
+type MediaTimestamp = { value: string; source: DateSource };
+
+interface MediaEventData {
+  name?: string;
+  city?: string;
+  venue?: string;
+  country?: string;
+  category?: string;
+  date?: string;
+  year?: string;
+  yearIssue?: string;
+  imageTime?: string;
+  price?: number;
+  ticketFront: boolean;
+  priceIssue?: string;
+}
+
+const eventCategories = ['Konzert', 'Festival', 'Lesung', 'Musical'];
+const archiveCountries = ['Deutschland', 'Österreich'];
 
 interface ImportableImage extends InboxEntry {
   target: string;
@@ -79,7 +109,7 @@ function timestampFromTitle(meta: ExifMetadata) {
   return match ? `${match[3]}-${match[2]}-${match[1]}_00-00-00` : '';
 }
 
-function mediaTimestamp(meta: ExifMetadata): { value: string; source: DateSource } | null {
+function mediaTimestamp(meta: ExifMetadata): MediaTimestamp | null {
   const fromFilename = timestampFromFilename(meta.SourceFile);
   if (fromFilename) return { value: fromFilename, source: 'filename' };
 
@@ -132,6 +162,9 @@ function readImageMetadata(exiftool: string, imageFiles: string[]): ExifMetadata
       '-Country', '-Country-PrimaryLocationName', '-CountryCode', '-Country-PrimaryLocationCode',
       '-Creator', '-By-line', '-Artist', '-Copyright', '-CopyrightNotice', '-Rights',
       '-ImageWidth', '-ImageHeight',
+      '-Make', '-Model', '-LensModel', '-LensID', '-FNumber', '-Aperture',
+      '-ExposureTime', '-ShutterSpeed', '-ISO', '-FocalLength', '-FocalLengthIn35mmFormat',
+      '-ExposureCompensation', '-Flash', '-ExposureProgram', '-MeteringMode', '-WhiteBalance',
       ...imageFiles,
     ]));
   } catch (error) {
@@ -140,14 +173,64 @@ function readImageMetadata(exiftool: string, imageFiles: string[]): ExifMetadata
   }
 }
 
-function previewMetadata(meta: ExifMetadata): InboxEntry['metadata'] {
-  function values(...fields: (ExifValue | undefined)[]) {
-    return [...new Set(fields.flat()
-      .filter(value => typeof value === 'string' || typeof value === 'number')
-      .map(value => String(value).trim())
-      .filter(Boolean))].join(', ');
+function uniqueValues(...fields: (ExifValue | undefined)[]) {
+  return [...new Set(fields.flat()
+    .filter(value => value !== undefined)
+    .map(value => String(value).trim())
+    .filter(Boolean))];
+}
+
+function eventData(meta: ExifMetadata, importTimestamp: MediaTimestamp | null, keywords: string[], capture: string): MediaEventData {
+  const descriptions = uniqueValues(meta.Description, meta['Caption-Abstract'], meta.ImageDescription);
+  const location = descriptions
+    .map(value => value.match(/^([^@\r\n]+)@([^@/\r\n]+)\/([^\r\n]+)$/)?.slice(1).map(part => part.trim()))
+    .find(parts => parts?.every(Boolean));
+  const [name, city, venue] = location ?? [];
+
+  const taggedCategories = eventCategories.filter(category => keywords.includes(category));
+  const taggedCountries = archiveCountries.filter(country => keywords.includes(country));
+  const [country] = uniqueValues(meta.Country, meta['Country-PrimaryLocationName']);
+  const [date, fileTime] = importTimestamp?.value.split('_') ?? [];
+  const exifYear = capture.slice(0, 4);
+  const taggedYears = keywords.filter(keyword => /^[1-9]\d{3}$/.test(keyword));
+  const year = exifYear || (taggedYears.length === 1 ? taggedYears[0] : undefined);
+  let yearIssue: string | undefined;
+  if (exifYear && taggedYears.some(taggedYear => taggedYear !== exifYear)) {
+    yearIssue = `EXIF-Aufnahmedatum: ${exifYear}. Jahres-Schlagwörter: ${taggedYears.join(', ')}.`;
+  } else if (taggedYears.length > 1) {
+    yearIssue = `Mehrere Jahres-Schlagwörter gefunden: ${taggedYears.join(', ')}.`;
   }
 
+  const euroTags = keywords.filter(keyword => keyword.startsWith('€'));
+  const [euroTag] = euroTags;
+  const amount = euroTags.length === 1 ? euroTag.match(/^€\s*(\d+(?:[.,]\d{1,2})?)$/)?.[1] : undefined;
+  const price = amount ? Number(amount.replace(',', '.')) : undefined;
+  const tags = keywords.map(keyword => keyword.toLowerCase());
+  const ticketCandidate = tags.includes('ticket')
+    || !tags.some(tag => ['foto', 'plakat', 'flyer', 'running order'].includes(tag));
+  const ticketFront = ticketCandidate && price !== undefined && Number.isFinite(price);
+  const priceIssue = euroTags.length > 1
+    ? 'Mehrere Euro-Schlagwörter gefunden.'
+    : euroTag && !ticketFront ? 'Euro-Schlagwort enthält keinen lesbaren Preis.' : undefined;
+
+  return {
+    name,
+    city,
+    venue,
+    country: country ?? (taggedCountries.length === 1 ? taggedCountries[0] : undefined),
+    category: taggedCategories.length === 1 ? taggedCategories[0] : undefined,
+    date,
+    year,
+    yearIssue,
+    imageTime: importTimestamp?.source === 'title' ? undefined : fileTime?.replaceAll('-', ':'),
+    price: ticketFront ? price : undefined,
+    ticketFront,
+    priceIssue: ticketCandidate ? priceIssue : undefined,
+  };
+}
+
+function previewMetadata(meta: ExifMetadata): InboxEntry['metadata'] {
+  const values = (...fields: (ExifValue | undefined)[]) => uniqueValues(...fields).join(', ');
   const fields: InboxEntry['metadata'] = [
     ['Aufnahmedatum', values(meta.SubSecDateTimeOriginal || meta.DateTimeOriginal)],
     ['Erstellungsdatum', values(meta.ContentCreateDate, meta.CreationDate, meta.CreateDate)],
@@ -165,6 +248,67 @@ function previewMetadata(meta: ExifMetadata): InboxEntry['metadata'] {
   return fields.filter(([, value]) => value);
 }
 
+function cameraMetadata(meta: ExifMetadata): InboxEntry['camera'] {
+  const model = uniqueValues(meta.Model)[0];
+  const make = uniqueValues(meta.Make)[0];
+  const camera = model?.toLowerCase().startsWith(make?.toLowerCase() ?? '')
+    ? model
+    : [make, model].filter(Boolean).join(' ');
+  const aperture = meta.FNumber ?? meta.Aperture;
+  const exposure = meta.ExposureTime ?? meta.ShutterSpeed;
+  const compensation = meta.ExposureCompensation;
+  const fields: InboxEntry['camera'] = [
+    ['Kamera / Scanner', camera || ''],
+    ['Objektiv', uniqueValues(meta.LensModel ?? meta.LensID).join(', ')],
+    ['Blende', aperture ? `ƒ/${String(aperture).replace('.', ',')}` : ''],
+    ['Belichtungszeit', exposure ? `${exposure} s` : ''],
+    ['ISO', uniqueValues(meta.ISO).join(', ')],
+    ['Brennweite', uniqueValues(meta.FocalLength).join(', ')],
+    ['Kleinbildäquivalent', uniqueValues(meta.FocalLengthIn35mmFormat).join(', ')],
+    ['Belichtungskorrektur', compensation === undefined ? '' : `${compensation} EV`],
+    ['Belichtungsprogramm', uniqueValues(meta.ExposureProgram).join(', ')],
+    ['Belichtungsmessung', uniqueValues(meta.MeteringMode).join(', ')],
+    ['Blitz', uniqueValues(meta.Flash).join(', ')],
+    ['Weißabgleich', uniqueValues(meta.WhiteBalance).join(', ')],
+  ];
+  return fields.filter(([, value]) => value);
+}
+
+export function previewEventGalleries(plan: MediaImportEntry[]) {
+  const groups = new Map<string, {
+    date?: string;
+    name?: string;
+    city?: string;
+    venue?: string;
+    images: (GalleryImage & { name: string })[];
+  }>();
+  for (const entry of plan) {
+    if (!entry.galleryImage) continue;
+    const { date, name, city, venue } = entry.event;
+    const key = JSON.stringify([date, name?.toLowerCase(), city?.toLowerCase(), venue?.toLowerCase()]);
+    let group = groups.get(key);
+    if (!group) {
+      group = { date, name, city, venue, images: [] };
+      groups.set(key, group);
+    }
+    group.images.push({ name: entry.name, ...entry.galleryImage });
+  }
+
+  return [...groups.values()].map(({ images, ...event }) => {
+    const tickets = images.filter(image => image.kind === 'ticket');
+    const fronts = tickets.filter(image => image.ticketFront);
+    const photos = images.filter(image => image.kind === 'photo')
+      .sort((a, b) => (a.captureTime ?? '99:99:99').localeCompare(b.captureTime ?? '99:99:99'));
+    return {
+      ...event,
+      images: [...(fronts.length ? fronts : tickets), ...photos].map(({ name, kind, captureTime }) => ({
+        name,
+        caption: kind === 'photo' ? captureTime?.slice(0, 5) : undefined,
+      })),
+    };
+  });
+}
+
 export function planMediaImport(
   { galleryRoot, inboxDir, exiftool }: MediaImportPaths,
   readMetadata = readImageMetadata,
@@ -178,8 +322,24 @@ export function planMediaImport(
   return files.map(sourceFile => {
     const { ino, size, mtimeMs } = fs.statSync(sourceFile);
     const meta = metadata.get(sourceFile) ?? { SourceFile: sourceFile };
-    const entry = { sourceFile, name: path.basename(sourceFile), ino, size, mtimeMs, metadata: previewMetadata(meta) };
     const date = mediaTimestamp(meta);
+    const capture = timestamp(meta.SubSecDateTimeOriginal) || timestamp(meta.DateTimeOriginal);
+    const keywords = uniqueValues(meta.Keywords, meta.Subject);
+    const event = eventData(meta, date, keywords, capture);
+    const tags = keywords.map(keyword => keyword.toLowerCase());
+    const kind = event.ticketFront || tags.includes('ticket') ? 'ticket' : tags.includes('foto') ? 'photo' : undefined;
+    const entry: InboxEntry = {
+      sourceFile, name: path.basename(sourceFile), ino, size, mtimeMs,
+      metadata: previewMetadata(meta),
+      camera: cameraMetadata(meta),
+      event,
+      credit: ownPhotoCredit(
+        keywords,
+        uniqueValues(meta.Creator, meta['By-line'], meta.Artist),
+        uniqueValues(meta.Rights, meta.CopyrightNotice, meta.Copyright),
+      ),
+      galleryImage: kind ? { kind, captureTime: capture.split('_')[1]?.replaceAll('-', ':'), ticketFront: event.ticketFront } : undefined,
+    };
     const extension = normalizedExtension(meta);
 
     if (!date) return { ...entry, reason: 'Kein Aufnahmedatum ermittelbar.' };
@@ -210,6 +370,7 @@ export function importMedia(plan: MediaImportEntry[]) {
     }
     try {
       fs.mkdirSync(path.dirname(entry.targetFile), { recursive: true });
+      // Copy the original bytes so embedded EXIF, IPTC and XMP survive import.
       fs.copyFileSync(entry.sourceFile, entry.targetFile, fs.constants.COPYFILE_EXCL);
       try {
         fs.unlinkSync(entry.sourceFile);

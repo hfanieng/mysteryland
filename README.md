@@ -124,6 +124,7 @@ Die folgende Übersicht umfasst alle Skripte aus [`package.json`](./package.json
 | `npm run typecheck:ts` | TypeScript ohne Dateiausgabe prüfen |
 | `npm run test` | Alle vorhandenen Node-Tests ausführen |
 | `npm run test:seo` | SEO-Tests ausführen |
+| `npm run prepush` | Vor dem Push lokal Astro, TypeScript und Tests prüfen |
 | `npm run verify` | Astro, TypeScript, Tests und Produktions-Build nacheinander prüfen |
 | `npm run postinstall` | Dependency-Patches anwenden; läuft auch automatisch nach der Installation |
 
@@ -224,14 +225,9 @@ Die Galerie-Synchronisation ergänzt Bild-Imports und den `<Gallery>`-Block der 
 
 ## Qualität und Veröffentlichung
 
-`npm run verify` ist das gemeinsame Qualitäts-Gate für lokale Entwicklung, Pull Requests und Deployments. Es umfasst:
+Vor dem Push lokal `npm run prepush` ausführen. Der Befehl prüft Astro und Content-Schemas, TypeScript und die automatisierten Tests. Nach erfolgreicher Prüfung die vorgesehenen Änderungen committen und `main` mit `git push origin main` veröffentlichen. Für einen zusätzlichen lokalen Produktionsbuild steht `npm run verify` zur Verfügung.
 
-1. Astro- und Content-Schema-Prüfung,
-2. TypeScript-Typprüfung,
-3. automatisierte Tests,
-4. vollständigen Produktions-Build.
-
-Der gemeinsame [CI/CD-Workflow](./.github/workflows/ci.yml) führt `verify` einmal pro Lauf aus. Pull Requests werden geprüft; ein erfolgreicher Lauf auf `main` übergibt anschließend das fertige `dist/` als commitgebundenes Artefakt an den Deployment-Job. Dieser übernimmt auch `.htaccess` und veröffentlicht genau diesen Build per SSH, ohne erneute Installation oder Bildgenerierung. Das Artefakt bleibt drei Tage verfügbar. Ein manueller Start erfolgt über den Workflow **CI** auf `main`; zum Wiederholen eines fehlgeschlagenen Deployments genügt innerhalb dieser Frist „Re-run failed jobs“.
+Der [CI/CD-Workflow](./.github/workflows/ci.yml) führt `npm run build` aus. Ein erfolgreicher Lauf auf `main` übergibt `dist/` als commitgebundenes Artefakt an den Deployment-Job. Dieser übernimmt auch `.htaccess` und veröffentlicht genau diesen Build per SSH. Das Artefakt bleibt drei Tage verfügbar. Ein manueller Start erfolgt über den Workflow **CI** auf `main`. Zum Wiederholen eines fehlgeschlagenen Deployments genügt innerhalb dieser Frist „Re-run failed jobs“.
 
 Astros Bild-Cache (`node_modules/.astro/assets`) wird nach `npm ci` wiederhergestellt und nach erfolgreichem Lauf gespeichert. Unveränderte Bildvarianten werden wiederverwendet; neue Bilder oder andere Transformationsoptionen erzeugen neue Varianten. Änderungen an Lockfile oder Astro-Konfiguration beginnen einen neuen Cache. PRs können den Cache von `main` lesen; ihr eigener Cache wird nicht für Veröffentlichungen auf `main` verwendet. Beim ersten Lauf, nach Cache-Verdrängung oder einer solchen Änderung ist daher ein vollständiger Bilddurchlauf zu erwarten. Die unterschiedlichen Größen für Vorschaubilder und Lightbox bleiben erhalten.
 
@@ -241,7 +237,7 @@ Die [GitHub-Dokumentation zu Cache-Grenzen](https://docs.github.com/en/actions/r
 
 Arbeit wird über strukturierte GitHub Issues, präfixierte Steuerungslabels und Pull Requests nachvollziehbar gemacht. Die kanonische Labeldefinition liegt im Repository und kann idempotent synchronisiert werden. Das vorgesehene Zusammenspiel von Labels, GitHub Projects und künftigen Actions ist in der [GitHub-Planungsdokumentation](./docs/01-scripts/github-planning.md) beschrieben.
 
-Fehlerberichte und konkrete Verbesserungsvorschläge sind als [GitHub Issue](https://github.com/hfanieng/mysteryland/issues/new/choose) willkommen. Pull Requests sollten fokussiert bleiben und `npm run verify` erfolgreich durchlaufen.
+Fehlerberichte und konkrete Verbesserungsvorschläge sind als [GitHub Issue](https://github.com/hfanieng/mysteryland/issues/new/choose) willkommen. Für Pull Requests gilt ebenfalls die lokale Prüfung mit `npm run prepush`.
 
 ## Lizenz und Inhalte
 

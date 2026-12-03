@@ -22,7 +22,7 @@ canonicalUrl: "/events/2022/2022-12-28/"
 tags: ["Extrabreit", "Deutschland", "WBT 2022", "Konzert", "Lido", "Berlin", "2022"]
 ---
 
-import { Card, LinkCard } from '@astrojs/starlight/components';
+import { Card } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
@@ -76,8 +76,3 @@ Das Konzert war ein tolles Erlebnis, die Stimmung im Lido war super und die Band
     <Image src={albumB08HQ8MT53} alt="Extrabreit - Auf Ex!" width={300} height={300} />
   </a>
 </Card>
-
-<LinkCard
-    title="Mehr Informationen"
-    href="https://fanieng.com/2022/12/28/extrabreit-berlin-lido/"
-/>

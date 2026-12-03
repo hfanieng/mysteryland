@@ -5,6 +5,7 @@ import { replaceExportDirectory } from '../lib/export-directory.ts';
 import sharp from 'sharp';
 import { readFrontmatter } from '../lib/frontmatter.ts';
 import { socialImageFormats } from './social-image-formats.ts';
+import { photoCreditXmp, readPhotoCredit } from '../../lib/photo-credit.ts';
 
 const SITE_URL = (process.env.SITE_URL || 'https://mysteryland.biz').replace(/\/$/, '');
 const EVENTS_ROOT = process.env.EVENTS_ROOT || './src/content/docs/events';
@@ -102,22 +103,23 @@ function findSourceImage(eventDate: string, imageId: string, galleryRoot = GALLE
 }
 
 async function renderImage(source: string, target: string, { width, height }: { width: number; height: number }) {
-  const background = await sharp(source)
+  const image = await fs.promises.readFile(source);
+  const credit = readPhotoCredit(image);
+  const background = await sharp(image)
     .rotate()
     .resize(width, height, { fit: 'cover' })
     .blur(24)
     .modulate({ brightness: 0.55 })
     .jpeg({ quality: 82 })
     .toBuffer();
-  const foreground = await sharp(source)
+  const foreground = await sharp(image)
     .rotate()
     .resize(width, height, { fit: 'inside', withoutEnlargement: false })
     .jpeg({ quality: 90 })
     .toBuffer();
-  await sharp(background)
-    .composite([{ input: foreground, gravity: 'center' }])
-    .jpeg({ quality: 88, mozjpeg: true })
-    .toFile(target);
+  const output = sharp(background).composite([{ input: foreground, gravity: 'center' }]);
+  if (credit) output.withXmp(photoCreditXmp(credit));
+  await output.jpeg({ quality: 88, mozjpeg: true }).toFile(target);
 }
 
 export function copyText(data: SocialEvent, url: string, phase?: string) {

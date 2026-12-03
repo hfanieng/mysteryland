@@ -53,8 +53,11 @@ import img224334 from '../../../gallery/2026/06/23/2026-06-23_22-43-34.jpg';
 import img225558 from '../../../gallery/2026/06/23/2026-06-23_22-55-58.jpg';
 import albumB0027WNRIG from '../../../gallery/cover/B0027WNRIG.jpg';
 
-export const ticketCaption = [
+export const posterCaption = [
     { icon: 'lucide:calendar', label: 'Datum', value: '23.06.2026' },
+];
+
+export const ticketCaption = [
     { icon: 'lucide:ticket', label: 'Preis aus Ticket-Metadaten', value: '148,25 €' },
     { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '19:30' },
 ];
@@ -94,15 +97,15 @@ Spätestens mit „Armageddon It“, „Love Bites“, „Rock of Ages“, „Ph
 {/* Plakatquelle: https://www.westfalenhalle.de/events-tickets/eventfinder/event-detail/def-leppard/support-extreme/ */}
 <Gallery
     images={[
-        { src: poster, alt: 'Plakat Def Leppard mit Extreme in Dortmund', title: 'Plakat', posterCredit: 'Live Nation GmbH', fit: 'contain' },
+        { src: poster, alt: 'Plakat Def Leppard mit Extreme in Dortmund', title: 'Plakat', posterCredit: 'Live Nation GmbH', fit: 'contain', captionParts: posterCaption },
         { src: img193000, alt: 'Ticket', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
-        { src: img210236, alt: 'Bühne', title: '21:02', captionParts: photoCaption('21:02', '1/60 s', '250') },
-        { src: img212405, alt: 'Bühne', title: '21:24', captionParts: photoCaption('21:24', '1/17 s', '1000') },
-        { src: img220209, alt: 'Bühne', title: '22:02', captionParts: photoCaption('22:02', '1/36 s', '500') },
-        { src: img221603, alt: 'Bühne', title: '22:16', captionParts: photoCaption('22:16', '1/40 s', '500') },
-        { src: img223221, alt: 'Bühne', title: '22:32', captionParts: photoCaption('22:32', '1/56 s', '500') },
-        { src: img224334, alt: 'Bühne', title: '22:43', captionParts: photoCaption('22:43', '1/42 s', '500') },
-        { src: img225558, alt: 'Blick zurück', title: '22:55', captionParts: photoCaption('22:55', '1/50 s', '500') },
+        { src: img210236, alt: 'Bühne', title: '21:02', photoDetails: photoCaption('21:02', '1/60 s', '250') },
+        { src: img212405, alt: 'Bühne', title: '21:24', photoDetails: photoCaption('21:24', '1/17 s', '1000') },
+        { src: img220209, alt: 'Bühne', title: '22:02', photoDetails: photoCaption('22:02', '1/36 s', '500') },
+        { src: img221603, alt: 'Bühne', title: '22:16', photoDetails: photoCaption('22:16', '1/40 s', '500') },
+        { src: img223221, alt: 'Bühne', title: '22:32', photoDetails: photoCaption('22:32', '1/56 s', '500') },
+        { src: img224334, alt: 'Bühne', title: '22:43', photoDetails: photoCaption('22:43', '1/42 s', '500') },
+        { src: img225558, alt: 'Blick zurück', title: '22:55', photoDetails: photoCaption('22:55', '1/50 s', '500') },
     ]}
 />
 
@@ -150,8 +153,3 @@ Spätestens mit „Armageddon It“, „Love Bites“, „Rock of Ages“, „Ph
         <Image src={albumB0027WNRIG} alt="Def Leppard - Hysteria" width={300} height={300} />
     </a>
 </Card>
-
-<LinkCard
-    title="Mehr Informationen"
-    href="https://fanieng.com/2026/06/23/def-leppard-dortmund-westfalenhalle/"
-/>

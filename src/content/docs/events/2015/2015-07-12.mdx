@@ -17,7 +17,7 @@ asin: "B00O8NQJLY"
 ogImage: "/og/events/2015/2015-07-12.jpg"
 tags: ["€99.55", "2015", "AC/DC", "Vintage Trouble" ,"Whiskey Foundation", "Concert Team Düsseldorf", "Deutschland", "Gelsenkirchen", "Konzert", "Veltins-Arena", "Rock or bust"]
 ---
-import { Card, LinkCard } from '@astrojs/starlight/components';
+import { Card } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
@@ -110,9 +110,4 @@ TBA
         <Image src={albumB00O8NQJLY} alt="Rock Or Bust" width={300} height={300} />
     </a>
 </Card>
-
-<LinkCard
-    title="Mehr Informationen"
-    href="https://fanieng.com/2015/07/12/ac-dc-gelsenkirchen-veltins-arena/"
-/>
 

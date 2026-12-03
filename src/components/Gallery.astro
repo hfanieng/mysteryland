@@ -21,7 +21,9 @@ interface GalleryImage {
   title?: string;
   caption?: string;
   captionParts?: CaptionPart[];
+  photoDetails?: CaptionPart[];
   posterCredit?: string;
+  posterPromoter?: string;
   fit?: 'cover' | 'contain';
 }
 
@@ -33,22 +35,32 @@ const galleryImages = await Promise.all(images.map(async (img) => {
     getImage({ src: img.src, width: 1800, format: 'webp', quality: 82 }),
     file ? readPhotoCreditFile(file) : undefined,
   ]);
-  const isPoster = Boolean(img.posterCredit || /\b(?:Tour)?plakat\b/i.test(img.title ?? '')
+  const creditYear = credit?.copyright?.match(/\b(?:19|20)\d{2}\b/)?.[0]
+    ?? file?.replaceAll('\\', '/').match(/\/gallery\/(\d{4})\//)?.[1];
+  const creditLabel = credit && creditYear
+    ? `${credit.creator} · © ${creditYear} | mysteryland.biz | fanieng.com`
+    : credit?.creator;
+  const isPoster = Boolean(img.posterCredit || img.posterPromoter || /\b(?:Tour)?plakat\b/i.test(img.title ?? '')
     || /^(?:Tour)?plakat$/i.test(img.caption ?? ''));
+  const posterCredit = img.posterCredit ? `© ${img.posterCredit}` : undefined;
+  const posterLabel = [img.posterPromoter, posterCredit].filter(Boolean).join(' · ');
   const posterCaption = isPoster
-    ? [{ icon: 'lucide:file-image', label: 'Plakat', value: img.posterCredit ? `© ${img.posterCredit}` : undefined }]
+    ? [{ icon: 'lucide:file-image', label: 'Plakat', value: posterLabel }]
     : [];
+  const captionParts = [...posterCaption, ...(img.captionParts ?? [])];
 
   return {
     ...img,
     caption: isPoster && /^(?:Tour)?plakat$/i.test(img.caption ?? '') ? undefined : img.caption,
-    captionParts: [...posterCaption, ...(img.captionParts ?? [])],
-    credit,
+    captionParts,
+    tileCaptionParts: [...captionParts, ...(img.photoDetails ?? []).filter(({ label }) => label === 'Aufnahmezeit')],
+    creditLabel,
     lightboxSrc: lightbox.src,
   };
 }));
-const withStructuredCaptions = galleryImages.some(({ captionParts, credit }) => Boolean(captionParts?.length || credit));
-const withCaptions = withStructuredCaptions || images.some(({ caption }) => Boolean(caption));
+const withLightboxDetails = galleryImages.some(({ captionParts, photoDetails, creditLabel }) =>
+  Boolean(captionParts.length || photoDetails?.length || creditLabel));
+const withCaptions = galleryImages.some(({ caption, tileCaptionParts }) => Boolean(caption || tileCaptionParts.length));
 ---
 
 <style>
@@ -158,7 +170,12 @@ a.gallery__credit {
 <div id={galleryId} class:list={['gallery', { 'gallery--captioned': withCaptions }]} data-gallery-id={galleryId}>
   {galleryImages.map((img, index) => {
     const captionClass = `${galleryId}-caption-${index}`;
-    const structuredCaption = Boolean(img.captionParts?.length || img.credit);
+    const lightboxParts = [...img.captionParts, ...(img.photoDetails ?? [])];
+    const hasLightboxDetails = Boolean(lightboxParts.length || img.creditLabel);
+    const captions = [
+      { Caption: 'span' as const, parts: img.tileCaptionParts, enabled: Boolean(img.caption || img.tileCaptionParts.length) },
+      { Caption: 'template' as const, parts: lightboxParts, enabled: hasLightboxDetails },
+    ];
     return (
       <div class="gallery__item">
         <a
@@ -166,8 +183,8 @@ a.gallery__credit {
           class="glightbox"
           data-gallery={galleryId}
           data-type="image"
-          data-title={structuredCaption && (img.captionParts?.length || img.caption) ? undefined : img.title || img.alt}
-          data-description={structuredCaption ? `.${captionClass}` : undefined}
+          data-title={hasLightboxDetails && (lightboxParts.length || img.caption) ? undefined : img.title || img.alt}
+          data-description={hasLightboxDetails ? `.${captionClass}` : undefined}
           data-index={index}
         >
           <Image
@@ -182,27 +199,27 @@ a.gallery__credit {
             fetchpriority="auto"
           />
         </a>
-        {structuredCaption ? (
-          <span class:list={['gallery__caption', captionClass]}>
+        {captions.filter(({ enabled }) => enabled).map(({ Caption, parts }) => (
+          <Caption class={Caption === 'template' ? captionClass : 'gallery__caption'}>
             {img.caption && <span>{img.caption}</span>}
-            {!!img.captionParts?.length && <span class="gallery__caption-content">
-              {img.captionParts?.map(({ icon, label, value }) => (
+            {!!parts.length && <span class="gallery__caption-content">
+              {parts.map(({ icon, label, value }) => (
                 <span class="gallery__caption-part">
                   {icon && <Icon name={icon} size={16} role="img" aria-label={label} />}
                   {value}
                 </span>
               ))}
             </span>}
-            {img.credit && (
+            {Caption === 'template' && img.creditLabel && (
               <a class="gallery__credit" href="https://fanieng.com/">
                 <Icon name="lucide:camera" size={16} role="img" aria-label="Foto" />
-                <span>{img.credit.creator}</span>
+                <span>{img.creditLabel}</span>
               </a>
             )}
-          </span>
-        ) : img.caption && <span class="gallery__caption">{img.caption}</span>}
+          </Caption>
+        ))}
       </div>
     );
   })}
-  <GalleryLightboxIsland galleryId={galleryId} fullDescription={withStructuredCaptions} client:only="preact" />
+  <GalleryLightboxIsland galleryId={galleryId} fullDescription={withLightboxDetails} client:only="preact" />
 </div>
