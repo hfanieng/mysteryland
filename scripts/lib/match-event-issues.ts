@@ -20,7 +20,7 @@ export function matchEventIssues(event: Identity, issues: EventIssue[]) {
     if (event.date && issue.date && event.date !== issue.date) return [];
     const primary = normalize(issue.title.split(/[@|]/)[0]);
     const artists = issue.artists.map(normalize);
-    const sameName = !!name && (primary === name || artists.includes(name));
+    const sameName = !!name && (primary === name || normalize(issue.title) === name || artists.includes(name));
     const sameDate = !!event.date && event.date === issue.date;
     const differentCity = !!city && !!issue.city && city !== normalize(issue.city);
     const differentVenue = !!event.venue && !!issue.venue && normalize(event.venue) !== normalize(issue.venue);

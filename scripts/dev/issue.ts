@@ -1,9 +1,10 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import type { IncomingMessage } from 'node:http';
 import type { Plugin } from 'vite';
+import { updateEventIssue } from './update-event-issue.ts';
 import { lookupPhotosItem } from './photos-intake.ts';
 import { isLocalRequest } from './local-request.ts';
 import { issueCatalog, createEventIssue } from './issue-github.ts';
@@ -36,7 +37,7 @@ export default function issueDevPlugin(): Plugin {
         if (request.method === 'GET' && (path === '/__issue/' || path === '/__issue')) {
           response.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; img-src blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
           response.setHeader('Content-Type', 'text/html; charset=utf-8');
-          return response.end(readFileSync(new URL('./issue.html', import.meta.url)));
+          return next();
         }
         response.setHeader('Content-Type', 'application/json; charset=utf-8');
         try {
@@ -68,6 +69,12 @@ export default function issueDevPlugin(): Plugin {
             } finally {
               await rm(dir, { recursive: true, force: true });
             }
+          }
+          if (path === '/__issue/update' && request.method === 'POST') {
+            const {number,change} = JSON.parse((await readBody(request, 64 * 1024)).toString());
+            const result = await updateEventIssue(number,change);
+            response.statusCode = result.conflict ? 409 : 200;
+            return response.end(JSON.stringify(result));
           }
           if (path === '/__issue/create' && request.method === 'POST') {
             const input = JSON.parse((await readBody(request, 64 * 1024)).toString());

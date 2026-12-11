@@ -1,0 +1,151 @@
+---
+import ListView from '@hfanieng/ui/list-view';
+import DataTable from '@hfanieng/ui/data-table';
+import RecordActions from '@hfanieng/ui/record-actions';
+import ActionButton from '@hfanieng/ui/action-button';
+import Icon from '@hfanieng/ui/icon';
+import TableFooter from '@hfanieng/ui/table-footer';
+import LinkButton from '@hfanieng/ui/link-button';
+---
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Event-Issue · Mysteryland</title>
+  <link rel="stylesheet" href="/scripts/social/controls.css">
+  <link rel="stylesheet" href="/__social/console.css">
+  <style is:global>
+    main { max-width:none; padding:.45rem clamp(.65rem,2vw,1.5rem); --control-min-height:2rem; --control-padding-block:.25rem }
+    section { margin:0; border:0; padding:0 }
+    label { margin:0 }
+    p { margin:.3rem 0 }
+    #drop { display:flex; align-items:center; gap:1rem; padding:.5rem .75rem; border:1px dashed var(--color-border); border-radius:.4rem }
+    #drop.active { border-color:var(--color-accent) }
+    #image { max-width:100% }
+    #preview { width:3.75rem; height:3.75rem; object-fit:contain }
+    #status:empty { margin:0 }
+    #status, #template-labels, [data-evidence] { font-size:.875rem; color:var(--color-text-muted) }
+    [data-evidence] { vertical-align:middle; text-align:left }
+    [data-evidence] dl { margin:0; line-height:1.25; overflow-wrap:anywhere }
+    [data-evidence] dt, [data-evidence] dd { display:inline }
+    [data-evidence] dt { font-weight:650; margin-right:.35em }
+    [data-evidence] dt:not(:first-child)::before { content:""; display:block; margin-top:.15em }
+    [data-evidence] dd { color:var(--color-text) }
+    [data-source] { font-size:.95em }
+    .gh-value { display:inline-block; margin:.1rem .25rem .1rem 0; padding:.12rem .5rem; border-radius:1rem;
+      border:1px solid color-mix(in srgb,var(--badge-color,#707781) 65%,transparent);
+      background:color-mix(in srgb,var(--badge-color,#707781) 27%,var(--color-surface)); color:var(--color-text); font-size:.9em }
+    #stored-heading a { margin-left:.4rem }
+    [data-evidence] dd { margin:0 }
+    table { width:100%; table-layout:fixed; border-collapse:collapse; margin:.5rem 0 }
+    .fields .action-column { width:clamp(7rem,12vw,12rem) }
+    .fields col:nth-child(2) { width:19% }
+    .fields col:nth-child(3) { width:21% }
+    .fields col:nth-child(4) { width:26% }
+    .field-actions { display:flex; align-items:center; gap:.3rem; flex-wrap:wrap }
+    .field-actions input:first-of-type, .field-actions #save-changes { margin-inline-start:auto }
+    .field-actions input { margin-block:0 }
+    .fields tfoot .data-table__actions { padding:.15rem .55rem }
+    .fields .button--compact { min-width:1.75rem; min-height:1.75rem; padding:.25rem }
+    th, td { padding:.15rem .55rem; text-align:left; vertical-align:middle; overflow-wrap:anywhere; border-bottom:1px solid #444 }
+    thead th { background:var(--color-surface); padding-block:.45rem }
+    tbody th { font-size:.9rem }
+    td textarea { display:block }
+    .actions { margin:.4rem 0; align-items:center; justify-content:space-between }
+    @media(min-width:75rem) and (min-height:48rem) {
+      main { min-height:100svh; display:flex; flex-direction:column; gap:.65rem;
+        padding:clamp(1rem,2vh,1.5rem) clamp(1.5rem,2vw,3rem);
+        --control-min-height:clamp(2.25rem,4.2vh,3rem); --control-padding-block:.4rem }
+      #drop { min-height:clamp(5rem,13vh,10rem); padding:.75rem 1.25rem; gap:1.5rem }
+      #preview { width:clamp(4rem,11vh,9rem); height:clamp(4rem,11vh,9rem) }
+      section:has(form:not([hidden])), form:not([hidden]) { display:flex; flex-direction:column; flex:1 }
+      table { flex:1; margin:0 }
+      th, td { padding:.3rem 1rem; font-size:1rem }
+      tbody label, #drop label { font-size:1rem }
+      thead th { padding-block:.7rem }
+      .actions { margin:.75rem 0 0 }
+      #result:empty { margin:0 }
+      main:has(#existing:not([hidden])) #drop { min-height:5rem; padding-block:.45rem }
+      main:has(#existing:not([hidden])) #preview { height:4rem }
+      #existing .data-table :is(th,td) { padding-block:.35rem; vertical-align:middle }
+    }
+    .fields tbody th { letter-spacing:normal; text-transform:none }
+    @media(min-width:41rem) and (max-height:47.99rem) {
+      .fields :is(td,th) { padding-block:0 }
+      #preview { height:2.5rem }
+      main { --control-min-height:1.9rem }
+    }
+    #existing .list-view { padding:0; border:0; margin:.4rem 0 }
+    #existing .data-table__scroll { max-height:14rem; overflow:auto }
+    #existing .record-actions { flex-wrap:wrap }
+    #existing th:first-child { width:35% }
+    #existing th:last-child { width:20% }
+
+    @media(max-width:40rem) {
+      main { padding:.5rem }
+      #drop { flex-wrap:wrap }
+      th,td { padding:.2rem; font-size:.85rem }
+      .fields .action-column { width:4.8rem }
+      .fields .data-table__actions { overflow-wrap:anywhere }
+      [data-evidence] dl { margin:0 }
+    }
+  </style>
+</head>
+<body><main class="ui-controls" data-searchable-select-scope=".fields">
+  <section aria-label="Plakat oder Ticket">
+    <div id="drop"><img id="preview" alt="Vorschau der eingelesenen Vorlage" hidden>
+      <label for="image">Plakat oder Ticket hierher ziehen</label>
+      <input id="image" type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,.tif,.tiff">
+    </div>
+    <p id="status" role="status">Die eingebetteten Bilddaten werden lokal gelesen.</p>
+    <button type="button" class="button button--secondary" id="archive" hidden></button>
+  </section>
+  <section aria-label="GitHub-Zuordnung">
+    <p id="empty">Nach dem Einlesen erscheinen hier die passenden Labels und Issue-Felder.</p>
+    <form hidden>
+      <table class="fields" aria-label="Quelle und GitHub-Entwurf vergleichen">
+        <colgroup><col class="action-column"><col><col><col><col></colgroup>
+        <thead><tr><th scope="col" class="data-table__actions"><div class="field-actions">Aktionen <input id="select-changes" type="checkbox" aria-label="Alle verfügbaren Änderungen auswählen" disabled /></div></th><th scope="col">Quelle</th><th scope="col">Ziel · erkannter Wert</th><th scope="col">Bearbeitbarer Vorschlag</th><th scope="col" id="stored-heading">GitHub-Bestand <a id="stored-issue" hidden></a></th></tr></thead>
+        <tbody>
+          <tr><td class="data-table__actions" data-actions="title"><div class="field-actions"></div></td><td data-evidence="title"></td><th scope="row"><label for="title">Hauptact oder Eventname</label><div data-source="title"></div></th><td><input id="title" maxlength="256" required></td><td data-stored="title"></td></tr>
+          <tr><td class="data-table__actions" data-actions="artists"><div class="field-actions"></div></td><td data-evidence="artists"></td><th scope="row"><label for="artists">Artist</label><div data-source="artists"></div></th><td><select id="artists" multiple data-searchable-multiple></select></td><td data-stored="artists"></td></tr>
+          <tr><td class="data-table__actions" data-actions="date"><div class="field-actions"></div></td><td data-evidence="date"></td><th scope="row"><label for="date">Veranstaltungsdatum</label><div data-source="date"></div></th><td><input id="date" type="date"></td><td data-stored="date"></td></tr>
+          <tr><td class="data-table__actions" data-actions="city"><div class="field-actions"></div></td><td data-evidence="city"></td><th scope="row"><label for="city">Stadt</label><div data-source="city"></div></th><td><select id="city"></select></td><td data-stored="city"></td></tr>
+          <tr><td class="data-table__actions" data-actions="venue"><div class="field-actions"></div></td><td data-evidence="venue"></td><th scope="row"><label for="venue">Venue</label><div data-source="venue"></div></th><td><select id="venue"></select></td><td data-stored="venue"></td></tr>
+          <tr><td class="data-table__actions" data-actions="organizers"><div class="field-actions"></div></td><td data-evidence="organizers"></td><th scope="row"><label for="organizers">Veranstalter</label><div data-source="organizers"></div></th><td><select id="organizers" multiple data-searchable-multiple></select></td><td data-stored="organizers"></td></tr>
+          <tr><td class="data-table__actions" data-actions="price"><div class="field-actions"></div></td><td data-evidence="price"></td><th scope="row"><label for="price">Preis (€)</label><div data-source="price"></div></th><td><input id="price" type="number" step=".01" min="0"></td><td data-stored="price"></td></tr>
+          <tr><td class="data-table__actions" data-actions="category"><div class="field-actions"></div></td><td data-evidence="category"></td><th scope="row"><label for="category">Kategorie</label><div data-source="category"></div></th><td><select id="category" required></select></td><td data-stored="category"></td></tr>
+          <tr><td class="data-table__actions" data-actions="country"><div class="field-actions"></div></td><td data-evidence="country"></td><th scope="row"><label for="country">Land</label><div data-source="country"></div></th><td><input id="country"></td><td data-stored="country"></td></tr>
+          <tr><td class="data-table__actions" data-actions="source"><div class="field-actions"></div></td><td data-evidence="source"></td><th scope="row"><label for="source">Quelle</label><div data-source="source"></div></th><td><input id="source" required></td><td data-stored="source"></td></tr>
+          <tr><td class="data-table__actions" data-actions="notes"><div class="field-actions"></div></td><td data-evidence="notes"></td><th scope="row"><label for="notes">Hinweise</label><div data-source="notes"></div></th><td><textarea id="notes" rows="2"></textarea></td><td data-stored="notes"></td></tr>
+          <tr><td class="data-table__actions" data-actions="other"><div class="field-actions"></div></td><td data-evidence="other"></td><th scope="row">Weitere Labels und Felder</th><td id="template-labels"></td><td data-stored="other"></td></tr>
+        </tbody>
+        <TableFooter columns={5}>
+          <div class="field-actions"><ActionButton id="save-changes" size="compact" iconOnly aria-label="Ausgewählte Änderungen speichern" title="Ausgewählte Änderungen speichern" disabled><Icon name="adopt" size={16} /></ActionButton></div>
+        </TableFooter>
+      </table>
+      <ActionButton id="release-issue" hidden size="compact" variant="secondary">Vergleichsauswahl lösen</ActionButton>
+      <p id="existing-status" role="status"></p>
+      <div id="existing" hidden>
+        <ListView id="issue-matches" title="Passende Event-Issues" showHeader={false}>
+          <DataTable slot="table" label="Passende Event-Issues">
+            <thead><tr><th scope="col" class="data-table__actions">Aktion</th><th scope="col">Event-Issue</th><th scope="col">Zuordnung</th></tr></thead>
+            <tbody id="issue-rows"></tbody>
+          </DataTable>
+          <Fragment slot="pagination"></Fragment>
+        </ListView>
+      </div>
+      <template id="issue-actions"><RecordActions inline name="Event-Issue">
+        <LinkButton href="#" size="compact" target="_blank" rel="noopener noreferrer">Issue öffnen</LinkButton>
+        <ActionButton variant="secondary" size="compact">Zum Vergleich auswählen</ActionButton>
+      </RecordActions></template>
+      <template id="select-change"><input type="checkbox" data-issue-change /></template>
+      <template id="edit-field"><ActionButton variant="secondary" size="compact" iconOnly><Icon name="edit" size={16} /></ActionButton></template>
+      <template id="apply-field"><ActionButton variant="secondary" size="compact" iconOnly aria-label="GitHub-Wert übernehmen" title="GitHub-Wert übernehmen"><Icon name="undo" size={16} /></ActionButton></template>
+      <div class="actions"><button class="button primary" type="submit">Event-Issue erstellen</button></div>
+    </form>
+    <p id="result" role="status"></p>
+  </section>
+  <script is:inline type="module" src="/scripts/dev/issue.client.ts"></script>
+</main></body></html>

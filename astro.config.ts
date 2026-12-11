@@ -18,6 +18,14 @@ export default defineConfig({
         service: { entrypoint: './src/lib/event-photo-image-service.ts' },
     },
     integrations: [
+        {
+            name: 'local-event-issue-page',
+            hooks: {
+                'astro:config:setup': ({ command, injectRoute }) => {
+                    if (command === 'dev') injectRoute({ pattern: '/__issue', entrypoint: './scripts/dev/issue.astro' });
+                },
+            },
+        },
         preact(),
         sitemap({
             filter: (page) => !new URL(page).pathname.startsWith('/artists/'),

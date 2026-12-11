@@ -10,16 +10,20 @@ const template = parse(fs.readFileSync(new URL('../../.github/ISSUE_TEMPLATE/02-
 export const categories: string[] = template.body.find((item: {id: string}) => item.id === 'category').attributes.options;
 
 type Field = {id: number; name: string; options?: {name: string}[]};
-export async function issueCatalog() {
-  const [labels, fields, issues] = await Promise.all([
+export async function issueOptions() {
+  const [labels, fields] = await Promise.all([
     github(['--paginate', repo + '/labels?per_page=100', '--jq', '.[]|select(.color=="0052cc")|.name']),
     github(['user/issue-fields', '--jq', '[.[]|select(.name=="City" or .name=="Venue" or .name=="Start date" or .name=="Preis" or .name=="Veranstalter")]']),
-    eventIssues(),
   ]);
   const list: Field[] = JSON.parse(fields);
   const options = (name: string) => list.find(f => f.name === name)?.options?.map(o => o.name) ?? [];
-  return { issues, templateLabels: template.labels as string[], artists: labels.trim().split('\n').filter(Boolean), categories, cities: options('City'),
+  return { templateLabels: template.labels as string[], artists: labels.trim().split('\n').filter(Boolean), categories, cities: options('City'),
     venues: options('Venue'), organizers: options('Veranstalter'), fields: list };
+}
+
+export async function issueCatalog() {
+  const [options, issues] = await Promise.all([issueOptions(), eventIssues()]);
+  return { ...options, issues };
 }
 
 export type IssueCatalog = Awaited<ReturnType<typeof issueCatalog>>;

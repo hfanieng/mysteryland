@@ -80,7 +80,9 @@ in `playwright-report/`. Beide Verzeichnisse sind vom Commit ausgeschlossen.
 
 ### Gemeinsame UI aus Compliance Tools
 
-Für die gemeinsame GUI ist `compliance-tools/packages/ui` führend. Als Referenz für Listen mit Zeilenaktionen dient `compliance-tools/apps/src/pages/labels.astro` mit `ListView`, `DataTable` und `RecordActions`.
+Für die gemeinsame GUI ist `compliance-tools/packages/ui` führend. Die Referenz für Listen mit Zeilenaktionen ist die [SDS-Übersicht](http://localhost:4331/sds) in `compliance-tools/apps/src/pages/sds/overview.astro`. Sie kombiniert `ListView` und `DataTable` mit einer ersten Spalte „Aktion“, die pro Datensatz die verfügbaren Aktionen über `RecordActions inline` bündelt.
+
+Für den **Feldvergleich im Issue-Intake** ist der SDS-Workspace in `compliance-tools/apps/src/pages/sds/workspace.astro` die fachliche Referenz. Pro Prüffeld gehören Quelle und Ziel, erkannter Wert, bearbeitbarer Vorschlag und Umsetzung zusammen. Eine Übernahme aus dem GitHub-Bestand ändert den lokalen Entwurf. In der linken Aktionsspalte lassen sich geänderte Felder und einzelne Labeländerungen markieren. Der Haken im Tabellenfuß speichert die ausgewählten Änderungen und liest den GitHub-Stand zur Kontrolle erneut. Für die Korrektur von Datum oder Ort bindet „Zum Vergleich auswählen“ den Entwurf an das gewählte Issue.
 
 Mysteryland verwendet das bereits aus dem früheren Heiko-Arbeitsbaum gepackte `@hfanieng/ui` 0.7.8.
 Das Archiv `vendor/hfanieng-ui-0.7.8.tgz` enthält auch die beim Packen offenen

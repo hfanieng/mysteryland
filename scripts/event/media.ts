@@ -244,7 +244,8 @@ export function readIssueImage(file: string, originalName: string, exiftool: str
     meta.Subject = uniqueValues(photos.keywords, meta.Subject);
   }
   const keywords = uniqueValues(meta.Keywords, meta.Subject);
-  const capture = timestamp(photos?.date) || timestamp(meta.SubSecDateTimeOriginal) || timestamp(meta.DateTimeOriginal);
+  const capturedAt = [meta.SubSecDateTimeOriginal, meta.DateTimeOriginal, photos?.date].find(value => timestamp(value));
+  const capture = timestamp(capturedAt);
   const event = eventData(meta, mediaTimestamp(meta), keywords, capture, true);
   const heading = event.name || uniqueValues(meta.Title, meta.ObjectName, meta.Headline)[0] || '';
   const datedHeading = heading.match(/^(\d{2})\.(\d{2})\.(\d{4})\s*[-–—]\s*(.*)$/);
@@ -252,6 +253,7 @@ export function readIssueImage(file: string, originalName: string, exiftool: str
     ...event,
     date: timestampFromTitle(meta).slice(0, 10) || (datedHeading && [datedHeading[3], datedHeading[2], datedHeading[1]].join('-')) || undefined,
     imageDate: capture.slice(0, 10) || undefined,
+    capturedAt: capturedAt ? String(capturedAt) : undefined,
     name: datedHeading ? datedHeading[4] : heading,
     city: event.city || uniqueValues(meta.City)[0],
     venue: event.venue || uniqueValues(meta['Sub-location'], meta.Location)[0],
