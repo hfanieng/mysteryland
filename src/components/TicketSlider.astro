@@ -5,6 +5,8 @@ import { Icon } from 'astro-icon/components';
 import TicketSliderIsland from './TicketSliderIsland';
 import EmptyState from '@hfanieng/ui/empty-state';
 import fallbackImage from '../assets/mysteryland.png';
+import { eventCategory } from '../lib/event-seo';
+import { isoDate, shortDate } from '../lib/event-date';
 import { formatTicketPrice } from '../lib/event-facts';
 import { upcomingEvents } from '../scripts/lib/upcoming-events.ts';
 
@@ -48,7 +50,7 @@ async function getTicketSlides(tickets: TicketSlide[] | undefined): Promise<Slid
   // Without an explicit selection, derive the complete upcoming programme from events.
   const selectedTickets: TicketSlide[] = tickets ?? await Promise.all(upcomingEvents(events).map(async (event) => {
     const date = event.data.pubDate!;
-    const day = date.toISOString().slice(0, 10);
+    const day = isoDate(date);
     const directory = `../content/gallery/${day.replaceAll('-', '/')}/`;
     const images = Object.keys(galleryImages).filter((name) => name.startsWith(directory)).sort();
     const ticketImage = images.find((name) => gallery.some(({ data }) =>
@@ -56,7 +58,7 @@ async function getTicketSlides(tickets: TicketSlide[] | undefined): Promise<Slid
     const imagePath = ticketImage ?? images[0];
     const src = imagePath ? (await galleryImages[imagePath]()).default : fallbackImage;
     const title = event.data.displayTitle || event.data.artist?.join(', ') || event.data.title;
-    const dateLabel = date.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
+    const dateLabel = shortDate(date);
     return {
       src,
       alt: imagePath ? `Eventbild ${title} am ${dateLabel}` : 'Mysteryland',
@@ -74,21 +76,13 @@ async function getTicketSlides(tickets: TicketSlide[] | undefined): Promise<Slid
     return eventId ? `/${eventId}/` : '/';
   }
 
-  function eventType(tags: string[] | undefined) {
-    if (tags?.some((tag) => tag.toLowerCase() === 'festival')) return 'Festival';
-    if (tags?.some((tag) => tag.toLowerCase() === 'konzert')) return 'Konzert';
-
-    return '';
-  }
-
   return selectedTickets.map((ticket) => {
     const eventId = eventIdFromSlide(ticket);
     const event = eventId ? eventsById.get(eventId) : undefined;
     const price = formatTicketPrice(ticket.price ?? event?.data.price);
     const category = ticket.category
       ?? event?.data.ticketCategory
-      ?? event?.data.category
-      ?? eventType(event?.data.tags);
+      ?? (event && eventCategory(event.data));
     const meta = ticket.meta ?? [price, category].filter(Boolean).join(' · ');
 
     return {

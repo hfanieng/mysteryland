@@ -1,5 +1,6 @@
 ---
 import type { ImageMetadata } from 'astro';
+import { isoDate } from '../lib/event-date';
 import { artistToursHeading, getArtistArchive } from '../lib/artist-archive';
 import EventFacts from './EventFacts.astro';
 import Gallery from './Gallery.astro';
@@ -76,7 +77,7 @@ const images = (await Promise.all(events.map(async ({ id, body = '', dateLabel, 
           {dates.map(({ id, date, dateLabel, location, credit }) => (
             <li>
               <a href={`/${id}/`}>
-                <time datetime={date.toISOString().slice(0, 10)}>{dateLabel}</time>
+                <time datetime={isoDate(date)}>{dateLabel}</time>
                 <span>{location}{credit && <small>{credit}</small>}</span>
                 <span aria-hidden="true">→</span>
               </a>

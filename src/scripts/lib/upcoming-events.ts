@@ -1,11 +1,11 @@
-export function berlinDate(now = new Date()) {
-  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(now);
-}
+import { berlinDate, isoDate } from '../../lib/event-date.ts';
+
+export { berlinDate };
 
 export function isFutureEvent(date: string | Date | undefined, now = new Date()) {
   if (!date) return false;
   const value = new Date(date);
-  return Number.isFinite(value.getTime()) && value.toISOString().slice(0, 10) > berlinDate(now);
+  return Number.isFinite(value.getTime()) && isoDate(value) > berlinDate(now);
 }
 
 type CalendarEvent = { id: string; data: { status?: string; pubDate?: Date } };

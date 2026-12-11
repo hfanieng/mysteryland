@@ -1,20 +1,12 @@
+import { isoDate, isEventDate } from '../../lib/event-date.ts';
+
+export { isoDate, isCurrentOrFutureEvent } from '../../lib/event-date.ts';
+
 const GOOGLE_EVENT_STATUSES: Record<string, string> = {
   cancelled: 'https://schema.org/EventCancelled',
   postponed: 'https://schema.org/EventPostponed',
   scheduled: 'https://schema.org/EventScheduled',
 };
-
-export function isoDate(value: unknown) {
-  if (value instanceof Date) return value.toISOString().slice(0, 10);
-  return String(value || '').slice(0, 10);
-}
-
-export function isCurrentOrFutureEvent(endDate: unknown, today: Date | string = new Date()) {
-  const eventDate = isoDate(endDate);
-  const currentDate = isoDate(today);
-
-  return /^\d{4}-\d{2}-\d{2}$/.test(eventDate) && eventDate >= currentDate;
-}
 
 export function googleEventStatus(value: unknown) {
   return GOOGLE_EVENT_STATUSES[String(value || '').toLowerCase()]
@@ -27,7 +19,7 @@ export function googleEventOffer({ price, eventStatus, startDate, url, name }: {
   if (
     typeof price !== 'number'
     || !Number.isFinite(price)
-    || !/^\d{4}-\d{2}-\d{2}$/.test(validFrom)
+    || !isEventDate(validFrom)
   ) {
     return null;
   }

@@ -1,12 +1,9 @@
 import { getCollection } from 'astro:content';
+import { shortDate } from './event-date';
 import { ticketPriceCents } from '../scripts/lib/ticket-prices.ts';
 import { isFutureEvent, upcomingEvents } from '../scripts/lib/upcoming-events.ts';
 
 const normalize = (name: string) => name.normalize('NFC').trim().toLocaleLowerCase('de-DE');
-const dateFormat = new Intl.DateTimeFormat('de-DE', {
-  day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC',
-});
-
 export const artistToursHeading = { slug: 'touren-und-termine', text: 'Touren und Termine' };
 
 export async function getArtistArchive(artist: string, aliases: string[] = []) {
@@ -25,7 +22,7 @@ export async function getArtistArchive(artist: string, aliases: string[] = []) {
 
   const events = entries.map(({ id, data, body }) => {
     const date = data.pubDate!;
-    const dateLabel = dateFormat.format(date);
+    const dateLabel = shortDate(date);
     const location = [data.city, data.venue].filter(Boolean).join(' · ');
     const headliner = data.artist?.length === 1
       ? data.artist[0]

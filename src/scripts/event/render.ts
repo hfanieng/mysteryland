@@ -1,5 +1,6 @@
 // src/scripts/event/render.ts
 // Central MDX renderer for event scaffold generation.
+import { berlinDate, isEventDate, longDate } from '../../lib/event-date.ts';
 import { formatTicketPrice } from '../../lib/event-facts.ts';
 import { organizersFromTags } from '../../data/organizers.ts';
 
@@ -108,16 +109,13 @@ function eventCategory(event: EventInput) {
 }
 
 function eventStatus(pubDate?: string) {
-  const value = String(pubDate || '');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return 'TBA';
-
-  const today = new Date().toISOString().slice(0, 10);
-  return value > today ? 'scheduled' : 'completed';
+  if (!pubDate || !isEventDate(pubDate)) return 'TBA';
+  return pubDate > berlinDate() ? 'scheduled' : 'completed';
 }
 
 function eventCanonicalUrl(pubDate?: string) {
   const value = String(pubDate || '');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return '';
+  if (!isEventDate(value)) return '';
 
   const year = value.slice(0, 4);
   return `/events/${year}/${value}/`;
@@ -125,18 +123,6 @@ function eventCanonicalUrl(pubDate?: string) {
 
 function eventOgImage(event: EventInput) {
   return event.ogImage || event.fallbackOgImage || '/apple-touch-icon.png';
-}
-
-function dateLongLabel(value: unknown) {
-  const match = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (!match) return '';
-
-  return new Intl.DateTimeFormat('de-DE', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(`${match[1]}-${match[2]}-${match[3]}T00:00:00Z`));
 }
 
 function titleParts(input: EventInput) {
@@ -149,7 +135,7 @@ function titleParts(input: EventInput) {
     || input.title;
   const city = input.city || '';
   const venue = input.venue || '';
-  const date = dateLongLabel(input.pubDate);
+  const date = longDate(input.pubDate);
   const eventVerb = category === 'Konzert' ? 'live' : '';
   const title = input.title || [
     displayTitle,

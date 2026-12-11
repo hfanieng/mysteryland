@@ -1,5 +1,6 @@
 ---
 import DefaultHead from '@astrojs/starlight/components/Head.astro';
+import { eventTitle, knownText } from '../lib/event-seo';
 import EventSeo from './EventSeo.astro';
 
 const route = Astro.locals.starlightRoute;
@@ -8,51 +9,9 @@ const data = entry?.data ?? {};
 const isEvent = typeof route?.id === 'string' && route.id.startsWith('events/');
 const isArtist = typeof route?.id === 'string' && route.id.startsWith('artists/');
 
-function text(value: unknown) {
-  const result = String(value || '').trim();
-  return result && result !== 'TBA' ? result : '';
-}
+type HeadTag = typeof route.head[number];
 
-function values(value: unknown) {
-  return [...new Set((Array.isArray(value) ? value : [value])
-    .flatMap((item) => String(item || '').split(','))
-    .map((item) => item.trim())
-    .filter(Boolean)
-    .filter((item) => item !== 'TBA'))];
-}
-
-function isoDate(value: unknown) {
-  if (value instanceof Date) return value.toISOString().slice(0, 10);
-  return String(value || '').slice(0, 10);
-}
-
-function dateLabel(value: unknown) {
-  const iso = isoDate(value);
-  const match = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (!match) return '';
-
-  return `${match[3]}.${match[2]}.${match[1]}`;
-}
-
-function eventSeoTitle() {
-  const artists = values(data.artist);
-  const title = text(data.title) || artists[0] || '';
-  const city = text(data.city);
-  const venue = text(data.venue);
-  const date = dateLabel(data.pubDate);
-
-  if (!title) return '';
-  if (text(data.displayTitle) && text(data.subtitle)) return title;
-
-  return [
-    title,
-    city ? `in ${city}` : '',
-    venue,
-    date,
-  ].filter(Boolean).join(' ');
-}
-
-function replaceHeadTag(head: unknown[], matcher: (entry: any) => boolean, replacement: any) {
+function replaceHeadTag(head: HeadTag[], matcher: (entry: HeadTag) => boolean, replacement: HeadTag) {
   const index = head.findIndex(matcher);
   if (index === -1) {
     head.push(replacement);
@@ -63,8 +22,8 @@ function replaceHeadTag(head: unknown[], matcher: (entry: any) => boolean, repla
 }
 
 if (isEvent && route?.head) {
-  const title = eventSeoTitle();
-  const description = text(data.description);
+  const title = eventTitle(data);
+  const description = knownText(data.description);
 
   if (title) {
     replaceHeadTag(route.head, (entry) => entry.tag === 'title', {
@@ -112,4 +71,4 @@ const contentSecurityPolicy = [
 
 <meta http-equiv="Content-Security-Policy" content={contentSecurityPolicy} />
 <DefaultHead />
-<EventSeo />
+{isEvent && <EventSeo />}

@@ -1,5 +1,6 @@
 ---
-import { organizerUrl, organizersFromTags } from '../data/organizers.ts';
+import { eventCategory, eventOrganizers, eventTitle, knownText, knownValues } from '../lib/event-seo';
+import { organizerUrl } from '../data/organizers.ts';
 import {
   googleEventOffer,
   googleEventStatus,
@@ -10,39 +11,12 @@ import {
 const route = Astro.locals.starlightRoute;
 const entry = route?.entry;
 const data = entry?.data ?? {};
-const isEvent = typeof route?.id === 'string' && route.id.startsWith('events/');
-
-function text(value: unknown) {
-  const result = String(value || '').trim();
-  return result && result !== 'TBA' ? result : '';
-}
-
-function values(value: unknown) {
-  return [...new Set((Array.isArray(value) ? value : [value])
-    .flatMap((item) => String(item || '').split(','))
-    .map((item) => item.trim())
-    .filter(Boolean)
-    .filter((item) => item !== 'TBA'))];
-}
-
 function absoluteUrl(value: unknown) {
   const url = String(value || '').trim();
   if (!url) return '';
   if (/^https?:\/\//i.test(url)) return url;
 
   return new URL(url.startsWith('/') ? url : `/${url}`, Astro.site ?? Astro.url).href;
-}
-
-function categoryFromData() {
-  const category = text(data.category);
-  if (category) return category;
-
-  const tags = values(data.tags).map((tag) => tag.toLocaleLowerCase('de-DE'));
-  if (tags.includes('festival')) return 'Festival';
-  if (tags.includes('lesung')) return 'Lesung';
-  if (tags.includes('konzert')) return 'Konzert';
-
-  return '';
 }
 
 function performerType(category: string) {
@@ -53,24 +27,23 @@ function organizerType(category: string) {
   return category === 'Lesung' ? 'Person' : 'Organization';
 }
 
-const title = text(data.title);
-const description = text(data.description);
+const title = eventTitle(data);
+const description = knownText(data.description);
 const canonical = absoluteUrl(data.canonicalUrl || Astro.url.pathname);
 const image = absoluteUrl(data.ogImage || '/apple-touch-icon.png');
-const artists = values(data.artist);
-const performingAs = text(data.performingAs);
-const performers = values([data.artist, data.support, data.guest]);
+const artists = knownValues(data.artist);
+const performingAs = knownText(data.performingAs);
+const performers = [...new Set([...artists, ...knownValues(data.support), ...knownValues(data.guest)])];
 const startDate = isoDate(data.pubDate);
 const endDate = isoDate(data.endDate || data.pubDate);
 const price = typeof data.price === 'number' && Number.isFinite(data.price) ? data.price : undefined;
-const category = categoryFromData();
-const keywords = values(data.tags);
-const venue = text(data.venue);
-const city = text(data.city);
-const country = text(data.country);
-const ticketCategory = text(data.ticketCategory);
-const explicitOrganizers = values(data.organizer);
-const organizers = explicitOrganizers.length ? explicitOrganizers : organizersFromTags(values(data.tags));
+const category = eventCategory(data);
+const keywords = knownValues(data.tags);
+const venue = knownText(data.venue);
+const city = knownText(data.city);
+const country = knownText(data.country);
+const ticketCategory = knownText(data.ticketCategory);
+const organizers = eventOrganizers(data);
 const eventId = canonical ? `${canonical}#event` : '';
 const eventStatus = googleEventStatus(data.status);
 const offer = googleEventOffer({
@@ -80,7 +53,7 @@ const offer = googleEventOffer({
   url: canonical,
   name: ticketCategory,
 });
-const isGoogleEvent = isEvent && isCurrentOrFutureEvent(endDate);
+const isGoogleEvent = isCurrentOrFutureEvent(endDate);
 
 // Google event rich results are intended for events people can still attend.
 // Archive pages keep their regular metadata, but no longer advertise a past,
@@ -131,15 +104,11 @@ const eventJsonLd = isGoogleEvent ? {
 } : null;
 ---
 
-{isEvent && (
-  <>
-    <meta property="article:published_time" content={startDate} />
-    {artists.map((artist) => <meta property="article:tag" content={artist} />)}
-    {category && category !== 'TBA' && <meta property="article:section" content={category} />}
-    {image && <meta property="og:image" content={image} />}
-    {image && <meta name="twitter:image" content={image} />}
-    {eventJsonLd && (
-      <script is:inline type="application/ld+json" set:html={JSON.stringify(eventJsonLd)} />
-    )}
-  </>
+<meta property="article:published_time" content={startDate} />
+{artists.map((artist) => <meta property="article:tag" content={artist} />)}
+{category && category !== 'TBA' && <meta property="article:section" content={category} />}
+{image && <meta property="og:image" content={image} />}
+{image && <meta name="twitter:image" content={image} />}
+{eventJsonLd && (
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(eventJsonLd)} />
 )}

@@ -1,42 +1,13 @@
 // src/scripts/event/seo.ts
 // Audits and updates event SEO metadata: descriptions and OG images.
 import fs from 'node:fs';
-import path from 'node:path';
+import { longDate } from '../../lib/event-date.ts';
+import { eventCategory, eventTitle, knownText, knownValues } from '../../lib/event-seo.ts';
 import { createEventOgImage, eventOgFilePath, eventOgPublicPath, firstEventImage } from './og.ts';
-import { parseFrontmatter, updateStringFields } from '../lib/frontmatter.ts';
+import { eventDateFromFile, listMdxFiles, parseFrontmatter, updateStringFields } from '../lib/frontmatter.ts';
 import { readEventRevision } from '../lib/write-event-revision.ts';
 
 const eventsRoot = './src/content/docs/events';
-
-function eventFiles(dir = eventsRoot): string[] {
-  if (!fs.existsSync(dir)) return [];
-
-  return fs.readdirSync(dir, { withFileTypes: true })
-    .flatMap((entry) => {
-      const filePath = path.join(dir, entry.name);
-      if (entry.isDirectory()) return eventFiles(filePath);
-      return entry.isFile() && entry.name.endsWith('.mdx') ? [filePath] : [];
-    })
-    .sort();
-}
-
-function eventDateFromFile(filePath: string, data: Record<string, unknown>) {
-  const fromPubDate = String(data.pubDate || '').slice(0, 10);
-  if (/^\d{4}-\d{2}-\d{2}$/.test(fromPubDate)) return fromPubDate;
-
-  const basename = path.basename(filePath, '.mdx');
-  return /^\d{4}-\d{2}-\d{2}$/.test(basename) ? basename : '';
-}
-
-function germanDate(value: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return '';
-
-  return new Intl.DateTimeFormat('de-DE', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  }).format(new Date(`${value}T12:00:00Z`));
-}
 
 function venuePhrase(data: Record<string, unknown>) {
   const venue = knownText(data.venue);
@@ -48,32 +19,18 @@ function venuePhrase(data: Record<string, unknown>) {
   return '';
 }
 
-function knownText(value: unknown) {
-  const text = String(value || '').trim();
-  return text && !['TBA', '-'].includes(text) ? text : '';
-}
-
-function listText(value: unknown) {
-  const items = Array.isArray(value) ? value : String(value ?? '').split(',');
-  return [...new Set(items.map(knownText).filter(Boolean))];
-}
-
 function joinGermanList(items: unknown) {
-  const values = listText(items);
+  const values = knownValues(items);
   if (values.length <= 1) return values[0] || '';
   if (values.length === 2) return `${values[0]} und ${values[1]}`;
   return `${values.slice(0, -1).join(', ')} und ${values.at(-1)}`;
 }
 
-function titleOrArtist(data: Record<string, unknown>) {
-  return knownText(data.title) || listText(data.artist)[0] || '';
-}
-
 function generatedDescription(data: Record<string, unknown>, eventDate: string) {
-  const category = knownText(data.category) || 'Konzert';
-  const title = titleOrArtist(data);
+  const category = eventCategory(data) || 'Konzert';
+  const title = eventTitle(data);
   const tour = knownText(data.tour);
-  const date = germanDate(eventDate);
+  const date = longDate(eventDate);
   const location = venuePhrase(data);
   const support = joinGermanList(data.support);
   const guests = joinGermanList(data.guest);
@@ -133,7 +90,7 @@ async function updateEvent(filePath: string, { write }: { write: boolean }) {
   if (!frontmatter) return { filePath, skipped: 'missing frontmatter' };
 
   const { data } = frontmatter;
-  const eventDate = eventDateFromFile(filePath, data);
+  const eventDate = eventDateFromFile(filePath, data.pubDate);
   if (!eventDate) return { filePath, skipped: 'missing event date' };
 
   const updates: Record<string, string> = {};
@@ -169,7 +126,7 @@ async function updateEvent(filePath: string, { write }: { write: boolean }) {
 const write = process.argv.includes('--write');
 const results = [];
 
-for (const filePath of eventFiles()) {
+for (const filePath of listMdxFiles(eventsRoot)) {
   results.push(await updateEvent(filePath, { write }));
 }
 

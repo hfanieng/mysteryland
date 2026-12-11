@@ -1,3 +1,4 @@
+import { longDate } from './event-date.ts';
 import type { CollectionEntry } from 'astro:content';
 
 export interface Fact {
@@ -20,9 +21,6 @@ export interface EventFactOptions {
 }
 
 const euro = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
-const longDate = new Intl.DateTimeFormat('de-DE', {
-  day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
-});
 
 export function formatTicketPrice(price?: number) {
   return price !== undefined && Number.isFinite(price) ? euro.format(price) : undefined;
@@ -30,7 +28,7 @@ export function formatTicketPrice(price?: number) {
 
 export function formatFactDate(value?: string) {
   const match = value?.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
-  return match ? longDate.format(new Date(`${match[3]}-${match[2]}-${match[1]}T00:00:00Z`)) : value;
+  return match ? longDate(`${match[3]}-${match[2]}-${match[1]}`) : value;
 }
 
 export function eventFacts(data: Partial<CollectionEntry<'docs'>['data']>, options: EventFactOptions = {}): Fact[] {
@@ -60,7 +58,7 @@ export function eventFacts(data: Partial<CollectionEntry<'docs'>['data']>, optio
     { icon: 'lucide:landmark', label: 'Venue', value: data.venue },
     {
       icon: 'lucide:calendar-days', label: 'Datum',
-      value: options.displayDate ?? (data.pubDate && longDate.format(data.pubDate)),
+      value: options.displayDate ?? (data.pubDate && longDate(data.pubDate)),
     },
     { icon: 'lucide:tag', label: 'Typ', value: data.category },
     { icon: 'lucide:venetian-mask', label: 'Auftritt als', value: data.performingAs },
