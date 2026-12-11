@@ -26,7 +26,7 @@ export async function issueCatalog() {
   ]);
   const list: Field[] = JSON.parse(fields);
   const options = (name: string) => list.find(f => f.name === name)?.options?.map(o => o.name) ?? [];
-  return { artists: labels.trim().split('\n').filter(Boolean), categories, cities: options('City'),
+  return { templateLabels: template.labels as string[], artists: labels.trim().split('\n').filter(Boolean), categories, cities: options('City'),
     venues: options('Venue'), organizers: options('Veranstalter'), fields: list };
 }
 

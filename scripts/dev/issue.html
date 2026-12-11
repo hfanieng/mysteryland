@@ -7,38 +7,68 @@
   <link rel="stylesheet" href="/scripts/social/controls.css">
   <link rel="stylesheet" href="/__social/console.css">
   <style>
-    #drop { display:grid; gap:.6rem; padding:1.5rem; border:2px dashed var(--color-border); border-radius:.5rem; margin-top:1rem }
+    main { max-width:80rem; padding:.65rem clamp(.65rem,2vw,1.5rem); --control-min-height:2rem; --control-padding-block:.25rem }
+    section { margin:0; border:0; padding:0 }
+    label { margin:0 }
+    p { margin:.3rem 0 }
+    #drop { display:flex; align-items:center; gap:1rem; padding:.5rem .75rem; border:1px dashed var(--color-border); border-radius:.4rem }
     #drop.active { border-color:var(--color-accent) }
-    .fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:1rem }
-    .fields > div { min-width:0 }
-    .wide { grid-column:1/-1 }
-    form button.primary { margin-top:1rem }
+    #image { max-width:100% }
+    #preview { width:3.75rem; height:3.75rem; object-fit:contain }
+    #status, #template-labels, #source-data { font-size:.875rem; color:var(--color-text-muted) }
+    #metadata { display:grid; grid-template-columns:max-content 1fr; gap:.2rem .75rem; overflow-wrap:anywhere }
+    #metadata dd { margin:0 }
+    table { width:100%; table-layout:fixed; border-collapse:collapse; margin:.5rem 0 }
+    col:first-child { width:21% }
+    col:nth-child(2) { width:35% }
+    th, td { padding:.15rem .55rem; text-align:left; vertical-align:middle; overflow-wrap:anywhere; border-bottom:1px solid #444 }
+    thead th { background:var(--color-surface); padding-block:.45rem }
+    tbody th { font-size:.9rem }
+    td textarea { display:block }
+    .actions { margin:.4rem 0; align-items:center; justify-content:space-between }
+    @media(max-width:40rem) {
+      main { padding:.5rem }
+      #drop { flex-wrap:wrap }
+      th,td { padding:.2rem; font-size:.85rem }
+      col:first-child { width:24% }
+      col:nth-child(2) { width:30% }
+      #metadata { grid-template-columns:1fr }
+    }
   </style>
 </head>
 <body><main class="ui-controls" data-searchable-select-scope=".fields">
-  <p class="eyebrow">MYSTERYLAND · NUR LOKAL</p>
-  <h1>Event-Issue anlegen</h1>
-  <div id="drop"><label for="image">Plakat oder Ticket aus Fotos hierher ziehen</label>
-    <input id="image" type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,.tif,.tiff">
-  </div>
-  <p id="status" role="status">Die eingebetteten Bilddaten werden lokal gelesen.</p>
-  <button type="button" class="button button--secondary" id="archive" hidden></button>
-  <form hidden><section>
-    <div class="fields">
-      <div class="wide"><label for="title">Hauptact oder Eventname</label><input id="title" maxlength="256" required></div>
-      <div><label for="category">Kategorie</label><select id="category" required></select></div>
-      <div><label for="date">Veranstaltungsdatum</label><input id="date" type="date"></div>
-      <div><label for="artists">Künstlerlabels</label><select id="artists" multiple data-searchable-multiple></select></div>
-      <div><label for="organizers">Veranstalter</label><select id="organizers" multiple data-searchable-multiple></select></div>
-      <div><label for="city">Stadt</label><select id="city"></select></div>
-      <div><label for="venue">Spielstätte</label><select id="venue"></select></div>
-      <div><label for="country">Land</label><input id="country"></div>
-      <div><label for="price">Ticketpreis (€)</label><input id="price" type="number" step=".01" min="0"></div>
-      <div class="wide"><label for="source">Quelle</label><input id="source" required></div>
-      <div class="wide"><label for="notes">Hinweise</label><textarea id="notes" rows="2"></textarea></div>
+  <section aria-label="Plakat oder Ticket">
+    <div id="drop"><img id="preview" alt="Vorschau der eingelesenen Vorlage" hidden>
+      <label for="image">Plakat oder Ticket hierher ziehen</label>
+      <input id="image" type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,.tif,.tiff">
     </div>
-    <button class="button primary" type="submit">Event-Issue erstellen</button>
-  </section></form>
-  <p id="result" role="status"></p>
+    <p id="status" role="status">Die eingebetteten Bilddaten werden lokal gelesen.</p>
+    <button type="button" class="button button--secondary" id="archive" hidden></button>
+    <details id="source-data" hidden><summary>Metadaten der Vorlage</summary><dl id="metadata"></dl></details>
+  </section>
+  <section aria-label="GitHub-Zuordnung">
+    <p id="empty">Nach dem Einlesen erscheinen hier die passenden Labels und Issue-Felder.</p>
+    <form hidden>
+      <table class="fields" aria-label="Quelle und GitHub-Entwurf vergleichen">
+        <colgroup><col><col><col></colgroup>
+        <thead><tr><th scope="col">Feld</th><th scope="col">Plakat / Ticket</th><th scope="col">GitHub-Entwurf</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><label for="title">Hauptact oder Eventname</label></th><td data-source="title"></td><td><input id="title" maxlength="256" required></td></tr>
+          <tr><th scope="row"><label for="artists">Künstlerlabels</label></th><td data-source="artists"></td><td><select id="artists" multiple data-searchable-multiple></select></td></tr>
+          <tr><th scope="row"><label for="date">Veranstaltungsdatum</label></th><td data-source="date"></td><td><input id="date" type="date"></td></tr>
+          <tr><th scope="row"><label for="city">Stadt</label></th><td data-source="city"></td><td><select id="city"></select></td></tr>
+          <tr><th scope="row"><label for="venue">Spielstätte</label></th><td data-source="venue"></td><td><select id="venue"></select></td></tr>
+          <tr><th scope="row"><label for="organizers">Veranstalter</label></th><td data-source="organizers"></td><td><select id="organizers" multiple data-searchable-multiple></select></td></tr>
+          <tr><th scope="row"><label for="price">Ticketpreis (€)</label></th><td data-source="price"></td><td><input id="price" type="number" step=".01" min="0"></td></tr>
+          <tr><th scope="row"><label for="category">Kategorie</label></th><td data-source="category"></td><td><select id="category" required></select></td></tr>
+          <tr><th scope="row"><label for="country">Land</label></th><td data-source="country"></td><td><input id="country"></td></tr>
+          <tr><th scope="row"><label for="source">Quelle</label></th><td data-source="source"></td><td><input id="source" required></td></tr>
+          <tr><th scope="row"><label for="notes">Hinweise</label></th><td data-source="notes"></td><td><textarea id="notes" rows="2"></textarea></td></tr>
+        </tbody>
+      </table>
+      <div class="actions"><span id="template-labels"></span><button class="button primary" type="submit">Event-Issue erstellen</button></div>
+    </form>
+    <p id="result" role="status"></p>
+  </section>
   <script type="module" src="/scripts/dev/issue.client.ts"></script>
 </main></body></html>

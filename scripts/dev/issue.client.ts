@@ -1,4 +1,5 @@
 import '../social/selects.ts';
+import type { PhotosItem } from './photos-intake.ts';
 import type { IssueCatalog } from './issue-github.ts';
 import type { readIssueImage } from '../event/media.ts';
 
@@ -10,9 +11,14 @@ const result = document.querySelector<HTMLElement>('#result')!;
 const submit = form.querySelector('button.primary') as HTMLButtonElement;
 const input = (id: string) => document.getElementById(id) as HTMLInputElement;
 const select = (id: string) => document.getElementById(id) as HTMLSelectElement;
-type ImageData = ReturnType<typeof readIssueImage>;
+type ImageData = ReturnType<typeof readIssueImage> & {photos?: PhotosItem; notice?: string};
 const archiveButton = document.querySelector<HTMLButtonElement>('#archive')!;
 const normalized = (s: string) => s.trim().normalize('NFC').toLocaleLowerCase('de');
+const preview = document.querySelector<HTMLImageElement>('#preview')!;
+const sourceData = document.querySelector<HTMLDetailsElement>('#source-data')!;
+const empty = document.querySelector<HTMLElement>('#empty')!;
+preview.onload = () => { preview.hidden = false; };
+preview.onerror = () => { preview.hidden = true; };
 let revision = 0;
 let saving = false;
 
@@ -38,6 +44,11 @@ async function load(files: File[]) {
   if (saving) return;
   const current = ++revision;
   form.hidden = true;
+  empty.hidden = false;
+  sourceData.hidden = true;
+  if (preview.src) URL.revokeObjectURL(preview.src);
+  preview.removeAttribute('src');
+  preview.hidden = true;
   archiveButton.hidden = true;
   result.replaceChildren();
   if (files.length !== 1) {
@@ -45,6 +56,7 @@ async function load(files: File[]) {
     return;
   }
   const [file] = files;
+  preview.src = URL.createObjectURL(file);
   status.textContent = 'Bilddaten und GitHub-Auswahl werden geladen …';
   try {
     const [image, catalog] = await Promise.all([
@@ -52,15 +64,15 @@ async function load(files: File[]) {
       json<Omit<IssueCatalog,'fields'>>('catalog'),
     ]);
     if (revision !== current) return;
-    const apply = (image: ImageData) => {
+    document.querySelector('#template-labels')!.textContent = (catalog.templateLabels ?? []).join(' · ');
+    const apply = (image: ImageData, sourceName = image.photos?.filename || file.name) => {
       const tags = image.keywords;
       populate('artists', catalog.artists, [...tags, image.name || '']);
       populate('organizers', catalog.organizers, tags);
       populate('category', catalog.categories, [image.category || 'TBA']);
       const location = (explicit: string | undefined, options: string[]) => {
-        if (explicit) return [explicit];
         const tagged = options.filter(option => tags.some(tag => normalized(tag) === normalized(option)));
-        return tagged.length === 1 ? tagged : [];
+        return tagged.length === 1 ? tagged : explicit ? [explicit] : [];
       };
       populate('city', catalog.cities, location(image.city, catalog.cities));
       populate('venue', catalog.venues, location(image.venue, catalog.venues));
@@ -71,10 +83,38 @@ async function load(files: File[]) {
       input('country').value = image.country || '';
       const known = [image.name, image.country, image.category, image.city, image.venue, ...Array.from(select('artists').selectedOptions, o => o.value), ...Array.from(select('organizers').selectedOptions, o => o.value)].filter((v): v is string => !!v).map(normalized);
       const extra = tags.filter(tag => !known.includes(normalized(tag)) && !/^€\s*\d+(?:[.,]\d{1,2})?$/.test(tag));
-      input('notes').value = [extra.length ? 'Schlagwörter: ' + extra.join(', ') : '',!select('city').value && image.city, !select('venue').value && image.venue, image.priceIssue, image.yearIssue].filter(Boolean).join('\n');
+      input('notes').value = [extra.length ? 'Schlagwörter: ' + extra.join(', ') : '',image.city && normalized(select('city').value) !== normalized(image.city) && 'Stadt laut Beschreibung: ' + image.city, image.venue && normalized(select('venue').value) !== normalized(image.venue) && 'Spielstätte laut Beschreibung: ' + image.venue, image.priceIssue, image.yearIssue].filter(Boolean).join('\n');
+      const tagged = (options: string[]) => tags.filter(tag => options.some(option => normalized(option) === normalized(tag)));
+      const sourceValues: Record<string, (string | undefined)[]> = {
+        title: [image.name], artists: [image.name, ...tagged(catalog.artists)],
+        date: [image.date || image.imageDate], city: [image.city, ...tagged(catalog.cities)],
+        venue: [image.venue, ...tagged(catalog.venues)],
+        organizers: [...tagged(catalog.organizers), ...tags.filter(tag => /\b(?:GmbH|AG|KG|GbR)\b/i.test(tag))],
+        price: tags.filter(tag => tag.startsWith('€')), category: [image.category],
+        country: [image.country], source: [sourceName], notes: extra,
+      };
+      for (const cell of form.querySelectorAll<HTMLElement>('[data-source]')) {
+        const values = sourceValues[cell.dataset.source!].filter(Boolean);
+        cell.textContent = [...new Set(values)].join(' · ') || '—';
+      }
+      const entries = [...image.metadata];
+      if (image.photos) {
+        entries.push(['Originaldatei in Fotos', image.photos.filename]);
+        if (image.photos.date) entries.push(['Datum in Fotos (Ortszeit dieses Mac)', image.photos.date]);
+        if (image.photos.location?.length === 2 && image.photos.location.every(Number.isFinite)) entries.push(['Koordinaten in Fotos', image.photos.location.join(', ')]);
+      }
+      document.querySelector('#metadata')!.replaceChildren(...entries.flatMap(([label,value]) => {
+        const term = document.createElement('dt');
+        term.textContent = label;
+        const description = document.createElement('dd');
+        description.textContent = value;
+        return [term, description];
+      }));
       status.textContent = file.name + ' · Angaben prüfen.' + (image.imageDate && !image.date ? ' Das Veranstaltungsdatum ist aus dem Bilddatum vorgeschlagen: ' + image.imageDate + '.' : '');
     };
     apply(image);
+    if (image.photos) status.textContent += ' Angaben aus Apple Fotos übernommen.';
+    if (image.notice) status.textContent += ' ' + image.notice;
     const archive = image.archive;
     if (archive) {
       archiveButton.hidden = false;
@@ -88,6 +128,8 @@ async function load(files: File[]) {
       status.textContent += ' Die übergebene Datei enthält keinen erkannten Eventnamen und keine Schlagwörter.';
     }
     submit.disabled = false;
+    empty.hidden = true;
+    sourceData.hidden = false;
     form.hidden = false;
   } catch (error) {
     if (current === revision) status.textContent = String(error);

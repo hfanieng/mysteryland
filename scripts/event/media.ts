@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadEnv, runCapture } from '../lib/core.ts';
+import type { PhotosItem } from '../dev/photos-intake.ts';
 import { ownPhotoCredit, type PhotoCredit } from '../../src/lib/photo-credit.ts';
 
 type ExifValue = string | number | (string | number)[];
@@ -229,14 +230,19 @@ function eventData(meta: ExifMetadata, importTimestamp: MediaTimestamp | null, k
   };
 }
 
-export function readIssueImage(file: string, originalName: string, exiftool: string) {
+export function readIssueImage(file: string, originalName: string, exiftool: string, photos?: PhotosItem) {
   const [meta] = readImageMetadata(exiftool, [file]);
   if (!meta || !['jpg', 'png', 'webp', 'heic', 'heif', 'tif', 'tiff'].includes(normalizedExtension(meta))) {
     throw new Error('Das Bildformat wird nicht unterstützt.');
   }
   meta.SourceFile = originalName;
+  if (photos) {
+    meta.Description = uniqueValues(photos.description || undefined, meta.Description);
+    meta.Title = uniqueValues(photos.title || undefined, meta.Title);
+    meta.Subject = uniqueValues(photos.keywords, meta.Subject);
+  }
   const keywords = uniqueValues(meta.Keywords, meta.Subject);
-  const capture = timestamp(meta.SubSecDateTimeOriginal) || timestamp(meta.DateTimeOriginal);
+  const capture = timestamp(photos?.date) || timestamp(meta.SubSecDateTimeOriginal) || timestamp(meta.DateTimeOriginal);
   const event = eventData(meta, mediaTimestamp(meta), keywords, capture, true);
   const heading = event.name || uniqueValues(meta.Title, meta.ObjectName, meta.Headline)[0] || '';
   const datedHeading = heading.match(/^(\d{2})\.(\d{2})\.(\d{4})\s*[-–—]\s*(.*)$/);
@@ -247,6 +253,7 @@ export function readIssueImage(file: string, originalName: string, exiftool: str
     name: datedHeading ? datedHeading[4] : heading,
     city: event.city || uniqueValues(meta.City)[0],
     venue: event.venue || uniqueValues(meta['Sub-location'], meta.Location)[0],
+    metadata: previewMetadata(meta),
     keywords,
   };
 }

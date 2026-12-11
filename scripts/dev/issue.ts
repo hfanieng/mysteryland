@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import type { IncomingMessage } from 'node:http';
 import type { Plugin } from 'vite';
+import { lookupPhotosItem } from './photos-intake.ts';
 import { isLocalRequest } from './local-request.ts';
 import { issueCatalog, createEventIssue } from './issue-github.ts';
 import { mediaImportPaths, readIssueImage } from '../event/media.ts';
@@ -33,7 +34,7 @@ export default function issueDevPlugin(): Plugin {
           return response.end('Nur lokal verfügbar.');
         }
         if (request.method === 'GET' && (path === '/__issue/' || path === '/__issue')) {
-          response.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+          response.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; img-src blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
           response.setHeader('Content-Type', 'text/html; charset=utf-8');
           return response.end(readFileSync(new URL('./issue.html', import.meta.url)));
         }
@@ -52,7 +53,8 @@ export default function issueDevPlugin(): Plugin {
               const file = join(dir, 'image');
               await writeFile(file, bytes);
               const { galleryRoot, exiftool } = mediaImportPaths(server.config.root);
-              const result = readIssueImage(file, name, exiftool);
+              const { item: photos, notice } = await lookupPhotosItem(name);
+              const result = readIssueImage(file, name, exiftool, photos);
               const timestamp = name.match(/^(\d{4})-(\d{2})-(\d{2})_\d{2}-\d{2}-\d{2}\.(?:jpe?g|png|webp)$/i);
               let archive;
               if (timestamp && (!result.name || !result.keywords.length)) {
@@ -62,7 +64,7 @@ export default function issueDevPlugin(): Plugin {
                   if ((local.name && !result.name) || (local.keywords.length && !result.keywords.length)) archive = local;
                 }
               }
-              return response.end(JSON.stringify({ ...result, archive }));
+              return response.end(JSON.stringify({ ...result, archive, photos, notice }));
             } finally {
               await rm(dir, { recursive: true, force: true });
             }
