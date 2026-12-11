@@ -1,3 +1,5 @@
+import { eventIssues } from '../lib/event-issues.ts';
+import { matchEventIssues } from '../lib/match-event-issues.ts';
 // Moves images from the gallery inbox into YYYY/MM/DD directories.
 // Target filenames are generated as YYYY-MM-DD_HH-MM-SS.ext.
 import fs from 'node:fs';
@@ -418,7 +420,7 @@ export function importMedia(plan: MediaImportEntry[]) {
   return { imported, skipped };
 }
 
-function run() {
+async function run() {
   const paths = mediaImportPaths();
   const plan = planMediaImport(paths);
   if (!plan.length) {
@@ -426,6 +428,12 @@ function run() {
     return;
   }
 
+  const issues = await eventIssues();
+  for (const entry of plan) {
+    const matches = matchEventIssues(entry.event, issues);
+    console.log(entry.name, ...matches.map(({issue, confirmed}) => (confirmed ? 'Event-Issue: ' : 'Möglicher Treffer: ') + issue.url));
+    if (!matches.length) console.log('Kein passendes Event-Issue gefunden.');
+  }
   const { imported, skipped } = importMedia(plan);
   for (const { name, target, dateSource } of imported) console.log(`${name} -> ${target} (${dateSource})`);
   for (const { name, reason } of skipped) console.error(`${name}: ${reason}`);
@@ -439,7 +447,7 @@ function run() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    run();
+    await run();
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exitCode = 1;

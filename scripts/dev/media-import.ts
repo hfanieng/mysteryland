@@ -1,3 +1,5 @@
+import { eventIssues } from '../lib/event-issues.ts';
+import { matchEventIssues, type EventIssue } from '../lib/match-event-issues.ts';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,13 +41,13 @@ function ticketStartTime(entry: MediaImportEntry, eventsRoot: string) {
   return startTime;
 }
 
-function preview(plan: MediaImportEntry[], eventsRoot: string) {
+function preview(plan: MediaImportEntry[], eventsRoot: string, issues: EventIssue[]) {
   return {
     revision: revisionFor(plan),
     galleries: previewEventGalleries(plan),
     files: plan.map(entry => ({
       ...displayEntry(entry), metadata: entry.metadata, camera: entry.camera, event: entry.event,
-      credit: entry.credit,
+      credit: entry.credit, issueMatches: matchEventIssues(entry.event, issues),
       isTicket: entry.galleryImage?.kind === 'ticket',
       isPhoto: entry.galleryImage?.kind === 'photo',
       startTime: ticketStartTime(entry, eventsRoot),
@@ -96,7 +98,8 @@ export default function mediaImportDevPlugin(): Plugin {
           const paths = mediaImportPaths(server.config.root);
           if (req.method === 'GET' && requestPath === `${prefix}/preview`) {
             const eventsRoot = path.resolve(server.config.root, process.env.EVENTS_ROOT || 'src/content/docs/events');
-            return json(preview(planMediaImport(paths), eventsRoot));
+            const plan = planMediaImport(paths);
+            return json(preview(plan, eventsRoot, plan.length ? await eventIssues() : []));
           }
 
           if (req.method === 'GET' && requestPath === `${prefix}/image`) {

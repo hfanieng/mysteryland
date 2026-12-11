@@ -78,21 +78,23 @@ Playwright-Oberfläche, `test:e2e:debug` den Inspector mit sichtbarem WebKit.
 Die Tests laufen sequenziell; Fehlerartefakte liegen in `test-results/`, der Bericht
 in `playwright-report/`. Beide Verzeichnisse sind vom Commit ausgeschlossen.
 
-### Gemeinsame UI aus Heiko
+### Gemeinsame UI aus Compliance Tools
 
-Mysteryland verwendet `@hfanieng/ui` 0.7.8 aus dem lokalen Heiko-Arbeitsbaum.
+Für die gemeinsame GUI ist `compliance-tools/packages/ui` führend. Als Referenz für Listen mit Zeilenaktionen dient `compliance-tools/apps/src/pages/labels.astro` mit `ListView`, `DataTable` und `RecordActions`.
+
+Mysteryland verwendet das bereits aus dem früheren Heiko-Arbeitsbaum gepackte `@hfanieng/ui` 0.7.8.
 Das Archiv `vendor/hfanieng-ui-0.7.8.tgz` enthält auch die beim Packen offenen
 Änderungen an `EditDialog.astro` und `searchableSelect.ts`. Die Social-Werkstatt
 verwendet die gemeinsamen Formular-, Button- und Fokusstile des Pakets.
 Das Archiv und die Lockdatei gehören zusammen ins Repository; `npm ci` benötigt
-keinen benachbarten Heiko-Checkout. Änderungen an gemeinsamen Komponenten erfolgen
-im Heiko-Repo, anschließend wird ein neues versioniertes Paket übernommen.
+nur die eingecheckten Paketdateien. Änderungen an gemeinsamen Komponenten erfolgen in
+Compliance Tools. Mysteryland übernimmt sie über ein versioniertes Paket.
 
 Die Eventüberschrift verwendet `StatusBadge`; neue Event-Inhalte können
 `LinkButton` und `EmptyState` direkt aus dem Paket verwenden. `EventFacts` bleibt
 die zentrale, fachliche Darstellung der Event-Metadaten. Starlight übernimmt
 weiter Navigation und Inhaltsverzeichnis. `src/styles/token.css` bildet das
-aktuelle Heiko-Farb-, Typografie- und Fokuskonzept auf das Mysteryland-Theme ab.
+gemeinsame Farb-, Typografie- und Fokuskonzept auf das Mysteryland-Theme ab.
 Die Starlight-Anpassungen liegen in `src/styles/custom.css`.
 
 Vorausgesetzt werden Node.js 26 oder neuer und npm 11 oder neuer. Für den Foto-Workflow wird zusätzlich `exiftool` benötigt.

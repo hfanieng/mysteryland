@@ -1,3 +1,4 @@
+import { matchEventIssues, type EventIssue } from '../lib/match-event-issues.ts';
 import '../social/selects.ts';
 import type { PhotosItem } from './photos-intake.ts';
 import type { IssueCatalog } from './issue-github.ts';
@@ -15,12 +16,76 @@ type ImageData = ReturnType<typeof readIssueImage> & {photos?: PhotosItem; notic
 const archiveButton = document.querySelector<HTMLButtonElement>('#archive')!;
 const normalized = (s: string) => s.trim().normalize('NFC').toLocaleLowerCase('de');
 const preview = document.querySelector<HTMLImageElement>('#preview')!;
-const sourceData = document.querySelector<HTMLDetailsElement>('#source-data')!;
+const sourceData = document.querySelector<HTMLTableCellElement>('#source-data')!;
 const empty = document.querySelector<HTMLElement>('#empty')!;
 preview.onload = () => { preview.hidden = false; };
 preview.onerror = () => { preview.hidden = true; };
 let revision = 0;
 let saving = false;
+
+let issues: EventIssue[] = [];
+const fieldRows: Record<string,string> = {
+  'Start date':'date', City:'city', Venue:'venue', Preis:'price', Veranstalter:'organizers',
+};
+const optionColors: Record<string,string> = {
+  BLUE:'#388bfd', GREEN:'#3fb950', YELLOW:'#d29922', ORANGE:'#db6d28', RED:'#f85149',
+  PINK:'#db61a2', PURPLE:'#a371f7', GRAY:'#8b949e',
+};
+
+function showStored(issue?: EventIssue) {
+  const link = document.querySelector<HTMLAnchorElement>('#stored-issue')!;
+  link.hidden = !issue;
+  if (issue) {
+    link.href = issue.url;
+    link.textContent = '#' + issue.number;
+  }
+  const cells = form.querySelectorAll<HTMLElement>('[data-stored]');
+  for (const cell of cells) cell.replaceChildren();
+  const cellFor = (key: string) => form.querySelector<HTMLElement>('[data-stored="' + key + '"]')!;
+  function badge(key: string, text: string, color?: string) {
+    const span = document.createElement('span');
+    span.className = 'gh-value';
+    span.textContent = text;
+    if (color) {
+      const cssColor = /^[a-f\d]{6}$/i.test(color) ? '#' + color : optionColors[color];
+      if (cssColor) span.style.setProperty('--badge-color', cssColor);
+    }
+    cellFor(key).append(span);
+  }
+  if (issue) {
+    cellFor('title').textContent = issue.title;
+    for (const label of issue.labels ?? []) {
+      badge(issue.artists.includes(label.name) ? 'artists' : 'other', label.name, label.color);
+    }
+    for (const field of issue.fields ?? []) {
+      const row = fieldRows[field.name] || 'other';
+      for (const value of field.values) {
+        badge(row, row === 'other' ? field.name + ': ' + value.name : value.name, value.color);
+      }
+    }
+  }
+  for (const cell of cells) if (!cell.hasChildNodes()) cell.textContent = '—';
+}
+
+function showExisting() {
+  const identity = { title:input('title').value, date:input('date').value, city:select('city').value, venue:select('venue').value,
+    artists:Array.from(select('artists').selectedOptions, option => option.value) };
+  const matches = matchEventIssues(identity, issues);
+  const confirmed = matches.filter(match => match.confirmed);
+  showStored(confirmed.length === 1 ? confirmed[0].issue : undefined);
+  const target = document.querySelector('#existing')!;
+  target.replaceChildren();
+  submit.hidden = matches.some(match => match.confirmed);
+  if (!matches.length) target.textContent = 'Kein passendes Event-Issue gefunden.';
+  for (const {issue, confirmed} of matches) {
+    const link = document.createElement('a');
+    link.href = issue.url;
+    link.textContent = '#' + issue.number + ' · ' + issue.title + (issue.state === 'CLOSED' ? ' (geschlossen)' : '');
+    target.append(confirmed ? 'Vorhandenes Event-Issue: ' : 'Möglicher Treffer: ', link, document.createElement('br'));
+  }
+}
+form.addEventListener('input', showExisting);
+form.addEventListener('change', showExisting);
 
 async function json<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch('/__issue/' + path, init);
@@ -64,6 +129,7 @@ async function load(files: File[]) {
       json<Omit<IssueCatalog,'fields'>>('catalog'),
     ]);
     if (revision !== current) return;
+    issues = catalog.issues ?? [];
     document.querySelector('#template-labels')!.textContent = (catalog.templateLabels ?? []).join(' · ');
     const apply = (image: ImageData, sourceName = image.photos?.filename || file.name) => {
       const tags = image.keywords;
@@ -83,7 +149,7 @@ async function load(files: File[]) {
       input('country').value = image.country || '';
       const known = [image.name, image.country, image.category, image.city, image.venue, ...Array.from(select('artists').selectedOptions, o => o.value), ...Array.from(select('organizers').selectedOptions, o => o.value)].filter((v): v is string => !!v).map(normalized);
       const extra = tags.filter(tag => !known.includes(normalized(tag)) && !/^€\s*\d+(?:[.,]\d{1,2})?$/.test(tag));
-      input('notes').value = [extra.length ? 'Schlagwörter: ' + extra.join(', ') : '',image.city && normalized(select('city').value) !== normalized(image.city) && 'Stadt laut Beschreibung: ' + image.city, image.venue && normalized(select('venue').value) !== normalized(image.venue) && 'Spielstätte laut Beschreibung: ' + image.venue, image.priceIssue, image.yearIssue].filter(Boolean).join('\n');
+      input('notes').value = [extra.length ? 'Schlagwörter: ' + extra.join(', ') : '',image.city && normalized(select('city').value) !== normalized(image.city) && 'Stadt laut Beschreibung: ' + image.city, image.venue && normalized(select('venue').value) !== normalized(image.venue) && 'Venue laut Beschreibung: ' + image.venue, image.priceIssue, image.yearIssue].filter(Boolean).join('\n');
       const tagged = (options: string[]) => tags.filter(tag => options.some(option => normalized(option) === normalized(tag)));
       const sourceValues: Record<string, (string | undefined)[]> = {
         title: [image.name], artists: [image.name, ...tagged(catalog.artists)],
@@ -94,9 +160,13 @@ async function load(files: File[]) {
         country: [image.country], source: [sourceName], notes: extra,
       };
       for (const cell of form.querySelectorAll<HTMLElement>('[data-source]')) {
-        const values = sourceValues[cell.dataset.source!].filter(Boolean);
-        cell.textContent = [...new Set(values)].join(' · ') || '—';
+        const values = new Map<string, string>();
+        for (const value of sourceValues[cell.dataset.source!]) {
+          if (value && !values.has(normalized(value))) values.set(normalized(value), value.trim());
+        }
+        cell.textContent = [...values.values()].join(' · ') || '—';
       }
+      showExisting();
       const entries = [...image.metadata];
       if (image.photos) {
         entries.push(['Originaldatei in Fotos', image.photos.filename]);
@@ -147,7 +217,7 @@ drop.ondrop = event => {
 
 form.onsubmit = async event => {
   event.preventDefault();
-  if (submit.disabled || saving || form.hidden) return;
+  if (submit.hidden || submit.disabled || saving || form.hidden) return;
   saving = true;
   submit.disabled = true;
   result.textContent = 'Issue wird erstellt …';

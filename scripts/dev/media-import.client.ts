@@ -126,6 +126,16 @@ function renderPreview(preview: MediaImportPreview) {
     row.querySelector('[data-field="status"]')!.textContent = file.reason
       ? `Bleibt in der Inbox: ${file.reason}`
       : `Bereit · Datum aus ${dateSources.get(file.dateSource ?? '') || 'EXIF'}`;
+    const issueStatus = row.querySelector('[data-field="status"]')!;
+    if (file.issueMatches) {
+      if (!file.issueMatches.length) issueStatus.append(' · Kein passendes Event-Issue gefunden.');
+      for (const {issue, confirmed} of file.issueMatches) {
+        const link = document.createElement('a');
+        link.href = issue.url;
+        link.textContent = '#' + issue.number + ' ' + issue.title;
+        issueStatus.append(confirmed ? ' · Event-Issue: ' : ' · Möglicher Treffer: ', link);
+      }
+    }
     const event = file.event;
     const eventFields = row.querySelector<HTMLElement>('[data-field="event"]')!;
     renderFields(eventFields, [

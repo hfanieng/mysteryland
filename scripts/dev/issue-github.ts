@@ -1,4 +1,6 @@
-import { execFile } from 'node:child_process';
+import { github } from '../lib/github-api.ts';
+import { eventIssues } from '../lib/event-issues.ts';
+import { matchEventIssues } from '../lib/match-event-issues.ts';
 import fs from 'node:fs';
 import { parse } from 'yaml';
 import { isEventDate } from '../../src/lib/event-date.ts';
@@ -7,26 +9,16 @@ const repo = 'repos/hfanieng/mysteryland';
 const template = parse(fs.readFileSync(new URL('../../.github/ISSUE_TEMPLATE/02-neues-event.yml', import.meta.url), 'utf8'));
 export const categories: string[] = template.body.find((item: {id: string}) => item.id === 'category').attributes.options;
 
-function github(args: string[], input?: unknown): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const child = execFile('gh', ['api', ...args], { timeout: 30000, maxBuffer: 4 * 1024 * 1024 }, (error, stdout, stderr) => {
-      if (error) reject(new Error(stderr.trim() || 'GitHub CLI nicht erreichbar. Bitte gh auth status prüfen.'));
-      else resolve(stdout);
-    });
-    child.stdin?.on('error', () => { /* execFile reports the command failure. */ });
-    child.stdin?.end(input === undefined ? undefined : JSON.stringify(input));
-  });
-}
-
 type Field = {id: number; name: string; options?: {name: string}[]};
 export async function issueCatalog() {
-  const [labels, fields] = await Promise.all([
+  const [labels, fields, issues] = await Promise.all([
     github(['--paginate', repo + '/labels?per_page=100', '--jq', '.[]|select(.color=="0052cc")|.name']),
     github(['user/issue-fields', '--jq', '[.[]|select(.name=="City" or .name=="Venue" or .name=="Start date" or .name=="Preis" or .name=="Veranstalter")]']),
+    eventIssues(),
   ]);
   const list: Field[] = JSON.parse(fields);
   const options = (name: string) => list.find(f => f.name === name)?.options?.map(o => o.name) ?? [];
-  return { templateLabels: template.labels as string[], artists: labels.trim().split('\n').filter(Boolean), categories, cities: options('City'),
+  return { issues, templateLabels: template.labels as string[], artists: labels.trim().split('\n').filter(Boolean), categories, cities: options('City'),
     venues: options('Venue'), organizers: options('Veranstalter'), fields: list };
 }
 
@@ -64,6 +56,9 @@ export function issuePayload(input: EventInput, catalog: IssueCatalog) {
 }
 
 export async function createEventIssue(input: EventInput) {
-  const payload = issuePayload(input, await issueCatalog());
+  const catalog = await issueCatalog();
+  const payload = issuePayload(input, catalog);
+  const existing = matchEventIssues(input, catalog.issues).filter(match => match.confirmed);
+  if (existing.length) throw new Error('Event-Issue bereits vorhanden: ' + existing.map(match => '#' + match.issue.number).join(', '));
   return (await github(['--method', 'POST', repo + '/issues', '--input', '-', '--jq', '.html_url'], payload)).trim();
 }
