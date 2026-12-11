@@ -4,6 +4,7 @@ import { listMdxFiles } from '../lib/frontmatter.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
+import { DatabaseSync } from 'node:sqlite';
 import { readEvent, createSocialPack } from '../event/social.ts';
 import { createPost, updatePost, type Post, type PostAction } from './post.ts';
 
@@ -23,7 +24,7 @@ export function validateKey(date: string, phase: string) {
   if (!isEventDate(date) || !['before', 'after'].includes(phase)) throw new Error('Event oder Phase ungültig.');
 }
 
-export function createWorkspace(root: string) {
+export function createWorkspace(root: string, renderPack = createSocialPack) {
   const eventsRoot = path.join(root, 'src/content/docs/events');
   const galleryRoot = path.join(root, 'src/content/gallery');
   const local = path.join(root, '.social');
@@ -41,7 +42,6 @@ export function createWorkspace(root: string) {
     const temporary = `${target}.${draft.revision}.tmp`;
     fs.writeFileSync(temporary, JSON.stringify(draft, null, 2), { flag: 'wx' });
     try {
-      // A second workspace may have created the draft while images were rendering.
       if (create) fs.linkSync(temporary, target);
       else fs.renameSync(temporary, target);
     } catch (error) {
@@ -83,13 +83,26 @@ export function createWorkspace(root: string) {
     return new DraftConflict('Entwurf existiert bereits. Bearbeite ihn oder wähle die andere Phase.');
   }
   async function generate(date: string, phase: string, input: GenerateInput) {
-    if (read(date, phase)) throw existingDraft();
+    const target = file(date, phase);
     if (typeof input.lead !== 'string' || !input.lead.trim()) throw new Error('Bitte einen eigenen Beitragstext eingeben.');
     const images = galleryImages(date);
     if (!Array.isArray(input.images) || !input.images.length || input.images.some(name => !images.includes(name))) throw new Error('Bitte vorhandene Galeriebilder auswählen.');
     const outboxRoot = path.join(local, 'packs', randomUUID());
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    // Keep the file: the open transaction owns the lock, even across workspace instances.
+    const reservation = new DatabaseSync(target + '.sqlite', { timeout: 0 });
     try {
-      const result = await createSocialPack(date, {
+      reservation.exec('BEGIN IMMEDIATE');
+    } catch (error) {
+      reservation.close();
+      if (error instanceof Error && 'errcode' in error && error.errcode === 5 /* SQLITE_BUSY */) {
+        throw new DraftConflict('Der Entwurf für dieses Event und diese Phase wird gerade erzeugt.');
+      }
+      throw error;
+    }
+    try {
+      if (fs.existsSync(target)) throw existingDraft();
+      const result = await renderPack(date, {
         eventsRoot, galleryRoot, outboxRoot, phase,
         social: { enabled: true, lead: input.lead.trim(), hashtags: input.hashtags || [], images: input.images },
       });
@@ -102,6 +115,8 @@ export function createWorkspace(root: string) {
     } catch (error) {
       fs.rmSync(outboxRoot, { recursive: true, force: true });
       throw error;
+    } finally {
+      reservation.close();
     }
   }
   function mutate(date: string, phase: string, input: Mutation) {

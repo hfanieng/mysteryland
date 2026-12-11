@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test, { type TestContext } from 'node:test';
 import sharp from 'sharp';
+import { createSocialPack } from '../../scripts/event/social.ts';
 import { createWorkspace, DraftConflict } from '../../scripts/social/workspace.ts';
 import { isLocalRequest } from '../../scripts/dev/local-request.ts';
 import { checkPublicBuild } from '../../scripts/social/check-public-build.ts';
@@ -90,14 +93,56 @@ test('public build guard catches accidental console assets and references', cont
   }
 });
 
-test('concurrent workspaces keep exactly one draft and its media', async context => {
-  const { root, workspace, input } = await workspaceFixture(context);
-  const results = await Promise.allSettled([workspace, createWorkspace(root)].map((instance, index) =>
+test('concurrent workspaces render exactly one pack for the same event and phase', async context => {
+  const { root, input } = await workspaceFixture(context);
+  const renderPack = context.mock.fn(createSocialPack);
+  const workspace = createWorkspace(root, renderPack);
+  const results = await Promise.allSettled([workspace, createWorkspace(root, renderPack)].map((instance, index) =>
     instance.generate('2027-02-21', 'before', { ...input, lead: `Text ${index}` })));
   const saved = results.find(result => result.status === 'fulfilled');
   const rejected = results.find(result => result.status === 'rejected');
   assert.ok(saved && rejected?.reason instanceof DraftConflict);
+  assert.equal(renderPack.mock.callCount(), 1);
   assert.deepEqual(workspace.read('2027-02-21', 'before'), saved.value);
   assert.equal(fs.readdirSync(path.join(root, '.social/packs')).length, 1);
   assert.ok(fs.existsSync(workspace.mediaPath(saved.value.posts.facebook.media[0])));
+});
+
+test('a failed render releases the reservation for a retry', async context => {
+  const { root, workspace, input } = await workspaceFixture(context);
+  const failing = createWorkspace(root, async () => { throw new Error('Renderfehler'); });
+  await assert.rejects(failing.generate('2027-02-21', 'before', input), /Renderfehler/);
+  const draft = await workspace.generate('2027-02-21', 'before', input);
+  assert.deepEqual(workspace.read('2027-02-21', 'before'), draft);
+});
+
+test('a live renderer holds its phase until process death releases the reservation', async context => {
+  const { root, workspace, input } = await workspaceFixture(context);
+  const date = '2027-02-21';
+  const moduleUrl = new URL('../../scripts/social/workspace.ts', import.meta.url);
+  const child = spawn(process.execPath, ['--input-type=module', '-e', `
+    import { createWorkspace } from ${JSON.stringify(moduleUrl.href)};
+    const workspace = createWorkspace(process.argv[1], async () => {
+      process.send('rendering');
+      return new Promise(() => setInterval(() => {}, 60_000));
+    });
+    await workspace.generate(process.argv[2], 'before', JSON.parse(process.argv[3]));
+  `, root, date, JSON.stringify(input)], { stdio: ['ignore', 'ignore', 'inherit', 'ipc'] });
+  const exited = once(child, 'exit');
+  try {
+    const [state] = await Promise.race([
+      once(child, 'message', { signal: AbortSignal.timeout(10_000) }),
+      exited.then(() => { throw new Error('Renderer exited before acquiring its reservation'); }),
+    ]);
+    assert.equal(state, 'rendering');
+    await assert.rejects(workspace.generate(date, 'before', input), DraftConflict);
+    await workspace.generate(date, 'after', input);
+    assert.equal(child.kill('SIGKILL'), true);
+    assert.deepEqual(await exited, [null, 'SIGKILL']);
+    const draft = await workspace.generate(date, 'before', input);
+    assert.deepEqual(workspace.read(date, 'before'), draft);
+  } finally {
+    if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+    await exited;
+  }
 });
