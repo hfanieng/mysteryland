@@ -67,7 +67,10 @@ jobs:
         uses: actions/checkout@v7
         with:
           # Image sources are unnecessary when deploying the built artifact.
-          sparse-checkout: scripts/deploy
+          sparse-checkout: |
+            scripts/deploy
+            scripts/social
+            scripts/dev
       - name: Setup Node
         uses: actions/setup-node@v6
         with:

@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { checkPublicBuild } from '../social/check-public-build.ts';
 
 const options = {
   distPath: resolve(process.env.DEPLOY_DIST || 'dist'),
@@ -29,6 +30,7 @@ const remoteArchivePath = `/tmp/${releaseName}.tar.gz`;
 const sshTarget = `${options.user}@${options.host}`;
 const identityArgs = options.sshKeyPath ? ['-i', options.sshKeyPath] : [];
 
+checkPublicBuild(options.distPath);
 mkdirSync(resolve('.deploy'), { recursive: true });
 run('tar', ['--no-xattrs', '-czf', archivePath, '-C', options.distPath, '.'], { ...process.env, COPYFILE_DISABLE: '1' });
 run('scp', ['-P', options.port, ...identityArgs, '-o', 'BatchMode=yes', '-o', 'IdentitiesOnly=yes', '-o', 'StrictHostKeyChecking=yes', archivePath, `${sshTarget}:${remoteArchivePath}`]);
