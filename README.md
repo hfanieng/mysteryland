@@ -119,6 +119,7 @@ Die folgende Übersicht umfasst alle Skripte aus [`package.json`](./package.json
 | Kommando | Zweck |
 | --- | --- |
 | `npm run dev` | Lokalen Entwicklungsserver starten |
+| `npm run intern` | Übersicht der internen Werkzeuge in Safari öffnen |
 | `npm run social` | Lokale Social-Werkstatt in Safari öffnen |
 | `npm run bilder` | Lokalen Bildimport in Safari öffnen |
 | `npm run build` | Produktionsversion nach `dist/` bauen |

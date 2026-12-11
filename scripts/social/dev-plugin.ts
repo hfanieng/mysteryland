@@ -26,7 +26,11 @@ export default function socialDevPlugin(root: string): Plugin {
         const phase = url.searchParams.get('phase') ?? '';
         try {
           if (req.method === 'GET') {
-            const assets: Record<string, [string, string]> = { '/__social': ['console.html', 'text/html'], '/__social/': ['console.html', 'text/html'], '/__social/console.js': ['console.js', 'text/javascript'], '/__social/console.css': ['console.css', 'text/css'] };
+            if (url.pathname === prefix || url.pathname === prefix + '/') {
+              res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'");
+              return next();
+            }
+            const assets: Record<string, [string, string]> = { '/__social/console.js': ['console.js', 'text/javascript'], '/__social/console.css': ['console.css', 'text/css'] };
             const asset = assets[url.pathname];
             if (asset) { res.setHeader('Content-Type', `${asset[1]}; charset=utf-8`); return res.end(fs.readFileSync(fileURLToPath(new URL(asset[0], import.meta.url)))); }
             if (url.pathname === `${prefix}/events`) return json(workspace.list());

@@ -84,8 +84,10 @@ test('public build guard catches accidental console assets and references', cont
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
   fs.writeFileSync(path.join(root, 'index.html'), '<h1>Event</h1>');
   assert.equal(checkPublicBuild(root), true);
-  fs.writeFileSync(path.join(root, 'index.html'), '<a href="/__social/">Entwürfe</a>');
-  assert.throws(() => checkPublicBuild(root), /Lokale Social-Inhalte/);
+  for (const route of ['/__intern/', '/__issue/', '/__social/', '/__media-import/']) {
+    fs.writeFileSync(path.join(root, 'index.html'), `<a href="${route}">Werkzeug</a>`);
+    assert.throws(() => checkPublicBuild(root), /Interne Inhalte/);
+  }
 });
 
 test('concurrent workspaces keep exactly one draft and its media', async context => {

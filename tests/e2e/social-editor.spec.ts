@@ -1,4 +1,3 @@
-import path from 'node:path';
 import { test, expect, type Page, type Route } from '@playwright/test';
 
 const first = '2026-07-17';
@@ -13,7 +12,7 @@ async function openEditor(page: Page, handleDraft: (route: Route) => Promise<voi
     if (name === 'events') {
       return route.fulfill({ json: [first, second].map(date => ({ date, title: date })) });
     }
-    return route.fulfill({ path: path.resolve('scripts/social', name || 'console.html') });
+    return route.continue();
   });
   await page.goto('/__social/');
 }

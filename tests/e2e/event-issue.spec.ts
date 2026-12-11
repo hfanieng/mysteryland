@@ -146,21 +146,32 @@ test('verlinkt #105 vor der Erstellung und prüft das korrigierte Datum erneut',
     expect(route.request().postDataJSON()).toEqual({number:105,change:{kind:'field',name:'Preis',expected:['79'],proposed:['69']}});
     return route.fulfill({json:{issue:storedIssue}});
   });
+  await page.locator('#date').fill('2027-04-14');
   await page.locator('#price').fill('69');
   const save = page.getByRole('button',{name:'Ausgewählte Änderungen speichern'});
   await expect(save).toBeDisabled();
   await priceRow.getByRole('checkbox',{name:'Vorschlag in #105 speichern'}).check();
-  await expect(page.locator('#select-changes')).toBeChecked();
+  await expect(page.locator('#select-changes')).toHaveJSProperty('indeterminate',true);
   await save.click();
   await expect(priceRow.locator('[data-stored]')).toHaveText('69');
   await expect(priceRow.locator('[data-source]')).toHaveText('79,00 €');
-  await page.locator('#date').fill('2027-04-14');
+  await expect(page.locator('[data-review=price]')).toHaveText('Übernommen');
+  await expect(page.locator('[data-review=date]')).toHaveText('Offen');
   const pendingDate = page.locator('[data-actions=date]').getByRole('checkbox',{name:'Vorschlag in #105 speichern'});
-  await expect(pendingDate).toBeVisible();
+  await expect(pendingDate).not.toBeChecked();
   await page.locator('#select-changes').check();
   await expect(pendingDate).toBeChecked();
   await page.locator('#select-changes').uncheck();
   await expect(pendingDate).not.toBeChecked();
+  await page.route('**/__issue/update', route => {
+    expect(route.request().postDataJSON().change.name).toBe('Start date');
+    return route.fulfill({status:409,json:{issue:storedIssue,conflict:'GitHub-Wert wurde zwischenzeitlich geändert.'}});
+  });
+  await pendingDate.check();
+  await save.click();
+  await expect(page.locator('[data-review=date] .status-badge--error')).toHaveText('Offen');
+  await expect(page.locator('[data-review=price]')).toHaveText('Übernommen');
+
   await page.getByRole('button',{name:'Vergleichsauswahl lösen'}).click();
   await expect(page.locator('#existing a')).toHaveCount(0);
   await expect(page.locator('[data-stored=price]')).toHaveText('—');

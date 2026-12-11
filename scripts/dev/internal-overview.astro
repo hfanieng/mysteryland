@@ -1,0 +1,45 @@
+---
+import OverviewCard from '@hfanieng/ui/overview-card';
+import '@hfanieng/ui/workspace.css';
+import '../../src/styles/token.css';
+import InternalHeader from './InternalHeader.astro';
+import { internalOverview, internalTools } from './internal-pages.ts';
+---
+<!doctype html>
+<html lang="de" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{internalOverview.title} · Mysteryland</title>
+  </head>
+  <body class="internal-overview">
+    <InternalHeader />
+    <main class="overview-card-grid" aria-label={internalOverview.title}>
+      {internalTools.map(tool => (
+        <OverviewCard title={tool.title} headingLevel={2} href={tool.path + '/'} />
+      ))}
+    </main>
+  </body>
+</html>
+<style>
+  .internal-overview {
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+  .internal-overview :global(.internal-header) {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    min-height: var(--workspace-header-height);
+    padding: var(--workspace-header-padding);
+    font-size: .95rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  main {
+    width: calc(100% - var(--workspace-content-gutter));
+    margin-inline: auto;
+    padding-block: var(--workspace-section-padding);
+  }
+</style>

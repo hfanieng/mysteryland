@@ -1,4 +1,6 @@
 ---
+import InternalHeader from './InternalHeader.astro';
+import StatusBadge from '@hfanieng/ui/status-badge';
 import ListView from '@hfanieng/ui/list-view';
 import DataTable from '@hfanieng/ui/data-table';
 import RecordActions from '@hfanieng/ui/record-actions';
@@ -40,9 +42,11 @@ import LinkButton from '@hfanieng/ui/link-button';
     [data-evidence] dd { margin:0 }
     table { width:100%; table-layout:fixed; border-collapse:collapse; margin:.5rem 0 }
     .fields .action-column { width:clamp(7rem,12vw,12rem) }
-    .fields col:nth-child(2) { width:19% }
-    .fields col:nth-child(3) { width:21% }
-    .fields col:nth-child(4) { width:26% }
+    .fields col:nth-child(2) { width:17% }
+    .fields col:nth-child(3) { width:19% }
+    .fields col:nth-child(4) { width:21% }
+    .fields .review-column { width:clamp(5.5rem,11vw,12rem) }
+    [data-review] > span { display:flex; margin:.15rem 0; overflow-wrap:anywhere; min-width:0 }
     .field-actions { display:flex; align-items:center; gap:.3rem; flex-wrap:wrap }
     .field-actions input:first-of-type, .field-actions #save-changes { margin-inline-start:auto }
     .field-actions input { margin-block:0 }
@@ -54,7 +58,8 @@ import LinkButton from '@hfanieng/ui/link-button';
     td textarea { display:block }
     .actions { margin:.4rem 0; align-items:center; justify-content:space-between }
     @media(min-width:75rem) and (min-height:48rem) {
-      main { min-height:100svh; display:flex; flex-direction:column; gap:.65rem;
+      .issue-page { min-height:100svh; display:flex; flex-direction:column }
+      main { flex:1; width:100%; margin:0; display:flex; flex-direction:column; gap:.65rem;
         padding:clamp(1rem,2vh,1.5rem) clamp(1.5rem,2vw,3rem);
         --control-min-height:clamp(2.25rem,4.2vh,3rem); --control-padding-block:.4rem }
       #drop { min-height:clamp(5rem,13vh,10rem); padding:.75rem 1.25rem; gap:1.5rem }
@@ -73,8 +78,12 @@ import LinkButton from '@hfanieng/ui/link-button';
     .fields tbody th { letter-spacing:normal; text-transform:none }
     @media(min-width:41rem) and (max-height:47.99rem) {
       .fields :is(td,th) { padding-block:0 }
-      #preview { height:2.5rem }
-      main { --control-min-height:1.9rem }
+      #preview { height:2.25rem }
+      #drop { padding-block:.25rem }
+      main { --control-min-height:1.65rem; --control-padding-block:.1rem }
+      .fields .button--compact { min-height:1.5rem }
+      .fields thead th { font-size:.72rem; letter-spacing:normal }
+      [data-evidence] { font-size:.8rem }
     }
     #existing .list-view { padding:0; border:0; margin:.4rem 0 }
     #existing .data-table__scroll { max-height:14rem; overflow:auto }
@@ -92,7 +101,7 @@ import LinkButton from '@hfanieng/ui/link-button';
     }
   </style>
 </head>
-<body><main class="ui-controls" data-searchable-select-scope=".fields">
+<body class="issue-page"><InternalHeader title="Event-Issue" /><main class="ui-controls" data-searchable-select-scope=".fields">
   <section aria-label="Plakat oder Ticket">
     <div id="drop"><img id="preview" alt="Vorschau der eingelesenen Vorlage" hidden>
       <label for="image">Plakat oder Ticket hierher ziehen</label>
@@ -105,23 +114,23 @@ import LinkButton from '@hfanieng/ui/link-button';
     <p id="empty">Nach dem Einlesen erscheinen hier die passenden Labels und Issue-Felder.</p>
     <form hidden>
       <table class="fields" aria-label="Quelle und GitHub-Entwurf vergleichen">
-        <colgroup><col class="action-column"><col><col><col><col></colgroup>
-        <thead><tr><th scope="col" class="data-table__actions"><div class="field-actions">Aktionen <input id="select-changes" type="checkbox" aria-label="Alle verfügbaren Änderungen auswählen" disabled /></div></th><th scope="col">Quelle</th><th scope="col">Ziel · erkannter Wert</th><th scope="col">Bearbeitbarer Vorschlag</th><th scope="col" id="stored-heading">GitHub-Bestand <a id="stored-issue" hidden></a></th></tr></thead>
+        <colgroup><col class="action-column"><col><col><col><col><col class="review-column"></colgroup>
+        <thead><tr><th scope="col" class="data-table__actions"><div class="field-actions">Aktionen <input id="select-changes" type="checkbox" aria-label="Alle verfügbaren Änderungen auswählen" disabled /></div></th><th scope="col">Quelle</th><th scope="col">Ziel · erkannter Wert</th><th scope="col">Bearbeitbarer Vorschlag</th><th scope="col" id="stored-heading">GitHub-Bestand <a id="stored-issue" hidden></a></th><th scope="col">Prüfstatus</th></tr></thead>
         <tbody>
-          <tr><td class="data-table__actions" data-actions="title"><div class="field-actions"></div></td><td data-evidence="title"></td><th scope="row"><label for="title">Hauptact oder Eventname</label><div data-source="title"></div></th><td><input id="title" maxlength="256" required></td><td data-stored="title"></td></tr>
-          <tr><td class="data-table__actions" data-actions="artists"><div class="field-actions"></div></td><td data-evidence="artists"></td><th scope="row"><label for="artists">Artist</label><div data-source="artists"></div></th><td><select id="artists" multiple data-searchable-multiple></select></td><td data-stored="artists"></td></tr>
-          <tr><td class="data-table__actions" data-actions="date"><div class="field-actions"></div></td><td data-evidence="date"></td><th scope="row"><label for="date">Veranstaltungsdatum</label><div data-source="date"></div></th><td><input id="date" type="date"></td><td data-stored="date"></td></tr>
-          <tr><td class="data-table__actions" data-actions="city"><div class="field-actions"></div></td><td data-evidence="city"></td><th scope="row"><label for="city">Stadt</label><div data-source="city"></div></th><td><select id="city"></select></td><td data-stored="city"></td></tr>
-          <tr><td class="data-table__actions" data-actions="venue"><div class="field-actions"></div></td><td data-evidence="venue"></td><th scope="row"><label for="venue">Venue</label><div data-source="venue"></div></th><td><select id="venue"></select></td><td data-stored="venue"></td></tr>
-          <tr><td class="data-table__actions" data-actions="organizers"><div class="field-actions"></div></td><td data-evidence="organizers"></td><th scope="row"><label for="organizers">Veranstalter</label><div data-source="organizers"></div></th><td><select id="organizers" multiple data-searchable-multiple></select></td><td data-stored="organizers"></td></tr>
-          <tr><td class="data-table__actions" data-actions="price"><div class="field-actions"></div></td><td data-evidence="price"></td><th scope="row"><label for="price">Preis (€)</label><div data-source="price"></div></th><td><input id="price" type="number" step=".01" min="0"></td><td data-stored="price"></td></tr>
-          <tr><td class="data-table__actions" data-actions="category"><div class="field-actions"></div></td><td data-evidence="category"></td><th scope="row"><label for="category">Kategorie</label><div data-source="category"></div></th><td><select id="category" required></select></td><td data-stored="category"></td></tr>
-          <tr><td class="data-table__actions" data-actions="country"><div class="field-actions"></div></td><td data-evidence="country"></td><th scope="row"><label for="country">Land</label><div data-source="country"></div></th><td><input id="country"></td><td data-stored="country"></td></tr>
-          <tr><td class="data-table__actions" data-actions="source"><div class="field-actions"></div></td><td data-evidence="source"></td><th scope="row"><label for="source">Quelle</label><div data-source="source"></div></th><td><input id="source" required></td><td data-stored="source"></td></tr>
-          <tr><td class="data-table__actions" data-actions="notes"><div class="field-actions"></div></td><td data-evidence="notes"></td><th scope="row"><label for="notes">Hinweise</label><div data-source="notes"></div></th><td><textarea id="notes" rows="2"></textarea></td><td data-stored="notes"></td></tr>
-          <tr><td class="data-table__actions" data-actions="other"><div class="field-actions"></div></td><td data-evidence="other"></td><th scope="row">Weitere Labels und Felder</th><td id="template-labels"></td><td data-stored="other"></td></tr>
+          <tr><td class="data-table__actions" data-actions="title"><div class="field-actions"></div></td><td data-evidence="title"></td><th scope="row"><label for="title">Hauptact oder Eventname</label><div data-source="title"></div></th><td><input id="title" maxlength="256" required></td><td data-stored="title"></td><td data-review="title"></td></tr>
+          <tr><td class="data-table__actions" data-actions="artists"><div class="field-actions"></div></td><td data-evidence="artists"></td><th scope="row"><label for="artists">Artist</label><div data-source="artists"></div></th><td><select id="artists" multiple data-searchable-multiple></select></td><td data-stored="artists"></td><td data-review="artists"></td></tr>
+          <tr><td class="data-table__actions" data-actions="date"><div class="field-actions"></div></td><td data-evidence="date"></td><th scope="row"><label for="date">Veranstaltungsdatum</label><div data-source="date"></div></th><td><input id="date" type="date"></td><td data-stored="date"></td><td data-review="date"></td></tr>
+          <tr><td class="data-table__actions" data-actions="city"><div class="field-actions"></div></td><td data-evidence="city"></td><th scope="row"><label for="city">Stadt</label><div data-source="city"></div></th><td><select id="city"></select></td><td data-stored="city"></td><td data-review="city"></td></tr>
+          <tr><td class="data-table__actions" data-actions="venue"><div class="field-actions"></div></td><td data-evidence="venue"></td><th scope="row"><label for="venue">Venue</label><div data-source="venue"></div></th><td><select id="venue"></select></td><td data-stored="venue"></td><td data-review="venue"></td></tr>
+          <tr><td class="data-table__actions" data-actions="organizers"><div class="field-actions"></div></td><td data-evidence="organizers"></td><th scope="row"><label for="organizers">Veranstalter</label><div data-source="organizers"></div></th><td><select id="organizers" multiple data-searchable-multiple></select></td><td data-stored="organizers"></td><td data-review="organizers"></td></tr>
+          <tr><td class="data-table__actions" data-actions="price"><div class="field-actions"></div></td><td data-evidence="price"></td><th scope="row"><label for="price">Preis (€)</label><div data-source="price"></div></th><td><input id="price" type="number" step=".01" min="0"></td><td data-stored="price"></td><td data-review="price"></td></tr>
+          <tr><td class="data-table__actions" data-actions="category"><div class="field-actions"></div></td><td data-evidence="category"></td><th scope="row"><label for="category">Kategorie</label><div data-source="category"></div></th><td><select id="category" required></select></td><td data-stored="category"></td><td data-review="category"></td></tr>
+          <tr><td class="data-table__actions" data-actions="country"><div class="field-actions"></div></td><td data-evidence="country"></td><th scope="row"><label for="country">Land</label><div data-source="country"></div></th><td><input id="country"></td><td data-stored="country"></td><td data-review="country"></td></tr>
+          <tr><td class="data-table__actions" data-actions="source"><div class="field-actions"></div></td><td data-evidence="source"></td><th scope="row"><label for="source">Quelle</label><div data-source="source"></div></th><td><input id="source" required></td><td data-stored="source"></td><td data-review="source"></td></tr>
+          <tr><td class="data-table__actions" data-actions="notes"><div class="field-actions"></div></td><td data-evidence="notes"></td><th scope="row"><label for="notes">Hinweise</label><div data-source="notes"></div></th><td><textarea id="notes" rows="2"></textarea></td><td data-stored="notes"></td><td data-review="notes"></td></tr>
+          <tr><td class="data-table__actions" data-actions="other"><div class="field-actions"></div></td><td data-evidence="other"></td><th scope="row">Weitere Labels und Felder</th><td id="template-labels"></td><td data-stored="other"></td><td data-review="other"></td></tr>
         </tbody>
-        <TableFooter columns={5}>
+        <TableFooter columns={6}>
           <div class="field-actions"><ActionButton id="save-changes" size="compact" iconOnly aria-label="Ausgewählte Änderungen speichern" title="Ausgewählte Änderungen speichern" disabled><Icon name="adopt" size={16} /></ActionButton></div>
         </TableFooter>
       </table>
@@ -140,6 +149,9 @@ import LinkButton from '@hfanieng/ui/link-button';
         <LinkButton href="#" size="compact" target="_blank" rel="noopener noreferrer">Issue öffnen</LinkButton>
         <ActionButton variant="secondary" size="compact">Zum Vergleich auswählen</ActionButton>
       </RecordActions></template>
+      <template id="review-confirmed"><StatusBadge label="Übernommen" tone="success" /></template>
+      <template id="review-open"><StatusBadge label="Offen" tone="warning" /></template>
+      <template id="review-error"><StatusBadge label="Offen" tone="error" /></template>
       <template id="select-change"><input type="checkbox" data-issue-change /></template>
       <template id="edit-field"><ActionButton variant="secondary" size="compact" iconOnly><Icon name="edit" size={16} /></ActionButton></template>
       <template id="apply-field"><ActionButton variant="secondary" size="compact" iconOnly aria-label="GitHub-Wert übernehmen" title="GitHub-Wert übernehmen"><Icon name="undo" size={16} /></ActionButton></template>

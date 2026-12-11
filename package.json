@@ -10,6 +10,7 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "intern": "open -a Safari http://localhost:4322/__intern/",
     "issue": "open -a Safari http://localhost:4322/__issue/",
     "social": "open -a Safari http://localhost:4322/__social/",
     "bilder": "open -a Safari http://localhost:4322/__media-import/",

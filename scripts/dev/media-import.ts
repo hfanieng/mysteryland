@@ -10,8 +10,6 @@ import { readFrontmatter } from '../lib/frontmatter.ts';
 
 const prefix = '/__media-import';
 const assets = new Map<string, [filename: string, type: string]>([
-  [prefix, ['media-import.html', 'text/html']],
-  [`${prefix}/`, ['media-import.html', 'text/html']],
   [`${prefix}/page.css`, ['media-import.css', 'text/css']],
 ]);
 
@@ -81,6 +79,10 @@ export default function mediaImportDevPlugin(): Plugin {
         if (!isLocalRequest(req)) return json({ error: 'Diese Seite ist nur lokal verfügbar.' }, 403);
 
         try {
+          if (req.method === 'GET' && (requestPath === prefix || requestPath === prefix + '/')) {
+            res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'");
+            return next();
+          }
           const asset = assets.get(requestPath);
           if (req.method === 'GET' && asset) {
             const [file, type] = asset;

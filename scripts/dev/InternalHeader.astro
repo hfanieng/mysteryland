@@ -1,0 +1,20 @@
+---
+import Breadcrumbs from '@hfanieng/ui/breadcrumbs';
+
+import { internalOverview } from './internal-pages.ts';
+
+const { title } = Astro.props as { title?: string };
+const items = title
+  ? [{ label: 'Mysteryland', href: internalOverview.path + '/' }, { label: title }]
+  : [{ label: internalOverview.title }];
+---
+<header class="internal-header">
+  <Breadcrumbs label="Brotkrumennavigation" items={items} />
+</header>
+<style>
+  .internal-header {
+    padding: .5rem clamp(.65rem, 2vw, 3rem);
+    border-bottom: 1px solid var(--color-border, var(--border));
+    background: var(--color-surface, var(--surface));
+  }
+</style>

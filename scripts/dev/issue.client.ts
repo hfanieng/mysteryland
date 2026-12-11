@@ -38,7 +38,27 @@ function templateContent(id: string) {
 const selectChanges = document.querySelector<HTMLInputElement>('#select-changes')!;
 const saveChanges = document.querySelector<HTMLButtonElement>('#save-changes')!;
 const selectedChanges = new Set<string>();
-const changeOptions = new Map<HTMLInputElement, { number: number; change: IssueChange }>();
+interface ProposedChange {
+  number: number;
+  change: IssueChange;
+}
+const changeOptions = new Map<HTMLInputElement, ProposedChange>();
+const reviewResults = new Map<string, { number: number; row: string; change: IssueChange; error?: string }>();
+
+function reviewKey({number, change}: ProposedChange) {
+  return JSON.stringify([number, change.kind, change.name]);
+}
+
+function addReview(row: string, change: IssueChange, status: 'confirmed' | 'open' | 'error', error?: string) {
+  const badge = templateContent('review-' + status);
+  const label = badge.querySelector('span')!;
+  if (change.kind === 'label') label.append(' · ' + change.name);
+  if (error) {
+    label.title = error;
+    label.setAttribute('aria-label', label.textContent + '. ' + error);
+  }
+  form.querySelector('[data-review="' + row + '"]')!.append(badge);
+}
 
 function actionCell(key: string) {
   return form.querySelector<HTMLElement>('[data-actions="' + key + '"] .field-actions')!;
@@ -107,8 +127,11 @@ saveChanges.addEventListener('click', async () => {
   saving = true;
   form.inert = true;
   let completed = 0;
+  let attempted: { request: ProposedChange; row: string } | undefined;
   try {
     for (const [checkbox, request] of changes) {
+      const row = checkbox.closest<HTMLElement>('[data-actions]')!.dataset.actions!;
+      attempted = {request,row};
       result.textContent = 'Änderungen für #' + request.number + ' werden geprüft …';
       const response = await fetch('/__issue/update', {method:'POST', headers:{'Content-Type':'application/json'},
         body:JSON.stringify(request)});
@@ -117,12 +140,19 @@ saveChanges.addEventListener('click', async () => {
         issues = issues.map(item => item.number === request.number ? data.issue : item);
         comparisonNumber = request.number;
       }
-      if (!response.ok) throw new Error(data.conflict || data.error || 'Speichern fehlgeschlagen.');
+      if (!response.ok || data.issue?.number !== request.number) {
+        throw new Error(data.conflict || data.error || 'GitHub hat die Änderung nicht bestätigt.');
+      }
+      reviewResults.set(reviewKey(request), {...request,row});
       selectedChanges.delete(checkbox.value);
       completed++;
     }
     result.textContent = completed + ' Änderungen auf GitHub geprüft.';
   } catch (error) {
+    if (attempted) {
+      const {request,row} = attempted;
+      reviewResults.set(reviewKey(request), {...request,row,error: error instanceof Error ? error.message : String(error)});
+    }
     result.textContent = completed + ' von ' + changes.length + ' Änderungen auf GitHub geprüft. ' + String(error);
   } finally {
     saving = false;
@@ -153,6 +183,7 @@ function offerIssueChanges(issue: EventIssue) {
 }
 
 function showStored(issue?: EventIssue) {
+  saveChanges.closest('tfoot')!.hidden = !issue;
   changeOptions.clear();
   for (const row of form.querySelectorAll<HTMLElement>('[data-actions] .field-actions')) {
     row.replaceChildren();
@@ -206,7 +237,32 @@ function showStored(issue?: EventIssue) {
     }
   }
   for (const cell of cells) if (!cell.hasChildNodes()) cell.textContent = '—';
-  if (issue) offerIssueChanges(issue);
+  const reviewCells = form.querySelectorAll<HTMLElement>('[data-review]');
+  for (const cell of reviewCells) cell.replaceChildren();
+  if (issue) {
+    offerIssueChanges(issue);
+    const open = new Set<string>();
+    for (const [checkbox, request] of changeOptions) {
+      const key = reviewKey(request);
+      const previous = reviewResults.get(key);
+      const {change} = request;
+      const error = change.kind === 'field' && previous?.change.kind === 'field'
+        ? sameValues(change.proposed, previous.change.proposed) && previous.error
+        : change.kind === 'label' && previous?.change.kind === 'label' && change.add === previous.change.add && previous.error;
+      const row = checkbox.closest<HTMLElement>('[data-actions]')!.dataset.actions!;
+      addReview(row, change, error ? 'error' : 'open', error || undefined);
+      open.add(key);
+    }
+    for (const [key, checked] of reviewResults) {
+      if (checked.number !== issue.number || checked.error || open.has(key)) continue;
+      const {change} = checked;
+      const confirmed = change.kind === 'field'
+        ? sameValues(fieldValues(issue, change.name), change.proposed)
+        : !!issue.labels?.some(label => label.name === change.name) === change.add;
+      if (confirmed) addReview(checked.row, change, 'confirmed');
+    }
+  }
+  for (const cell of reviewCells) if (!cell.hasChildNodes()) cell.textContent = '—';
   const available = new Set([...changeOptions.keys()].map(option => option.value));
   for (const identity of selectedChanges) if (!available.has(identity)) selectedChanges.delete(identity);
   refreshSelection();
@@ -305,6 +361,7 @@ async function load(files: File[]) {
     const apply = (image: ImageData, sourceName = image.photos?.filename || file.name) => {
       comparisonNumber = undefined;
       selectedChanges.clear();
+      reviewResults.clear();
       const tags = image.keywords;
       populate('artists', catalog.artists, [...tags, image.name || '']);
       populate('organizers', catalog.organizers, tags);

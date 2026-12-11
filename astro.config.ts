@@ -7,6 +7,7 @@ import path from 'node:path';
 import { eventSidebar } from './scripts/lib/event-sidebar.ts';
 import socialDevPlugin from './scripts/social/dev-plugin.ts';
 import issueDevPlugin from './scripts/dev/issue.ts';
+import { internalOverview, internalTools, internalOverviewDevPlugin } from './scripts/dev/internal-pages.ts';
 import mediaImportDevPlugin from './scripts/dev/media-import.ts';
 
 // https://astro.build/config
@@ -19,10 +20,13 @@ export default defineConfig({
     },
     integrations: [
         {
-            name: 'local-event-issue-page',
+            name: 'local-workspace-pages',
             hooks: {
                 'astro:config:setup': ({ command, injectRoute }) => {
-                    if (command === 'dev') injectRoute({ pattern: '/__issue', entrypoint: './scripts/dev/issue.astro' });
+                    if (command !== 'dev') return;
+                    for (const { path, entrypoint } of [internalOverview, ...internalTools]) {
+                        injectRoute({ pattern: path, entrypoint });
+                    }
                 },
             },
         },
@@ -82,7 +86,7 @@ export default defineConfig({
     ],
     vite: {
         // Local editing and approvals are served only by the existing dev server.
-        plugins: [socialDevPlugin(process.cwd()), mediaImportDevPlugin(), issueDevPlugin()],
+        plugins: [internalOverviewDevPlugin(), socialDevPlugin(process.cwd()), mediaImportDevPlugin(), issueDevPlugin()],
         server: { strictPort: true },
         resolve: {
             alias: {

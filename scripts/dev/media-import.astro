@@ -1,3 +1,6 @@
+---
+import InternalHeader from './InternalHeader.astro';
+---
 <!doctype html>
 <html lang="de">
   <head>
@@ -5,12 +8,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Bildimport · Mysteryland</title>
     <link rel="stylesheet" href="/__media-import/page.css">
-    <script type="module" src="/__media-import/page.js"></script>
+    <script is:inline type="module" src="/__media-import/page.js"></script>
   </head>
   <body>
+    <InternalHeader title="Bildimport" />
     <main>
       <header>
-        <h1>Bildimport</h1>
         <p>Lege JPG-, PNG- oder WebP-Dateien in <code>src/content/gallery/inbox/</code> ab. Prüfe die Zielpfade und verschiebe die Bilder anschließend in die datierten Galerieordner.</p>
         <div class="actions">
           <button type="button" id="refresh">Vorschau aktualisieren</button>
