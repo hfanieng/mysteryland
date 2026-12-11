@@ -1,5 +1,6 @@
 ---
 import InternalHeader from './InternalHeader.astro';
+import SearchableSelectEnhancement from '@hfanieng/ui/searchable-select-enhancement';
 import StatusBadge from '@hfanieng/ui/status-badge';
 import ListView from '@hfanieng/ui/list-view';
 import DataTable from '@hfanieng/ui/data-table';
@@ -15,7 +16,6 @@ import LinkButton from '@hfanieng/ui/link-button';
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Event-Issue · Mysteryland</title>
-  <link rel="stylesheet" href="/scripts/social/controls.css">
   <link rel="stylesheet" href="/__social/console.css">
   <style is:global>
     main { max-width:none; padding:.45rem clamp(.65rem,2vw,1.5rem); --control-min-height:2rem; --control-padding-block:.25rem }
@@ -101,7 +101,8 @@ import LinkButton from '@hfanieng/ui/link-button';
     }
   </style>
 </head>
-<body class="issue-page"><InternalHeader title="Event-Issue" /><main class="ui-controls" data-searchable-select-scope=".fields">
+<body class="issue-page"><InternalHeader title="Event-Issue" /><main class="ui-controls">
+<SearchableSelectEnhancement scope=".fields" selector="select" />
   <section aria-label="Plakat oder Ticket">
     <div id="drop"><img id="preview" alt="Vorschau der eingelesenen Vorlage" hidden>
       <label for="image">Plakat oder Ticket hierher ziehen</label>

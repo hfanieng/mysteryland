@@ -1,6 +1,5 @@
 import { fieldRows, fieldValues, sameValues, type IssueChange } from '../lib/event-issue-change.ts';
 import { matchEventIssues, type EventIssue } from '../lib/match-event-issues.ts';
-import '../social/selects.ts';
 import type { PhotosItem } from './photos-intake.ts';
 import type { IssueCatalog } from './issue-github.ts';
 import type { readIssueImage } from '../event/media.ts';
