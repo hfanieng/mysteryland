@@ -1,112 +1,15 @@
 ---
-import { eventCategory, eventOrganizers, eventTitle, knownText, knownValues } from '../lib/event-seo';
-import { organizerUrl } from '../data/organizers.ts';
-import {
-  googleEventOffer,
-  googleEventStatus,
-  isoDate,
-  isCurrentOrFutureEvent,
-} from '../scripts/lib/event-schema.ts';
+import { eventMetadata } from '../lib/event-seo';
 
-const route = Astro.locals.starlightRoute;
-const entry = route?.entry;
-const data = entry?.data ?? {};
-function absoluteUrl(value: unknown) {
-  const url = String(value || '').trim();
-  if (!url) return '';
-  if (/^https?:\/\//i.test(url)) return url;
-
-  return new URL(url.startsWith('/') ? url : `/${url}`, Astro.site ?? Astro.url).href;
-}
-
-function performerType(category: string) {
-  return category === 'Lesung' ? 'Person' : 'MusicGroup';
-}
-
-function organizerType(category: string) {
-  return category === 'Lesung' ? 'Person' : 'Organization';
-}
-
-const title = eventTitle(data);
-const description = knownText(data.description);
-const canonical = absoluteUrl(data.canonicalUrl || Astro.url.pathname);
-const image = absoluteUrl(data.ogImage || '/apple-touch-icon.png');
-const artists = knownValues(data.artist);
-const performingAs = knownText(data.performingAs);
-const performers = [...new Set([...artists, ...knownValues(data.support), ...knownValues(data.guest)])];
-const startDate = isoDate(data.pubDate);
-const endDate = isoDate(data.endDate || data.pubDate);
-const price = typeof data.price === 'number' && Number.isFinite(data.price) ? data.price : undefined;
-const category = eventCategory(data);
-const keywords = knownValues(data.tags);
-const venue = knownText(data.venue);
-const city = knownText(data.city);
-const country = knownText(data.country);
-const ticketCategory = knownText(data.ticketCategory);
-const organizers = eventOrganizers(data);
-const eventId = canonical ? `${canonical}#event` : '';
-const eventStatus = googleEventStatus(data.status);
-const offer = googleEventOffer({
-  price,
-  eventStatus,
-  startDate,
-  url: canonical,
-  name: ticketCategory,
-});
-const isGoogleEvent = isCurrentOrFutureEvent(endDate);
-
-// Google event rich results are intended for events people can still attend.
-// Archive pages keep their regular metadata, but no longer advertise a past,
-// non-bookable event or the unsupported EventCompleted status to Google.
-const eventJsonLd = isGoogleEvent ? {
-  '@context': 'https://schema.org',
-  '@type': 'Event',
-  ...(eventId ? { '@id': eventId } : {}),
-  name: title,
-  ...(performingAs ? { alternateName: performingAs } : {}),
-  ...(description ? { description } : {}),
-  startDate,
-  endDate,
-  eventStatus,
-  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-  url: canonical,
-  ...(route?.lang ? { inLanguage: route.lang } : {}),
-  image: [image],
-  ...(category ? { additionalType: category } : {}),
-  ...(keywords.length ? { keywords: keywords.join(', ') } : {}),
-  location: {
-    '@type': 'Place',
-    ...(venue ? { name: venue } : {}),
-    ...((city || country) ? { address: {
-      '@type': 'PostalAddress',
-      ...(city ? { addressLocality: city } : {}),
-      ...(country ? { addressCountry: country } : {}),
-    } } : {}),
-  },
-  ...(performers.length ? {
-    performer: performers.map((name) => ({
-      '@type': performerType(category),
-      name,
-    })),
-  } : {}),
-  ...(organizers.length ? {
-    organizer: organizers.map((name) => {
-      const url = organizerUrl(name);
-
-      return {
-        '@type': organizerType(category),
-        name,
-        ...(url ? { url } : {}),
-      };
-    }),
-  } : {}),
-  ...(offer ? { offers: offer } : {}),
-} : null;
+const { entry, lang } = Astro.locals.starlightRoute;
+const { startDate, artists, category, image, eventJsonLd } = eventMetadata(
+  entry.data, Astro.site ?? Astro.url, Astro.url.pathname, lang,
+);
 ---
 
 <meta property="article:published_time" content={startDate} />
 {artists.map((artist) => <meta property="article:tag" content={artist} />)}
-{category && category !== 'TBA' && <meta property="article:section" content={category} />}
+{category && <meta property="article:section" content={category} />}
 {image && <meta property="og:image" content={image} />}
 {image && <meta name="twitter:image" content={image} />}
 {eventJsonLd && (

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { createWorkspace } from './workspace.ts';
+import { createWorkspace, DraftConflict } from './workspace.ts';
 
 import type { Plugin } from 'vite';
 import type { IncomingHttpHeaders } from 'node:http';
@@ -16,7 +16,6 @@ export function isLocalRequest(req: { socket: { remoteAddress?: string }; header
 }
 
 export default function socialDevPlugin(root: string): Plugin {
-  let busy = false;
   const workspace = createWorkspace(root);
   return {
     name: 'mysteryland-local-social',
@@ -45,15 +44,11 @@ export default function socialDevPlugin(root: string): Plugin {
             return json({ error: 'Nicht gefunden.' }, 404);
           }
           if (req.method !== 'POST' || url.pathname !== `${prefix}/draft`) return json({ error: 'Nicht erlaubt.' }, 405);
-          if (busy) return json({ error: 'Eine Aktion läuft bereits. Bitte kurz warten.' }, 409);
-          busy = true;
-          try {
-            let body = '';
-            for await (const chunk of req) { body += chunk; if (body.length > 100000) throw new Error('Eingabe zu groß.'); }
-            const input = JSON.parse(body);
-            return json(input.action === 'generate' ? await workspace.generate(date, phase, input) : workspace.mutate(date, phase, input));
-          } finally { busy = false; }
-        } catch (error) { return json({ error: error instanceof Error ? error.message : String(error) }, 400); }
+          let body = '';
+          for await (const chunk of req) { body += chunk; if (body.length > 100000) throw new Error('Eingabe zu groß.'); }
+          const input = JSON.parse(body);
+          return json(input.action === 'generate' ? await workspace.generate(date, phase, input) : workspace.mutate(date, phase, input));
+        } catch (error) { return json({ error: error instanceof Error ? error.message : String(error) }, error instanceof DraftConflict ? 409 : 400); }
       });
     },
   };

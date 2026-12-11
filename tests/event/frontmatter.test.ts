@@ -6,9 +6,10 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { createSocialPack, readEvent } from '../../src/scripts/event/social.ts';
+import { appendStringValue, parseFrontmatter } from '../../scripts/lib/frontmatter.ts';
+import { createSocialPack, readEvent } from '../../scripts/event/social.ts';
 
-const scripts = fileURLToPath(new URL('../../src/scripts/', import.meta.url));
+const scripts = fileURLToPath(new URL('../../scripts/', import.meta.url));
 for (const [format, artist] of [
   ['inline', 'artist: [Airbourne, Nestor] # Line-up'],
   ['multiline', 'artist:\r\n  - Airbourne\r\n  - Nestor # Line-up'],
@@ -49,3 +50,17 @@ for (const [format, artist] of [
     assert.equal(fs.readFileSync(eventFile, 'utf8'), updated);
   });
 }
+
+test('album additions preserve BOM, CRLF, comments and MDX separators', () => {
+  for (const [before, after] of [
+    ['asin: [A] # note', 'asin: [A, "B"] # note'],
+    ['asin:\r\n  - A # note', 'asin:\r\n  - A # note\r\n  - "B"'],
+  ]) {
+    const source = '\uFEFF---\r\n' + before + '\r\ntitle: Test\r\n---\r\nBody\r\n---\r\n';
+    const result = appendStringValue(parseFrontmatter(source, 'event')!, 'asin', 'B');
+    assert.equal(result, source.replace(before, after));
+    const parsed = parseFrontmatter(result, 'event')!;
+    assert.deepEqual(parsed.data.asin, ['A', 'B']);
+    assert.equal(appendStringValue(parsed, 'asin', 'B'), result);
+  }
+});

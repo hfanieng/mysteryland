@@ -1,17 +1,18 @@
+import { isAsin } from './album-cover.ts';
+import { isEventDate } from '../../src/lib/event-date.ts';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import process from 'node:process';
 import { createInterface } from 'node:readline/promises';
 
-const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-const ASIN_PATTERN = /^[A-Z0-9]{10}$/;
+const eventDate = { name: 'date', label: 'Eventdatum (YYYY-MM-DD)', required: true, validate: isEventDate };
 
 interface CommandInput {
   name: string;
   label: string;
   required: boolean;
-  pattern?: RegExp;
+  validate?: (value: string) => boolean;
   normalize?: (value: string) => string;
 }
 interface Command {
@@ -24,21 +25,21 @@ interface Command {
 
 export const commands: Command[] = [
   { id: 'media', label: 'Fotos aus der Inbox importieren', script: 'event:media' },
-  { id: 'gallery', label: 'Galerie einer Event-MDX synchronisieren', script: 'event:gallery', inputs: [{ name: 'date', label: 'Eventdatum (YYYY-MM-DD)', required: true, pattern: DATE_PATTERN }], flag: { label: 'Nur Vorschau (dry-run)', value: '--dry-run', defaultValue: true } },
-  { id: 'og', label: 'Open-Graph-Bild erzeugen', script: 'event:og', inputs: [{ name: 'date', label: 'Eventdatum (YYYY-MM-DD)', required: true, pattern: DATE_PATTERN }, { name: 'source', label: 'Optionales Quellbild', required: false }] },
-  { id: 'setlist', label: 'Setlists ergänzen', script: 'event:setlist', inputs: [{ name: 'date', label: 'Eventdatum (YYYY-MM-DD)', required: true, pattern: DATE_PATTERN }] },
-  { id: 'album', label: 'Album ergänzen', script: 'event:album', inputs: [{ name: 'date', label: 'Eventdatum (YYYY-MM-DD)', required: true, pattern: DATE_PATTERN }, { name: 'asin', label: 'Amazon-ASIN (10 Zeichen)', required: true, pattern: ASIN_PATTERN, normalize: (value) => value.toUpperCase() }] },
-  { id: 'social', label: 'Social-Paket für ein Event erzeugen', script: 'event:social', inputs: [{ name: 'date', label: 'Eventdatum (YYYY-MM-DD)', required: true, pattern: DATE_PATTERN }] },
-  { id: 'outbox', label: 'Allgemeine Event-Outbox erzeugen', script: 'event:outbox', inputs: [{ name: 'date', label: 'Optional nur dieses Eventdatum (YYYY-MM-DD)', required: false, pattern: DATE_PATTERN }] },
+  { id: 'gallery', label: 'Galerie einer Event-MDX synchronisieren', script: 'event:gallery', inputs: [eventDate], flag: { label: 'Nur Vorschau (dry-run)', value: '--dry-run', defaultValue: true } },
+  { id: 'og', label: 'Open-Graph-Bild erzeugen', script: 'event:og', inputs: [eventDate, { name: 'source', label: 'Optionales Quellbild', required: false }] },
+  { id: 'setlist', label: 'Setlists ergänzen', script: 'event:setlist', inputs: [eventDate] },
+  { id: 'album', label: 'Album ergänzen', script: 'event:album', inputs: [eventDate, { name: 'asin', label: 'Amazon-ASIN (10 Zeichen)', required: true, validate: isAsin, normalize: (value) => value.toUpperCase() }] },
+  { id: 'social', label: 'Social-Paket für ein Event erzeugen', script: 'event:social', inputs: [eventDate] },
+  { id: 'outbox', label: 'Allgemeine Event-Outbox erzeugen', script: 'event:outbox', inputs: [{ ...eventDate, label: 'Optional nur dieses Eventdatum (YYYY-MM-DD)', required: false }] },
   { id: 'seo', label: 'Event-SEO prüfen oder aktualisieren', script: 'event:seo', flag: { label: 'Änderungen schreiben', value: '--write', defaultValue: false } },
   { id: 'covers', label: 'Albumcover lokalisieren', script: 'event:covers' },
   { id: 'verify', label: 'Vollständige Projektprüfung ausführen', script: 'verify' },
 ];
 
-export function validateInput(input: Pick<CommandInput, 'required' | 'normalize' | 'pattern'>, rawValue: string) {
+export function validateInput(input: Pick<CommandInput, 'required' | 'normalize' | 'validate'>, rawValue: string) {
   const value = input.normalize ? input.normalize(rawValue.trim()) : rawValue.trim();
   if (!value && input.required) return { error: 'Diese Eingabe ist erforderlich.' };
-  if (value && input.pattern && !input.pattern.test(value)) return { error: `Ungültiger Wert: ${value}` };
+  if (value && input.validate && !input.validate(value)) return { error: `Ungültiger Wert: ${value}` };
   return { value };
 }
 

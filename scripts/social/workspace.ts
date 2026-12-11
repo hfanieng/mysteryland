@@ -1,8 +1,13 @@
+import { galleryDirectory, galleryFiles } from '../lib/event-files.ts';
+import { isEventDate } from '../../src/lib/event-date.ts';
+import { listMdxFiles } from '../lib/frontmatter.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
-import { readEvent, createSocialPack } from '../../src/scripts/event/social.ts';
+import { readEvent, createSocialPack } from '../event/social.ts';
 import { createPost, updatePost, type Post, type PostAction } from './post.ts';
+
+export class DraftConflict extends Error {}
 
 export const platforms = ['facebook', 'instagram', 'whatsapp'] as const;
 interface Draft {
@@ -15,7 +20,7 @@ interface Draft {
 type GenerateInput = { lead: string; images: string[]; hashtags?: string[] };
 type Mutation = PostAction & { revision: string; platform?: typeof platforms[number] };
 export function validateKey(date: string, phase: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !['before', 'after'].includes(phase)) throw new Error('Event oder Phase ungültig.');
+  if (!isEventDate(date) || !['before', 'after'].includes(phase)) throw new Error('Event oder Phase ungültig.');
 }
 
 export function createWorkspace(root: string) {
@@ -30,12 +35,23 @@ export function createWorkspace(root: string) {
     const target = file(date, phase);
     return fs.existsSync(target) ? JSON.parse(fs.readFileSync(target, 'utf8')) : null;
   }
-  function write(draft: Draft) {
+  function write(draft: Draft, create = false) {
     const target = file(draft.date, draft.phase);
     fs.mkdirSync(path.dirname(target), { recursive: true });
-    const temporary = `${target}.tmp`;
-    fs.writeFileSync(temporary, JSON.stringify(draft, null, 2));
-    fs.renameSync(temporary, target);
+    const temporary = `${target}.${draft.revision}.tmp`;
+    fs.writeFileSync(temporary, JSON.stringify(draft, null, 2), { flag: 'wx' });
+    try {
+      // A second workspace may have created the draft while images were rendering.
+      if (create) fs.linkSync(temporary, target);
+      else fs.renameSync(temporary, target);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'EEXIST') throw existingDraft();
+      throw error;
+    } finally {
+      // Once linked, a cleanup failure must never trigger deletion of the published media.
+      try { fs.rmSync(temporary, { force: true }); }
+      catch (error) { console.warn('Temporäre Entwurfsdatei konnte nicht entfernt werden.', error); }
+    }
     return draft;
   }
   function mediaPath(media: string) {
@@ -47,15 +63,13 @@ export function createWorkspace(root: string) {
     return createHash('sha256').update(fs.readFileSync(mediaPath(media))).digest('hex');
   }
   function list() {
-    return fs.readdirSync(eventsRoot, { recursive: true, encoding: 'utf8' }).filter(name => /\d{4}-\d{2}-\d{2}\.mdx$/.test(name)).map(name => {
-      const date = path.basename(name, '.mdx');
+    return listMdxFiles(eventsRoot).map(file => path.basename(file, '.mdx')).filter(isEventDate).map(date => {
       const { data } = readEvent(date, eventsRoot);
       return { date, title: data.displayTitle || data.title };
     }).sort((a, b) => b.date.localeCompare(a.date));
   }
   function galleryImages(date: string) {
-    const directory = path.join(galleryRoot, ...date.split('-'));
-    return fs.existsSync(directory) ? fs.readdirSync(directory).filter(name => /\.(jpg|jpeg|png|webp)$/i.test(name)) : [];
+    return galleryFiles(galleryDirectory(galleryRoot, date));
   }
   function detail(date: string, phase: string) {
     validateKey(date, phase);
@@ -65,27 +79,34 @@ export function createWorkspace(root: string) {
     const social = phase === 'before' ? data.social ?? {} : {};
     return { title: data.displayTitle || data.title, images, lead: social.lead || '', hashtags: social.hashtags || [], selected: social.images || [], draft: read(date, phase) };
   }
+  function existingDraft() {
+    return new DraftConflict('Entwurf existiert bereits. Bearbeite ihn oder wähle die andere Phase.');
+  }
   async function generate(date: string, phase: string, input: GenerateInput) {
-    validateKey(date, phase);
-    if (read(date, phase)) throw new Error('Entwurf existiert bereits. Bearbeite ihn oder wähle die andere Phase.');
+    if (read(date, phase)) throw existingDraft();
     if (typeof input.lead !== 'string' || !input.lead.trim()) throw new Error('Bitte einen eigenen Beitragstext eingeben.');
     const images = galleryImages(date);
     if (!Array.isArray(input.images) || !input.images.length || input.images.some(name => !images.includes(name))) throw new Error('Bitte vorhandene Galeriebilder auswählen.');
     const outboxRoot = path.join(local, 'packs', randomUUID());
-    const result = await createSocialPack(date, {
-      eventsRoot, galleryRoot, outboxRoot, phase,
-      social: { enabled: true, lead: input.lead.trim(), hashtags: input.hashtags || [], images: input.images },
-    });
-    const posts = Object.fromEntries(platforms.map(platform => {
-      const text = result.text[platform === 'whatsapp' ? 'whatsappStatus' : platform];
-      const media = result.outputs.filter(output => output.platform === platform).map(output => path.relative(local, output.target));
-      return [platform, createPost(text, media)];
-    }));
-    return write({ date, phase, url: result.url, revision: randomUUID(), posts });
+    try {
+      const result = await createSocialPack(date, {
+        eventsRoot, galleryRoot, outboxRoot, phase,
+        social: { enabled: true, lead: input.lead.trim(), hashtags: input.hashtags || [], images: input.images },
+      });
+      const posts = Object.fromEntries(platforms.map(platform => {
+        const text = result.text[platform === 'whatsapp' ? 'whatsappStatus' : platform];
+        const media = result.outputs.filter(output => output.platform === platform).map(output => path.relative(local, output.target));
+        return [platform, createPost(text, media)];
+      }));
+      return write({ date, phase, url: result.url, revision: randomUUID(), posts }, true);
+    } catch (error) {
+      fs.rmSync(outboxRoot, { recursive: true, force: true });
+      throw error;
+    }
   }
   function mutate(date: string, phase: string, input: Mutation) {
     const draft = read(date, phase);
-    if (!draft || draft.revision !== input.revision) throw new Error('Entwurf wurde geändert. Bitte neu laden.');
+    if (!draft || draft.revision !== input.revision) throw new DraftConflict('Entwurf wurde geändert. Bitte neu laden.');
     if (input.action === 'archive') {
       const archive = path.join(local, date, 'history');
       fs.mkdirSync(archive, { recursive: true });

@@ -65,7 +65,7 @@ social:
     }
   });
 
-  const scriptUrl = new URL('../../src/scripts/event/social.ts', import.meta.url);
+  const scriptUrl = new URL('../../scripts/event/social.ts', import.meta.url);
   const { createSocialPack } = await import(scriptUrl.href);
   const result = await createSocialPack('2026-07-17');
 
@@ -96,7 +96,7 @@ social:
 });
 
 test('enforces Instagram carousel and hashtag limits', async () => {
-  const scriptUrl = new URL('../../src/scripts/event/social.ts', import.meta.url);
+  const scriptUrl = new URL('../../scripts/event/social.ts', import.meta.url);
   const { validateInstagramConfig } = await import(scriptUrl.href);
 
   assert.throws(
@@ -110,7 +110,7 @@ test('enforces Instagram carousel and hashtag limits', async () => {
 });
 
 test('announcements promote event information without promising a concert report', async () => {
-  const { copyText } = await import('../../src/scripts/event/social.ts');
+  const { copyText } = await import('../../scripts/event/social.ts');
   const url = 'https://mysteryland.biz/events/2027/2027-02-21/';
   const copy = copyText({ status: 'scheduled', artist: ['Thundermother'], tour: 'Tour 2027', social: { lead: '21.02.2027 in Bochum', hashtags: ['Thundermother'] } }, url);
   for (const text of Object.values(copy)) assert.doesNotMatch(text, /Konzertbericht|Videos und Setlist/);

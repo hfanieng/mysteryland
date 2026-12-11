@@ -1,3 +1,4 @@
+import { formatTicketPrice } from './ticket-prices.ts';
 import { longDate } from './event-date.ts';
 import type { CollectionEntry } from 'astro:content';
 
@@ -18,12 +19,6 @@ export interface EventFactOptions {
   showUnknownSupport?: boolean;
   lineup?: string[];
   artistLinks?: Record<string, string>;
-}
-
-const euro = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
-
-export function formatTicketPrice(price?: number) {
-  return price !== undefined && Number.isFinite(price) ? euro.format(price) : undefined;
 }
 
 export function formatFactDate(value?: string) {

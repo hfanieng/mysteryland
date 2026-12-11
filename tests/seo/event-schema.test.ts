@@ -1,15 +1,16 @@
 import assert from 'node:assert/strict';
-import { access, readdir, readFile } from 'node:fs/promises';
+import { access } from 'node:fs/promises';
 import test from 'node:test';
-import YAML from 'yaml';
+import { fileURLToPath } from 'node:url';
+import { listMdxFiles, readFrontmatter } from '../../scripts/lib/frontmatter.ts';
+import { eventOrganizers, eventTitle, knownValues } from '../../src/lib/event-seo.ts';
+import { isoDate, isEventDate, isFutureEvent, isCurrentOrFutureEvent } from '../../src/lib/event-date.ts';
 
-import { organizerUrl, organizersFromTags } from '../../src/data/organizers.ts';
+import { organizerUrl } from '../../src/data/organizers.ts';
 import {
   googleEventOffer,
   googleEventStatus,
-  isoDate,
-  isCurrentOrFutureEvent,
-} from '../../src/scripts/lib/event-schema.ts';
+} from '../../src/lib/event-schema.ts';
 
 test('past archive events are excluded from Google event rich results', () => {
   const today = new Date('2026-07-18T12:00:00Z');
@@ -65,60 +66,49 @@ test('offers without a finite price or validFrom date are omitted', () => {
 
 test('every current or future event has all required Google event fields', async () => {
   const eventsRoot = new URL('../../src/content/docs/events/', import.meta.url);
-  const yearDirectories = await readdir(eventsRoot, { withFileTypes: true });
   const eventsWithInvalidDates = [];
   const eventsWithoutSupportedStatus = [];
   const missingOrganizers = [];
   const organizersWithoutUrls = [];
   const missingImages = [];
 
-  for (const yearDirectory of yearDirectories.filter((entry) => entry.isDirectory())) {
-    const yearRoot = new URL(`${yearDirectory.name}/`, eventsRoot);
-    const eventFiles = (await readdir(yearRoot)).filter((file) => file.endsWith('.mdx'));
+  for (const eventFile of listMdxFiles(fileURLToPath(eventsRoot))) {
+    const frontmatter = readFrontmatter(eventFile);
+    assert.ok(frontmatter, `Missing frontmatter in ${eventFile}`);
+    const { data } = frontmatter;
+    if (!isCurrentOrFutureEvent(data.endDate ?? data.pubDate)) continue;
 
-    for (const eventFile of eventFiles) {
-      const source = await readFile(new URL(eventFile, yearRoot), 'utf8');
-      const frontmatter = source.match(/^---\s*\n([\s\S]*?)\n---/);
-      assert.ok(frontmatter, `Missing frontmatter in ${yearDirectory.name}/${eventFile}`);
+    const startDate = isoDate(data.pubDate);
+    const endDate = isoDate(data.endDate ?? data.pubDate);
+    if (
+      !isEventDate(startDate)
+      || !isEventDate(endDate)
+      || endDate < startDate
+    ) {
+      eventsWithInvalidDates.push(`${eventFile}: ${startDate}–${endDate}`);
+    }
 
-      const data = YAML.parse(frontmatter[1]);
-      if (!isCurrentOrFutureEvent(data.endDate ?? data.pubDate)) continue;
+    const status = String(data.status ?? '').trim().toLowerCase();
+    if (!['scheduled', 'cancelled', 'postponed'].includes(status)) {
+      eventsWithoutSupportedStatus.push(`${eventFile}: ${status || 'missing'}`);
+    }
 
-      const startDate = isoDate(data.pubDate);
-      const endDate = isoDate(data.endDate ?? data.pubDate);
-      if (
-        !/^\d{4}-\d{2}-\d{2}$/.test(startDate)
-        || !/^\d{4}-\d{2}-\d{2}$/.test(endDate)
-        || endDate < startDate
-      ) {
-        eventsWithInvalidDates.push(`${yearDirectory.name}/${eventFile}: ${startDate}–${endDate}`);
+    const organizers = eventOrganizers(data);
+    if (!organizers.length) missingOrganizers.push(eventFile);
+
+    for (const organizer of organizers) {
+      if (!organizerUrl(organizer)) {
+        organizersWithoutUrls.push(`${eventFile}: ${organizer}`);
       }
+    }
 
-      const status = String(data.status ?? '').trim().toLowerCase();
-      if (!['scheduled', 'cancelled', 'postponed'].includes(status)) {
-        eventsWithoutSupportedStatus.push(`${yearDirectory.name}/${eventFile}: ${status || 'missing'}`);
-      }
+    const image = String(data.ogImage ?? '').trim();
+    const imagePath = image.startsWith('/')
+      ? new URL(`../../public${image}`, import.meta.url)
+      : '';
 
-      const explicitOrganizers = values(data.organizer);
-      const inferredOrganizers = organizersFromTags(data.tags ?? []);
-      if (explicitOrganizers.length === 0 && inferredOrganizers.length === 0) {
-        missingOrganizers.push(`${yearDirectory.name}/${eventFile}`);
-      }
-
-      for (const organizer of explicitOrganizers.length ? explicitOrganizers : inferredOrganizers) {
-        if (!organizerUrl(organizer)) {
-          organizersWithoutUrls.push(`${yearDirectory.name}/${eventFile}: ${organizer}`);
-        }
-      }
-
-      const image = String(data.ogImage ?? '').trim();
-      const imagePath = image.startsWith('/')
-        ? new URL(`../../public${image}`, import.meta.url)
-        : '';
-
-      if (!imagePath || !await fileExists(imagePath)) {
-        missingImages.push(`${yearDirectory.name}/${eventFile}`);
-      }
+    if (!imagePath || !await fileExists(imagePath)) {
+      missingImages.push(`${eventFile}`);
     }
   }
 
@@ -138,10 +128,19 @@ async function fileExists(file: URL) {
   }
 }
 
-function values(value: unknown) {
-  return [...new Set((Array.isArray(value) ? value : [value])
-    .flatMap((item) => String(item || '').split(','))
-    .map((item) => item.trim())
-    .filter(Boolean)
-    .filter((item) => item !== 'TBA'))];
-}
+test('Berlin midnight starts the event day for SEO and ends slider eligibility', () => {
+  for (const [instant, day] of [['2026-07-17T22:00:00Z', '2026-07-18'], ['2026-12-10T23:00:00Z', '2026-12-11']]) {
+    const now = new Date(instant);
+    assert.equal(isFutureEvent(day, new Date(now.getTime() - 1)), true);
+    assert.equal(isFutureEvent(day, now), false);
+    assert.equal(isCurrentOrFutureEvent(day, now), true);
+    assert.equal(isCurrentOrFutureEvent(instant, now), false);
+  }
+  assert.equal(isFutureEvent('2027-02-29', new Date('2026-01-01')), false);
+});
+
+test('SEO keeps complete titles without subtitles and preserves commas in artist names', () => {
+  const title = 'Band in Hagen am 29. September 1979';
+  assert.equal(eventTitle({ title, city: 'Hagen', pubDate: '1979-09-29' }), title);
+  assert.deepEqual(knownValues(['Earth, Wind & Fire', 'TBA', '-']), ['Earth, Wind & Fire']);
+});

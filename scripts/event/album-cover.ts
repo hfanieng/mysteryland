@@ -1,6 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+export function isAsin(value: string) {
+  return /^[A-Z0-9]{10}$/.test(value);
+}
+
 export function findDuplicateCover(coversRoot: string, asin: string, coverBuffer: Buffer) {
   if (!fs.existsSync(coversRoot)) return '';
 

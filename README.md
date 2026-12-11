@@ -216,12 +216,20 @@ Die Galerie-Synchronisation ergänzt Bild-Imports und den `<Gallery>`-Block der 
 ├── docs/                    # Prozess- und Automatisierungsdokumentation
 ├── public/                  # Statische und abgeleitete öffentliche Assets
 ├── scripts/deploy/          # Deployment-Werkzeuge
+├── scripts/dev/             # Lokale Entwicklungswerkzeuge
+├── scripts/event/           # Event-Kommandos und Importe
+├── scripts/lib/             # Gemeinsame Datei- und Exportfunktionen
+├── scripts/social/          # Lokaler Social Workspace
 ├── src/components/          # Wiederverwendbare Astro-Komponenten
 ├── src/content/docs/events/ # Kanonische Event-MDX-Dateien
 ├── src/content/docs/artists/# Generierte und gepflegte Künstlerprofile
 ├── src/content/gallery/     # Lokaler, ereignisbezogener Bildbestand
-└── src/scripts/             # Event-, Artist- und GitHub-Automationen
+└── src/lib/                 # Gemeinsame Fachlogik für Website und Skripte
 ```
+
+Die Sidebar übernimmt beim Start von Astro alle vierstelligen Jahresordner mit Eventseiten. Das aktuelle Jahr ist nach Berliner Zeit aufgeklappt. Kommt im laufenden Entwicklungsbetrieb ein neues Jahr hinzu, den Dev-Server neu starten.
+
+Die Startseite ermittelt den letzten geplanten Termin und den Konzertslider aus derselben Auswahl. Zeitraum, Eventzahl, geplante Termine, Städte, kostenlose Eintritte und Preissumme kommen aus den Eventdaten. Für die Summe zählen bei geplanten Terminen nur bestätigte Ticketkäufe. Die persönliche Chronologie sowie die Anzahl der Acts und Veranstaltungsorte bleiben redaktionell gepflegt.
 
 ## Qualität und Veröffentlichung
 

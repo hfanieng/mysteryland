@@ -1,3 +1,5 @@
+import { eventFilePath, galleryDirectory, galleryFiles } from '../lib/event-files.ts';
+import { isEventDate } from '../../src/lib/event-date.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -5,7 +7,7 @@ import { replaceExportDirectory } from '../lib/export-directory.ts';
 import sharp from 'sharp';
 import { readFrontmatter } from '../lib/frontmatter.ts';
 import { socialImageFormats } from './social-image-formats.ts';
-import { photoCreditXmp, readPhotoCredit } from '../../lib/photo-credit.ts';
+import { readExportImage, writeJpeg } from '../lib/image-export.ts';
 
 const SITE_URL = (process.env.SITE_URL || 'https://mysteryland.biz').replace(/\/$/, '');
 const EVENTS_ROOT = process.env.EVENTS_ROOT || './src/content/docs/events';
@@ -41,8 +43,7 @@ interface PackOptions {
 }
 
 export function readEvent(eventDate: string, eventsRoot = EVENTS_ROOT) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) throw new Error('Invalid event date');
-  const filePath = path.join(eventsRoot, eventDate.slice(0, 4), `${eventDate}.mdx`);
+  const filePath = eventFilePath(eventsRoot, eventDate);
   if (!fs.existsSync(filePath)) throw new Error(`Event not found: ${filePath}`);
   const frontmatter = readFrontmatter(filePath);
   if (!frontmatter) throw new Error(`Frontmatter missing: ${filePath}`);
@@ -89,22 +90,16 @@ function eventUrl(data: SocialEvent) {
   return new URL(canonical, `${SITE_URL}/`).href;
 }
 
-function galleryDirectory(eventDate: string, galleryRoot = GALLERY_ROOT) {
-  const [year, month, day] = eventDate.split('-');
-  return path.join(galleryRoot, year, month, day);
-}
-
 function findSourceImage(eventDate: string, imageId: string, galleryRoot = GALLERY_ROOT) {
-  const directory = galleryDirectory(eventDate, galleryRoot);
-  const files = fs.existsSync(directory) ? fs.readdirSync(directory) : [];
-  const match = files.find((name) => /\.(jpe?g|png|webp)$/i.test(name) && name.includes(imageId));
+  const directory = galleryDirectory(galleryRoot, eventDate);
+  const files = galleryFiles(directory);
+  const match = files.includes(imageId) ? imageId : files.find(name => name.includes(imageId));
   if (!match) throw new Error(`Social image "${imageId}" not found in ${directory}`);
   return path.join(directory, match);
 }
 
 async function renderImage(source: string, target: string, { width, height }: { width: number; height: number }) {
-  const image = await fs.promises.readFile(source);
-  const credit = readPhotoCredit(image);
+  const { image, xmp } = await readExportImage(source);
   const background = await sharp(image)
     .rotate()
     .resize(width, height, { fit: 'cover' })
@@ -118,8 +113,7 @@ async function renderImage(source: string, target: string, { width, height }: { 
     .jpeg({ quality: 90 })
     .toBuffer();
   const output = sharp(background).composite([{ input: foreground, gravity: 'center' }]);
-  if (credit) output.withXmp(photoCreditXmp(credit));
-  await output.jpeg({ quality: 88, mozjpeg: true }).toFile(target);
+  await writeJpeg(output, target, xmp, { quality: 88, mozjpeg: true });
 }
 
 export function copyText(data: SocialEvent, url: string, phase?: string) {
@@ -147,7 +141,7 @@ export function copyText(data: SocialEvent, url: string, phase?: string) {
 }
 
 export async function createSocialPack(eventDate: string, options: PackOptions = {}) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) throw new Error('eventDate must use YYYY-MM-DD');
+  if (!isEventDate(eventDate)) throw new Error('eventDate must use YYYY-MM-DD');
   const event = readEvent(eventDate, options.eventsRoot);
   const filePath = event.filePath;
   const baseData: SocialEvent = options.data ?? event.data;

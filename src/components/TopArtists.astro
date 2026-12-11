@@ -1,11 +1,11 @@
 ---
+import { formatTicketPrice } from '../lib/ticket-prices';
 import topArtists from '@/data/top-artists.json';
 import TopList from './TopList.astro';
 
-const euro = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
 const items = topArtists.map((artist) => ({
     ...artist,
-    detail: artist.ticketTotalCents === null ? undefined : euro.format(artist.ticketTotalCents / 100),
+    detail: artist.ticketTotalCents === null ? undefined : formatTicketPrice(artist.ticketTotalCents / 100),
 }));
 ---
 

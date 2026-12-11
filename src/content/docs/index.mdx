@@ -30,11 +30,14 @@ sidebar:
   label: Mysteryland
   order: 1
 ---
+import { getArchiveOverview } from '../../lib/archive-overview.ts';
 import { Steps } from '@astrojs/starlight/components';
 import TicketSlider from '../../components/TicketSlider.astro';
 import TopVenues from '../../components/TopVenues.astro';
 
-Willkommen in meinem persönlichen Konzertarchiv. Es beginnt mit **Extrabreit am 29.09.1979** auf dem Wilhelmsplatz in Hagen. Der derzeit letzte geplante Termin ist [Sondaschule am 11.12.2027 in der Dortmunder Westfalenhalle](/events/2027/2027-12-11/).
+export const archive = await getArchiveOverview();
+
+Willkommen in meinem persönlichen Konzertarchiv. Es beginnt mit **Extrabreit am 29.09.1979** auf dem Wilhelmsplatz in Hagen.{archive.last && <> Der derzeit letzte geplante Termin ist <a href={archive.last.href}>{archive.last.description}</a>.</>}
 Die Seiten dokumentieren Tickets, Bilder, Setlists, Alben und Erinnerungen aus Konzerten, Festivals und Lesungen.
 
 **Mysteryland** ist ein persönliches Archiv für Live-Musik: von kleinen Clubkonzerten über Hallenshows bis zu Stadionkonzerten und Festivals.
@@ -46,7 +49,7 @@ Viele Seiten enthalten ergänzende Galerien, Setlists, Support-Acts, Albumbezüg
 
 ## Nächste Konzerte
 
-<TicketSlider />
+<TicketSlider tickets items={archive.slides} />
 
 ## Live-Musik seit 1979
 
@@ -223,8 +226,8 @@ Viel Spaß beim Eintauchen in meine persönliche Konzertgeschichte!
 
 ## Venues
 
-Das Archiv umfasst vom 29.09.1979 bis zum 11.12.2027 insgesamt **159 Veranstaltungen**, darunter **7 geplante**. 
-Gelistet sind **261 verschiedene Künstler:innen und Acts** an **69 Veranstaltungsorten** in **24 Städten**. 
-Die erfassten Eintrittspreise ergeben zusammen **6.024,36 €**. Bei **14 Veranstaltungen** war der Eintritt für mich kostenlos.
+Das Archiv umfasst vom {archive.firstDate} bis zum {archive.lastDate} insgesamt **{archive.count} Veranstaltungen**, darunter **{archive.slides.length} geplante**.
+Gelistet sind **261 verschiedene Künstler:innen und Acts** an **69 Veranstaltungsorten** in **{archive.cities} Städten**.
+Die erfassten Eintrittspreise ergeben zusammen **{archive.total}**. Bei **{archive.free} Veranstaltungen** war der Eintritt für mich kostenlos.
 
 <TopVenues carousel />

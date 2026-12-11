@@ -1,12 +1,4 @@
-import { berlinDate, isoDate } from '../../lib/event-date.ts';
-
-export { berlinDate };
-
-export function isFutureEvent(date: string | Date | undefined, now = new Date()) {
-  if (!date) return false;
-  const value = new Date(date);
-  return Number.isFinite(value.getTime()) && isoDate(value) > berlinDate(now);
-}
+import { isFutureEvent } from './event-date.ts';
 
 type CalendarEvent = { id: string; data: { status?: string; pubDate?: Date } };
 

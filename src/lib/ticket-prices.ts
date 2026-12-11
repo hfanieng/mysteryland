@@ -1,4 +1,10 @@
-import { isFutureEvent } from './upcoming-events.ts';
+import { isFutureEvent } from './event-date.ts';
+
+const euro = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
+
+export function formatTicketPrice(price?: number) {
+  return price !== undefined && Number.isFinite(price) ? euro.format(price) : undefined;
+}
 
 type PricedEvent = {
   price?: number;

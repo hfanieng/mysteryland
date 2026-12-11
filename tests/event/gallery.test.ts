@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test, { type TestContext } from 'node:test';
 
-import { syncEventGallery } from '../../src/scripts/event/gallery.ts';
+import { syncEventGallery } from '../../scripts/event/gallery.ts';
 
 function fixture(context: TestContext) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mysteryland-gallery-'));

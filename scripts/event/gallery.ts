@@ -1,13 +1,14 @@
 // Synchronizes images already imported for an event into its existing MDX gallery.
+import { eventFilePath, imagePattern, galleryDirectory, galleryFiles } from '../lib/event-files.ts';
+import { isEventDate } from '../../src/lib/event-date.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseFrontmatter } from '../lib/frontmatter.ts';
 import { readEventRevision } from '../lib/write-event-revision.ts';
 import { ensureDateArg, loadEnv } from '../lib/core.ts';
 
 loadEnv();
-
-const IMAGE_PATTERN = /\.(?:jpe?g|png|webp)$/i;
 
 function escapeSingleQuoted(value: unknown) {
   return String(value).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
@@ -35,12 +36,6 @@ function nextImportName(filename: string, usedNames: Set<string>) {
   return name;
 }
 
-function displayTitle(content: string) {
-  return content.match(/^displayTitle:\s*["']?(.+?)["']?\s*$/m)?.[1]
-    || content.match(/^title:\s*["']?(.+?)["']?\s*$/m)?.[1]
-    || 'Konzert';
-}
-
 function galleryItem(variable: string, filename: string, title: string) {
   const time = imageTime(filename);
   const label = time || 'Konzertfoto';
@@ -49,20 +44,19 @@ function galleryItem(variable: string, filename: string, title: string) {
 }
 
 export function syncEventGallery(eventDate: string, options: { galleryRoot?: string; eventsRoot?: string; write?: boolean } = {}) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) {
+  if (!isEventDate(eventDate)) {
     throw new Error('eventDate must use YYYY-MM-DD');
   }
 
   const galleryRoot = options.galleryRoot || process.env.GALLERY_ROOT || './src/content/gallery';
   const eventsRoot = options.eventsRoot || process.env.EVENTS_ROOT || './src/content/docs/events';
-  const [year, month, day] = eventDate.split('-');
-  const galleryDir = path.join(galleryRoot, year, month, day);
-  const eventFile = path.join(eventsRoot, year, `${eventDate}.mdx`);
+  const galleryDir = galleryDirectory(galleryRoot, eventDate);
+  const eventFile = eventFilePath(eventsRoot, eventDate);
 
   if (!fs.existsSync(galleryDir)) throw new Error(`Gallery directory not found: ${galleryDir}`);
   if (!fs.existsSync(eventFile)) throw new Error(`Event MDX not found: ${eventFile}`);
 
-  const imageFiles = fs.readdirSync(galleryDir).filter((name) => IMAGE_PATTERN.test(name)).sort();
+  const imageFiles = galleryFiles(galleryDir);
   if (!imageFiles.length) throw new Error(`No images found in ${galleryDir}`);
 
   const { original, save } = readEventRevision(eventFile);
@@ -71,7 +65,7 @@ export function syncEventGallery(eventDate: string, options: { galleryRoot?: str
   if (!block || block.index === undefined) throw new Error(`Gallery block not found: ${eventFile}`);
   const [gallery, opening, body, closing] = block;
 
-  const directory = `../../../gallery/${year}/${month}/${day}/`;
+  const directory = `../../../gallery/${eventDate.replaceAll('-', '/')}/`;
   const variableByFilename = new Map<string, string>();
   const usedNames = new Set<string>();
   let insertAt: number | undefined;
@@ -79,7 +73,7 @@ export function syncEventGallery(eventDate: string, options: { galleryRoot?: str
   for (const match of original.slice(0, block.index).matchAll(imports)) {
     const [line, variable, , source] = match;
     usedNames.add(variable);
-    const eventImage = source.startsWith(directory) && IMAGE_PATTERN.test(source);
+    const eventImage = source.startsWith(directory) && imagePattern.test(source);
     if (variable === 'Gallery' || eventImage) insertAt = match.index + line.length;
     if (eventImage) variableByFilename.set(source.slice(directory.length), variable);
   }
@@ -94,7 +88,8 @@ export function syncEventGallery(eventDate: string, options: { galleryRoot?: str
     existingItems.set(item[1], line.trimEnd().endsWith(',') ? line : line + ',');
   }
 
-  const title = displayTitle(original);
+  const data = parseFrontmatter(original, eventFile)?.data;
+  const title = data?.displayTitle || data?.title || 'Konzert';
   const additions: string[] = [];
   const newImports: string[] = [];
   const itemLines = imageFiles.map(filename => {

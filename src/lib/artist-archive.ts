@@ -1,18 +1,45 @@
 import { getCollection } from 'astro:content';
-import { shortDate } from './event-date';
-import { ticketPriceCents } from '../scripts/lib/ticket-prices.ts';
-import { isFutureEvent, upcomingEvents } from '../scripts/lib/upcoming-events.ts';
+import { isFutureEvent, shortDate } from './event-date';
+import { ticketPriceCents } from './ticket-prices.ts';
+import { upcomingEvents } from './upcoming-events.ts';
 
-const normalize = (name: string) => name.normalize('NFC').trim().toLocaleLowerCase('de-DE');
+export const normalizeName = (name: string) => name.normalize('NFC').trim().toLocaleLowerCase('de-DE');
+
+export function artistNames(artist: string, aliases: string[] = []) {
+  return new Set([artist, ...aliases].map(normalizeName));
+}
+
+export function wasSeen(data: { status?: string; pubDate?: Date }, now: Date) {
+  return data.status === 'completed' && Boolean(data.pubDate) && !isFutureEvent(data.pubDate, now);
+}
+
+declare global {
+  namespace App {
+    interface Locals {
+      artistArchive?: { names: Set<string>; archive: Awaited<ReturnType<typeof buildArtistArchive>> };
+    }
+  }
+}
+
 export const artistToursHeading = { slug: 'touren-und-termine', text: 'Touren und Termine' };
 
-export async function getArtistArchive(artist: string, aliases: string[] = []) {
-  const names = new Set([artist, ...aliases].map(normalize));
+export async function getArtistArchive(artist: string, aliases: string[] = [], locals?: App.Locals) {
+  const names = artistNames(artist, aliases);
+  const cached = locals?.artistArchive;
+  if (cached && names.size === cached.names.size && [...names].every(name => cached.names.has(name))) {
+    return cached.archive;
+  }
+  const archive = await buildArtistArchive(names);
+  if (locals) locals.artistArchive = { names, archive };
+  return archive;
+}
+
+async function buildArtistArchive(names: Set<string>) {
   const now = new Date();
 
   function hasArtist(credit: string | string[] | undefined) {
     const credits = typeof credit === 'string' ? [credit] : credit ?? [];
-    return credits.some((name) => names.has(normalize(name)));
+    return credits.some((name) => names.has(normalizeName(name)));
   }
 
   const entries = await getCollection('docs', ({ id, data }) =>
@@ -26,7 +53,7 @@ export async function getArtistArchive(artist: string, aliases: string[] = []) {
     const location = [data.city, data.venue].filter(Boolean).join(' · ');
     const headliner = data.artist?.length === 1
       ? data.artist[0]
-      : data.artist?.find((name) => normalize(name) === normalize(data.displayTitle ?? ''));
+      : data.artist?.find((name) => normalizeName(name) === normalizeName(data.displayTitle ?? ''));
     const isHeadliner = hasArtist(headliner);
 
     return {
@@ -37,7 +64,7 @@ export async function getArtistArchive(artist: string, aliases: string[] = []) {
       location: location || data.displayTitle || data.title,
       tour: data.tour && data.tour !== 'TBA' ? data.tour : undefined,
       ticketCents: isHeadliner ? ticketPriceCents(data, now) : undefined,
-      seen: data.status === 'completed' && !isFutureEvent(date, now),
+      seen: wasSeen(data, now),
       credit: [data.performingAs, hasArtist(data.guest) ? 'Gastauftritt' : hasArtist(data.support) ? 'Support' : undefined]
         .filter(Boolean).join(' · '),
     };

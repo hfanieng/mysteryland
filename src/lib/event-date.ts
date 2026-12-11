@@ -34,3 +34,8 @@ export function isCurrentOrFutureEvent(endDate: unknown, today: Date | string = 
   const current = today instanceof Date ? berlinDate(today) : isoDate(today);
   return isEventDate(day) && day >= current;
 }
+
+export function isFutureEvent(date: unknown, now = new Date()) {
+  const day = isoDate(date);
+  return isEventDate(day) && day > berlinDate(now);
+}

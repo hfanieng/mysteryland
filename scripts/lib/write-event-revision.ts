@@ -1,5 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { eventFilePath } from './event-files.ts';
+import { parseFrontmatter } from './frontmatter.ts';
+
+export function readEventDocument(root: string, date: string) {
+  const file = eventFilePath(root, date);
+  const revision = readEventRevision(file);
+  const frontmatter = parseFrontmatter(revision.original, file);
+  if (!frontmatter) throw new Error(`Invalid MDX frontmatter: ${file}`);
+  return { file, frontmatter, ...revision };
+}
 
 export function readEventRevision(file: string) {
   const expected = fs.readFileSync(file);

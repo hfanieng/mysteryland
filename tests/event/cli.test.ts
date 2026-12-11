@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
-import { buildArgs, commands, validateInput } from '../../src/scripts/event/cli.ts';
+import { buildArgs, commands, validateInput } from '../../scripts/event/cli.ts';
 
 test('defines every event workflow command exactly once', () => {
   const scripts = commands.map((command) => command.script);
@@ -24,7 +24,8 @@ test('validates and normalizes command arguments', () => {
   assert.ok(album);
   assert.deepEqual(buildArgs(album, { date: '2026-07-25', asin: 'b07wgjjggg' }), ['2026-07-25', 'B07WGJJGGG']);
   assert.throws(() => buildArgs(album, { date: '25.07.2026', asin: 'invalid' }), /Ungültiger Wert/);
-  assert.deepEqual(validateInput({ required: false, pattern: /^ok$/ }, ''), { value: '' });
+  assert.throws(() => buildArgs(album, { date: '2026-02-29', asin: 'B07WGJJGGG' }), /Ungültiger Wert/);
+  assert.deepEqual(validateInput({ required: false, validate: () => false }, ''), { value: '' });
 });
 
 test('adds optional flags only after confirmation', () => {
@@ -35,7 +36,7 @@ test('adds optional flags only after confirmation', () => {
 });
 
 test('prints help without requiring an interactive terminal', () => {
-  const result = spawnSync(process.execPath, ['src/scripts/event/cli.ts', '--help'], { encoding: 'utf8' });
+  const result = spawnSync(process.execPath, ['scripts/event/cli.ts', '--help'], { encoding: 'utf8' });
   assert.equal(result.status, 0);
   assert.match(result.stdout, /npm run event/);
 });

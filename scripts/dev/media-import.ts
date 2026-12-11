@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { IncomingMessage } from 'node:http';
 import type { Plugin } from 'vite';
-import { importMedia, inboxImages, mediaImportPaths, planMediaImport, previewEventGalleries, type MediaImportEntry } from '../../src/scripts/event/media.ts';
-import { readFrontmatter } from '../../src/scripts/lib/frontmatter.ts';
+import { importMedia, inboxImages, mediaImportPaths, planMediaImport, previewEventGalleries, type MediaImportEntry } from '../event/media.ts';
+import { readFrontmatter } from '../lib/frontmatter.ts';
 
 const prefix = '/__media-import';
 const assets = new Map<string, [filename: string, type: string]>([

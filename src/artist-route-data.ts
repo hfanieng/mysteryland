@@ -6,7 +6,7 @@ export const onRequest = defineRouteMiddleware(async ({ locals }, next) => {
   const { artistArchive, artistName, aliases } = entry.data;
 
   if (artistArchive && artistName && toc) {
-    const { tourGroups } = await getArtistArchive(artistName, aliases);
+    const { tourGroups } = await getArtistArchive(artistName, aliases, locals);
     if (tourGroups.length > 0) {
       toc.items.push({
         ...artistToursHeading,

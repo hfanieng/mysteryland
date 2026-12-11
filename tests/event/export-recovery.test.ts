@@ -32,7 +32,7 @@ for (const [script, args] of [
     await sharp({ create: { width: 8, height: 8, channels: 3, background: 'red' } })
       .jpeg().toFile(path.join(photos, 'a.jpg'));
 
-    const run = () => spawnSync(process.execPath, [`src/scripts/event/${script}.ts`, ...args], {
+    const run = () => spawnSync(process.execPath, [`scripts/event/${script}.ts`, ...args], {
       encoding: 'utf8',
       env: { ...process.env, TODAY: '2026-07-01', EVENTS_ROOT: events, GALLERY_ROOT: gallery, SOCIAL_OUTBOX: output, GALLERY_OUTBOX: output },
     });

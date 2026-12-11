@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isFutureEvent, upcomingEvents } from '../../src/scripts/lib/upcoming-events.ts';
+import { ticketPriceCents } from '../../src/lib/ticket-prices.ts';
+import { isFutureEvent } from '../../src/lib/event-date.ts';
+import { upcomingEvents } from '../../src/lib/upcoming-events.ts';
 
 test('upcoming events exclude past, today, cancelled and undated events and sort chronologically', () => {
   const event = (id: string, date?: string, status = 'scheduled') => ({ id, data: { pubDate: date ? new Date(date) : undefined, status } });
@@ -18,4 +20,13 @@ test('future-event boundary uses the Berlin calendar date', () => {
   assert.equal(isFutureEvent(new Date('2026-09-30'), midnightInBerlin), true);
   assert.equal(isFutureEvent(undefined, midnightInBerlin), false);
   assert.equal(isFutureEvent('invalid', midnightInBerlin), false);
+});
+
+test('archive prices distinguish free admission, unknown prices and unconfirmed purchases', () => {
+  const now = new Date('2026-01-01');
+  const planned = { status: 'scheduled', pubDate: '2027-01-01', price: 66.40 };
+  assert.equal(ticketPriceCents({ price: 0 }, now), 0);
+  assert.equal(ticketPriceCents({}, now), undefined);
+  assert.equal(ticketPriceCents(planned, now), undefined);
+  assert.equal(ticketPriceCents({ ...planned, ticketPurchased: true }, now), 6640);
 });

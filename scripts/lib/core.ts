@@ -1,6 +1,6 @@
-// src/scripts/lib/core.ts
 // Provides the small shared runtime helpers used by the event scripts.
 // Keeps environment loading, argument validation and command execution in one place.
+import { isEventDate } from '../../src/lib/event-date.ts';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,7 +30,7 @@ export function loadEnv(envPath = path.resolve(process.cwd(), '.env')) {
 }
 
 export function ensureDateArg(value: string, helpText: string) {
-  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+  if (!isEventDate(value)) {
     console.error(helpText);
     process.exit(1);
   }

@@ -1,8 +1,7 @@
-// src/scripts/event/seo.ts
 // Audits and updates event SEO metadata: descriptions and OG images.
 import fs from 'node:fs';
-import { longDate } from '../../lib/event-date.ts';
-import { eventCategory, eventTitle, knownText, knownValues } from '../../lib/event-seo.ts';
+import { longDate } from '../../src/lib/event-date.ts';
+import { eventCategory, eventTitle, knownText, knownValues } from '../../src/lib/event-seo.ts';
 import { createEventOgImage, eventOgFilePath, eventOgPublicPath, firstEventImage } from './og.ts';
 import { eventDateFromFile, listMdxFiles, parseFrontmatter, updateStringFields } from '../lib/frontmatter.ts';
 import { readEventRevision } from '../lib/write-event-revision.ts';

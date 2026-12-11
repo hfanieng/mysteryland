@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { importMedia, planMediaImport, previewEventGalleries } from '../../src/scripts/event/media.ts';
+import { importMedia, planMediaImport, previewEventGalleries } from '../../scripts/event/media.ts';
 
 test('preview derives event fields and identifies a ticket front by its unique euro keyword', t => {
   const galleryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'mysteryland-media-'));

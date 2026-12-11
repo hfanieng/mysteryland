@@ -1,7 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
-import topVenues from '@/data/top-venues.json';
-import { isFutureEvent } from '../scripts/lib/upcoming-events.ts';
+import { getTopVenues, getVenueSlides } from '../lib/top-venues';
 import TicketSlider from './TicketSlider.astro';
 import TopList from './TopList.astro';
 
@@ -11,53 +9,8 @@ interface Props {
 
 const { carousel = false } = Astro.props;
 
-const normalize = (value: string) => value.normalize('NFC').trim().toLocaleLowerCase('de-DE');
-const venueKey = (name: string) => normalize(name).replace(/[\s-]+/g, '');
-const unspecifiedArtists = new Set(['', 'tba', 'verschiedene künstler:innen']);
-
-const events = await getCollection('docs', ({ id, data }) => id.startsWith('events/') && Boolean(data.venue) && !data.draft);
-const venues = topVenues.map(({ name, city, country, aliases }) => {
-  const names = new Set([name, ...(aliases ?? [])].map(venueKey));
-  const entries = events.filter(({ data }) =>
-    data.city === city && data.country === country && names.has(venueKey(data.venue ?? ''))
-  );
-  return { name, city, entries, total: entries.length };
-}).sort((a, b) => b.total - a.total).slice(0, 5);
-
-async function getVenueSlides() {
-  const now = new Date();
-  const artistProfiles = await getCollection('docs', ({ id }) => id.startsWith('artists/'));
-  const artistAliases = new Map<string, string>();
-  for (const { data } of artistProfiles) {
-    if (!data.artistName) continue;
-    for (const alias of data.aliases ?? []) {
-      artistAliases.set(normalize(alias), normalize(data.artistName));
-    }
-  }
-
-  return venues.map(({ name, city, entries, total }) => {
-    const artists = new Set<string>();
-    for (const { data } of entries) {
-      if (data.status !== 'completed' || !data.pubDate || isFutureEvent(data.pubDate, now)) continue;
-      const credits = [data.artist ?? [], data.support ?? [], data.guest ?? []].flat();
-      for (const credit of credits) {
-        const key = normalize(credit);
-        if (!unspecifiedArtists.has(key)) artists.add(artistAliases.get(key) ?? key);
-      }
-    }
-
-    return {
-      title: `${city}/${name}`,
-      icon: 'lucide:landmark',
-      counts: [
-        { icon: 'lucide:mic-vocal', label: 'Gesehene Artists', value: artists.size },
-        { icon: 'lucide:tag', label: 'Events im Archiv', value: total },
-      ],
-    };
-  });
-}
-
-const slides = carousel ? await getVenueSlides() : [];
+const venues = await getTopVenues();
+const slides = carousel ? await getVenueSlides(venues) : [];
 ---
 
 {carousel

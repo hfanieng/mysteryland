@@ -43,7 +43,7 @@ for (const { command, args, response, expected } of cases) {
       `;
       return spawnSync(process.execPath, [
         '--import', 'data:text/javascript,' + encodeURIComponent(preload),
-        `src/scripts/event/${command}.ts`, date, ...args,
+        `scripts/event/${command}.ts`, date, ...args,
       ], {
         encoding: 'utf8',
         env: { ...process.env, EVENTS_ROOT: root, COVERS_ROOT: root, SETLIST_API_KEY: 'test' },
@@ -94,7 +94,7 @@ for (const command of ['gallery', 'seo', 'localize-album-covers']) {
         rename(source, target);
       };
     `;
-    const script = path.resolve('src/scripts/event', command + '.ts');
+    const script = path.resolve('scripts/event', command + '.ts');
     const args = command === 'gallery' ? [date] : command === 'seo' ? ['--write'] : [];
     const run = (...options: string[]) => spawnSync(process.execPath, [...options, script, ...args], {
       cwd: root, encoding: 'utf8',

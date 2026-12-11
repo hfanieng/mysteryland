@@ -1,10 +1,10 @@
-// src/scripts/event/og.ts
 // Generates public Open Graph preview images for events from gallery images.
+import { galleryDirectory, galleryFiles } from '../lib/event-files.ts';
+import { isEventDate } from '../../src/lib/event-date.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import sharp from 'sharp';
-import { photoCreditXmp, readPhotoCredit } from '../../lib/photo-credit.ts';
+import { readExportImage, writeFramedImage } from '../lib/image-export.ts';
 
 const DEFAULT_GALLERY_ROOT = './src/content/gallery';
 const DEFAULT_OG_ROOT = './public/og/events';
@@ -20,17 +20,8 @@ export function eventOgFilePath(eventDate: string, ogRoot = DEFAULT_OG_ROOT) {
 }
 
 export function firstEventImage(eventDate: string, galleryRoot = DEFAULT_GALLERY_ROOT) {
-  const [year, month, day] = String(eventDate || '').split('-');
-  const galleryDir = path.join(galleryRoot, year, month, day);
-
-  if (!fs.existsSync(galleryDir)) return '';
-
-  const image = fs.readdirSync(galleryDir)
-    .filter((name) => /\.(jpe?g|png|webp)$/i.test(name))
-    .filter((name) => !/_05_[A-Z0-9]+/i.test(name))
-    .sort()
-    .at(0);
-
+  const galleryDir = galleryDirectory(galleryRoot, eventDate);
+  const image = galleryFiles(galleryDir).find(name => !/_05_[A-Z0-9]+/i.test(name));
   return image ? path.join(galleryDir, image) : '';
 }
 
@@ -40,7 +31,7 @@ export async function createEventOgImage({
   galleryRoot = DEFAULT_GALLERY_ROOT,
   ogRoot = DEFAULT_OG_ROOT,
 } = {}) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(eventDate || ''))) {
+  if (!isEventDate(eventDate)) {
     throw new Error('eventDate must use YYYY-MM-DD');
   }
 
@@ -55,28 +46,9 @@ export async function createEventOgImage({
   const target = eventOgFilePath(eventDate, ogRoot);
   fs.mkdirSync(path.dirname(target), { recursive: true });
 
-  const image = await fs.promises.readFile(source);
-  const credit = readPhotoCredit(image);
-  const resized = await sharp(image)
-    .rotate()
-    .resize({
-      width: 1120,
-      height: 550,
-      fit: 'inside',
-      withoutEnlargement: true,
-    })
-    .toBuffer();
-
-  const output = sharp({
-    create: {
-      width: 1200,
-      height: 630,
-      channels: 3,
-      background: '#000000',
-    },
-  }).composite([{ input: resized, gravity: 'center' }]);
-  if (credit) output.withXmp(photoCreditXmp(credit));
-  await output.jpeg({ quality: 82 }).toFile(target);
+  await writeFramedImage(await readExportImage(source), target, {
+    width: 1200, height: 630, padding: 40, quality: 82,
+  });
 
   return {
     filePath: target,
@@ -91,7 +63,7 @@ if (isCli) {
   const eventDate = process.argv[2] || '';
   const sourceImage = process.argv[3] || '';
 
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) {
+  if (!isEventDate(eventDate)) {
     console.error('Usage: npm run event:og -- YYYY-MM-DD [source-image]');
     process.exit(1);
   }

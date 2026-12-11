@@ -1,6 +1,4 @@
-import { isoDate, isEventDate } from '../../lib/event-date.ts';
-
-export { isoDate, isCurrentOrFutureEvent } from '../../lib/event-date.ts';
+import { isoDate, isEventDate } from './event-date.ts';
 
 const GOOGLE_EVENT_STATUSES: Record<string, string> = {
   cancelled: 'https://schema.org/EventCancelled',

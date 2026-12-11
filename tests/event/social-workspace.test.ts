@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test, { type TestContext } from 'node:test';
 import sharp from 'sharp';
-import { createWorkspace } from '../../scripts/social/workspace.ts';
+import { createWorkspace, DraftConflict } from '../../scripts/social/workspace.ts';
 import { isLocalRequest } from '../../scripts/social/dev-plugin.ts';
 import { checkPublicBuild } from '../../scripts/social/check-public-build.ts';
 
@@ -86,4 +86,16 @@ test('public build guard catches accidental console assets and references', cont
   assert.equal(checkPublicBuild(root), true);
   fs.writeFileSync(path.join(root, 'index.html'), '<a href="/__social/">Entwürfe</a>');
   assert.throws(() => checkPublicBuild(root), /Lokale Social-Inhalte/);
+});
+
+test('concurrent workspaces keep exactly one draft and its media', async context => {
+  const { root, workspace, input } = await workspaceFixture(context);
+  const results = await Promise.allSettled([workspace, createWorkspace(root)].map((instance, index) =>
+    instance.generate('2027-02-21', 'before', { ...input, lead: `Text ${index}` })));
+  const saved = results.find(result => result.status === 'fulfilled');
+  const rejected = results.find(result => result.status === 'rejected');
+  assert.ok(saved && rejected?.reason instanceof DraftConflict);
+  assert.deepEqual(workspace.read('2027-02-21', 'before'), saved.value);
+  assert.equal(fs.readdirSync(path.join(root, '.social/packs')).length, 1);
+  assert.ok(fs.existsSync(workspace.mediaPath(saved.value.posts.facebook.media[0])));
 });

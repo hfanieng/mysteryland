@@ -1,5 +1,7 @@
 ---
+import { formatTicketPrice } from '../lib/ticket-prices';
 import type { ImageMetadata } from 'astro';
+import { artistImages } from '../lib/event-images';
 import { isoDate } from '../lib/event-date';
 import { artistToursHeading, getArtistArchive } from '../lib/artist-archive';
 import EventFacts from './EventFacts.astro';
@@ -13,56 +15,14 @@ interface Props {
 }
 
 const { artist, aliases = [], galleryFallbacks = {}, fallbackToPhoto = false } = Astro.props;
-const { events, tourGroups, ticketTotalCents, seenCount, upcomingCount } = await getArtistArchive(artist, aliases);
-const euro = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
-const galleryImages = import.meta.glob<{ default: ImageMetadata }>('../content/gallery/**/*.{jpg,jpeg,png,webp}');
-
-const images = (await Promise.all(events.map(async ({ id, body = '', dateLabel, location }) => {
-  // Event reports explicitly label ticket images in their Gallery entries.
-  const caption = `${dateLabel} · ${location}`;
-  const imports = new Map(Array.from(
-    body.matchAll(/^import\s+(\w+)\s+from\s+['"](?:\.\.\/)+gallery\/([^'"]+)['"]/gm),
-    ([, name, file]) => [name, `../content/gallery/${file}`],
-  ));
-  let firstPhoto: { load: (typeof galleryImages)[string]; alt?: string } | undefined;
-
-  for (const [gallery] of body.matchAll(/<Gallery\b[\s\S]*?\/>/g)) {
-    for (const [, name, attributes] of gallery.matchAll(/\{\s*src:\s*(\w+)\b([^{}]*)\}/g)) {
-      const path = imports.get(name);
-      const load = path && galleryImages[path];
-      if (!load) continue;
-
-      const title = attributes.match(/\btitle:\s*(['"])(.*?)\1/i)?.[2];
-      const alt = attributes.match(/\balt:\s*(['"])(.*?)\1/i)?.[2];
-      const labels = [title ?? '', alt ?? ''];
-      const ticket = labels.find((label) => /^Ticket/i.test(label));
-      if (ticket) {
-        const { default: src } = await load();
-        return { src, alt: `${ticket} · ${artist} · ${caption}`, caption, fit: 'contain' as const };
-      }
-
-      if (fallbackToPhoto && !firstPhoto && !labels.some((label) => /Flyer|Plakat|VIP-Karte|Standbild/i.test(label))) {
-        firstPhoto = { load, alt };
-      }
-    }
-  }
-
-  const poster = galleryFallbacks[id];
-  if (poster) {
-    return { src: poster, alt: `Tourplakat · ${artist} · ${caption}`, caption: `${caption} · Tourplakat`, fit: 'contain' as const };
-  }
-
-  if (firstPhoto) {
-    const { default: src } = await firstPhoto.load();
-    return { src, alt: firstPhoto.alt || `Foto · ${artist} · ${caption}`, caption, fit: 'contain' as const };
-  }
-}))).filter((image) => image !== undefined);
+const { events, tourGroups, ticketTotalCents, seenCount, upcomingCount } = await getArtistArchive(artist, aliases, Astro.locals);
+const images = await artistImages(events, artist, galleryFallbacks, fallbackToPhoto);
 ---
 
 <EventFacts facts={[
   { icon: 'lucide:eye', label: 'Gesehen', value: `${seenCount}×` },
   { icon: 'lucide:calendar-clock', label: 'Kommende Events', value: String(upcomingCount) },
-  { icon: 'lucide:badge-euro', label: 'Preis', value: ticketTotalCents === undefined ? '–' : euro.format(ticketTotalCents / 100) },
+  { icon: 'lucide:badge-euro', label: 'Preis', value: ticketTotalCents === undefined ? '–' : formatTicketPrice(ticketTotalCents / 100) },
 ]} />
 
 {images.length > 0 && <Gallery images={images} />}

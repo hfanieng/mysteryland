@@ -1,16 +1,9 @@
 ---
-import { getCollection } from 'astro:content';
-import { Image, type LocalImageProps } from 'astro:assets';
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import { Icon } from 'astro-icon/components';
 import TicketSliderIsland from './TicketSliderIsland';
 import EmptyState from '@hfanieng/ui/empty-state';
-import fallbackImage from '../assets/mysteryland.png';
-import { eventCategory } from '../lib/event-seo';
-import { isoDate, shortDate } from '../lib/event-date';
-import { formatTicketPrice } from '../lib/event-facts';
-import { upcomingEvents } from '../scripts/lib/upcoming-events.ts';
-
-type ImportedImage = Exclude<LocalImageProps['src'], Promise<unknown>>;
 
 interface SliderItem {
   title: string;
@@ -19,97 +12,34 @@ interface SliderItem {
   counts?: { icon: string; label: string; value: number }[];
   meta?: string;
   href?: string;
-  src?: ImportedImage;
+  src?: ImageMetadata;
   alt?: string;
-  variant?: 'logo' | 'ticket';
-}
-
-interface TicketSlide extends SliderItem {
-  src: ImportedImage;
-  alt: string;
-  category?: string;
-  event?: string;
-  price?: number;
 }
 
 interface Props {
-  tickets?: TicketSlide[];
-  items?: SliderItem[];
+  items: SliderItem[];
+  tickets?: boolean;
   label?: string;
 }
 
-const { tickets, items, label = 'Konzerttickets' } = Astro.props;
+const { tickets = false, items: slides, label = 'Konzerttickets' } = Astro.props;
 const sliderId = `ticket-slider-${crypto.randomUUID()}`;
-
-async function getTicketSlides(tickets: TicketSlide[] | undefined): Promise<SliderItem[]> {
-  const events = await getCollection('docs', ({ id }) => id.startsWith('events/'));
-  const eventsById = new Map(events.map((event) => [event.id.replace(/\/index$/, ''), event]));
-  const galleryImages = import.meta.glob<{ default: ImportedImage }>('../content/gallery/**/*.{jpg,jpeg,png,webp}');
-  const gallery = tickets ? [] : await getCollection('gallery');
-
-  // Without an explicit selection, derive the complete upcoming programme from events.
-  const selectedTickets: TicketSlide[] = tickets ?? await Promise.all(upcomingEvents(events).map(async (event) => {
-    const date = event.data.pubDate!;
-    const day = isoDate(date);
-    const directory = `../content/gallery/${day.replaceAll('-', '/')}/`;
-    const images = Object.keys(galleryImages).filter((name) => name.startsWith(directory)).sort();
-    const ticketImage = images.find((name) => gallery.some(({ data }) =>
-      data.filename === name.slice(directory.length) && data.tags?.includes('Ticket')));
-    const imagePath = ticketImage ?? images[0];
-    const src = imagePath ? (await galleryImages[imagePath]()).default : fallbackImage;
-    const title = event.data.displayTitle || event.data.artist?.join(', ') || event.data.title;
-    const dateLabel = shortDate(date);
-    return {
-      src,
-      alt: imagePath ? `Eventbild ${title} am ${dateLabel}` : 'Mysteryland',
-      title,
-      caption: `${dateLabel} - ${[event.data.city, event.data.venue].filter(Boolean).join('@')}`,
-      event: event.id,
-    };
-  }));
-
-  function eventIdFromSlide(ticket: TicketSlide) {
-    return ticket.event?.replace(/^\/+/, '').replace(/\/+$/, '');
-  }
-
-  function eventHref(eventId: string | undefined) {
-    return eventId ? `/${eventId}/` : '/';
-  }
-
-  return selectedTickets.map((ticket) => {
-    const eventId = eventIdFromSlide(ticket);
-    const event = eventId ? eventsById.get(eventId) : undefined;
-    const price = formatTicketPrice(ticket.price ?? event?.data.price);
-    const category = ticket.category
-      ?? event?.data.ticketCategory
-      ?? (event && eventCategory(event.data));
-    const meta = ticket.meta ?? [price, category].filter(Boolean).join(' · ');
-
-    return {
-      ...ticket,
-      href: ticket.href ?? eventHref(eventId),
-      meta,
-    };
-  });
-}
-
-const slides = items ?? await getTicketSlides(tickets);
 ---
 
-{slides.length === 0 ? (!items && <EmptyState title="Keine kommenden Konzerte geplant" />) : <section id={sliderId} class="ticket-slider" aria-label={label}>
+{slides.length === 0 ? (tickets && <EmptyState title="Keine kommenden Konzerte geplant" />) : <section id={sliderId} class="ticket-slider" aria-label={label}>
   <div class="ticket-slider__frame">
     <div class="ticket-slider__controls" aria-label="Slider Navigation">
-      <button type="button" data-ticket-slider-prev aria-label={items ? 'Vorheriger Eintrag' : 'Vorheriges Ticket'}>&lsaquo;</button>
-      <button type="button" data-ticket-slider-next aria-label={items ? 'Nächster Eintrag' : 'Nächstes Ticket'}>&rsaquo;</button>
+      <button type="button" data-ticket-slider-prev aria-label={tickets ? 'Vorheriges Ticket' : 'Vorheriger Eintrag'}>&lsaquo;</button>
+      <button type="button" data-ticket-slider-next aria-label={tickets ? 'Nächstes Ticket' : 'Nächster Eintrag'}>&rsaquo;</button>
     </div>
 
     <div class="ticket-slider__viewport">
       <div class="ticket-slider__track" data-ticket-slider-track>
-        {slides.map(({ title, icon, href, src, alt, variant = 'ticket', caption, counts, meta }) => {
+        {slides.map(({ title, icon, href, src, alt, caption, counts, meta }) => {
           const Slide = href ? 'a' : 'div';
           return (
             <Slide
-              class={`ticket-slider__slide ticket-slider__slide--${variant}`}
+              class="ticket-slider__slide"
               href={href}
               aria-label={href ? `${title}: ${caption ?? alt}` : undefined}
             >
@@ -118,7 +48,7 @@ const slides = items ?? await getTicketSlides(tickets);
                   <Image
                     src={src}
                     alt={alt ?? ''}
-                    widths={variant === 'logo' ? [480, 720, 960, 1334] : [240, 360, 540, 720]}
+                    widths={[240, 360, 540, 720]}
                     sizes="(max-width: 42rem) calc(100vw - 6rem), 22rem"
                   />
                 </div>
@@ -235,10 +165,6 @@ const slides = items ?? await getTicketSlides(tickets);
     text-decoration: none;
   }
 
-  .ticket-slider__slide--logo {
-    flex-basis: calc((100% - var(--ticket-slider-gap)) / 2);
-  }
-
   .ticket-slider__slide:hover,
   .ticket-slider__slide:focus-visible {
     border-color: var(--sl-color-accent);
@@ -251,10 +177,6 @@ const slides = items ?? await getTicketSlides(tickets);
     flex: 0 0 9.5rem;
     justify-content: center;
     padding: 0.75rem 1rem 0.25rem;
-  }
-
-  .ticket-slider__slide--logo .ticket-slider__image {
-    flex-basis: 9rem;
   }
 
   .ticket-slider__image img {
@@ -324,10 +246,6 @@ const slides = items ?? await getTicketSlides(tickets);
     }
 
     .ticket-slider__slide {
-      flex-basis: 100%;
-    }
-
-    .ticket-slider__slide--logo {
       flex-basis: 100%;
     }
 

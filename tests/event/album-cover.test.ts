@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { findDuplicateCover } from '../../src/scripts/event/album-cover.ts';
+import { findDuplicateCover } from '../../scripts/event/album-cover.ts';
 
 test('detects identical album covers assigned to different ASINs', (context) => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'mysteryland-cover-'));

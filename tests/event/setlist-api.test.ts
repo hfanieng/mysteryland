@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { artistKey, createSetlistClient, directSetlistArtist, orderArtists, retryDelay, sameArtist, setlistIdFromUrl, sortSetlistCards } from '../../src/scripts/event/setlist-api.ts';
+import { artistKey, createSetlistClient, directSetlistArtist, orderArtists, retryDelay, sameArtist, setlistIdFromUrl, sortSetlistCards } from '../../scripts/event/setlist-api.ts';
 
 test('resolves a direct setlist URL and the OMD alias despite a different city label', () => {
   assert.equal(setlistIdFromUrl('https://www.setlist.fm/setlist/orchestral-manoeuvres-in-the-dark/2026/kemnader-see-bochum-germany-4b4a13b6.html'), '4b4a13b6');

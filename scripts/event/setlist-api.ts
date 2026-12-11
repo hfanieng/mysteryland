@@ -42,9 +42,12 @@ export function setlistIdFromUrl(value: string) {
   return id.toLowerCase();
 }
 
+export function setlistDate(eventDate: string) {
+  return eventDate.split('-').reverse().join('-');
+}
+
 export function directSetlistArtist(setlist: Setlist, eventDate: string, artists: string[]) {
-  const [year, month, day] = eventDate.split('-');
-  if (setlist.eventDate !== `${day}-${month}-${year}`) {
+  if (setlist.eventDate !== setlistDate(eventDate)) {
     throw new Error(`Setlist date does not match event ${eventDate}.`);
   }
   const artist = artists.find((name) => sameArtist(setlist.artist?.name, name));

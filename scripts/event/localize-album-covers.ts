@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
+import { listMdxFiles } from '../lib/frontmatter.ts';
 import { readEventRevision } from '../lib/write-event-revision.ts';
 
 const root = process.cwd();
@@ -45,17 +46,6 @@ function attrsWithoutRemoteNoise(attrs: string) {
 
 function hasAstroImageImport(content: string) {
   return /import\s+\{\s*Image\s*\}\s+from\s+['"]astro:assets['"];/.test(content);
-}
-
-async function listMdxFiles(dir: string): Promise<string[]> {
-  const entries = await fs.readdir(dir, { withFileTypes: true });
-  const files = await Promise.all(entries.map(async (entry) => {
-    const fullPath = path.join(dir, entry.name);
-    if (entry.isDirectory()) return listMdxFiles(fullPath);
-    if (entry.isFile() && entry.name.endsWith('.mdx')) return [fullPath];
-    return [];
-  }));
-  return files.flat();
 }
 
 async function listFiles(dir: string): Promise<string[]> {
@@ -215,7 +205,7 @@ function rewriteLegacyImports(file: string, byAsin: Map<string, string>) {
   return true;
 }
 
-const files = await listMdxFiles(eventsDir);
+const files = listMdxFiles(eventsDir);
 const migration = await prepareLegacyCovers();
 let changed = 0;
 let downloaded = 0;

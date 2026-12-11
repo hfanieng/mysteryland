@@ -1,8 +1,7 @@
-// src/scripts/event/render.ts
 // Central MDX renderer for event scaffold generation.
-import { berlinDate, isEventDate, longDate } from '../../lib/event-date.ts';
-import { formatTicketPrice } from '../../lib/event-facts.ts';
-import { organizersFromTags } from '../../data/organizers.ts';
+import { isFutureEvent, isEventDate, longDate } from '../../src/lib/event-date.ts';
+import { formatTicketPrice } from '../../src/lib/ticket-prices.ts';
+import { organizersFromTags } from '../../src/data/organizers.ts';
 
 interface GalleryImage { variable: string; importPath: string; alt: string; title: string }
 interface EventInput {
@@ -110,7 +109,7 @@ function eventCategory(event: EventInput) {
 
 function eventStatus(pubDate?: string) {
   if (!pubDate || !isEventDate(pubDate)) return 'TBA';
-  return pubDate > berlinDate() ? 'scheduled' : 'completed';
+  return isFutureEvent(pubDate) ? 'scheduled' : 'completed';
 }
 
 function eventCanonicalUrl(pubDate?: string) {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { renderEventMdx } from '../../src/scripts/event/render.ts';
+import { renderEventMdx } from '../../scripts/event/render.ts';
 import { eventFacts } from '../../src/lib/event-facts.ts';
 
 const event = { title: 'Testkonzert', pubDate: '2026-07-25' };

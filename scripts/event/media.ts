@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadEnv, runCapture } from '../lib/core.ts';
-import { ownPhotoCredit, type PhotoCredit } from '../../lib/photo-credit.ts';
+import { ownPhotoCredit, type PhotoCredit } from '../../src/lib/photo-credit.ts';
 
 type ExifValue = string | number | (string | number)[];
 
