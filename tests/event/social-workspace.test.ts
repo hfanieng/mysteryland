@@ -5,7 +5,7 @@ import path from 'node:path';
 import test, { type TestContext } from 'node:test';
 import sharp from 'sharp';
 import { createWorkspace, DraftConflict } from '../../scripts/social/workspace.ts';
-import { isLocalRequest } from '../../scripts/social/dev-plugin.ts';
+import { isLocalRequest } from '../../scripts/dev/local-request.ts';
 import { checkPublicBuild } from '../../scripts/social/check-public-build.ts';
 
 async function workspaceFixture(context: TestContext) {

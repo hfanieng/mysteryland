@@ -180,7 +180,7 @@ function uniqueValues(...fields: (ExifValue | undefined)[]) {
     .filter(Boolean))];
 }
 
-function eventData(meta: ExifMetadata, importTimestamp: MediaTimestamp | null, keywords: string[], capture: string): MediaEventData {
+function eventData(meta: ExifMetadata, importTimestamp: MediaTimestamp | null, keywords: string[], capture: string, issueDraft = false): MediaEventData {
   const descriptions = uniqueValues(meta.Description, meta['Caption-Abstract'], meta.ImageDescription);
   const location = descriptions
     .map(value => value.match(/^([^@\r\n]+)@([^@/\r\n]+)\/([^\r\n]+)$/)?.slice(1).map(part => part.trim()))
@@ -223,9 +223,31 @@ function eventData(meta: ExifMetadata, importTimestamp: MediaTimestamp | null, k
     year,
     yearIssue,
     imageTime: importTimestamp?.source === 'title' ? undefined : fileTime?.replaceAll('-', ':'),
-    price: ticketFront ? price : undefined,
+    price: ticketFront || issueDraft ? price : undefined,
     ticketFront,
     priceIssue: ticketCandidate ? priceIssue : undefined,
+  };
+}
+
+export function readIssueImage(file: string, originalName: string, exiftool: string) {
+  const [meta] = readImageMetadata(exiftool, [file]);
+  if (!meta || !['jpg', 'png', 'webp', 'heic', 'heif', 'tif', 'tiff'].includes(normalizedExtension(meta))) {
+    throw new Error('Das Bildformat wird nicht unterstützt.');
+  }
+  meta.SourceFile = originalName;
+  const keywords = uniqueValues(meta.Keywords, meta.Subject);
+  const capture = timestamp(meta.SubSecDateTimeOriginal) || timestamp(meta.DateTimeOriginal);
+  const event = eventData(meta, mediaTimestamp(meta), keywords, capture, true);
+  const heading = event.name || uniqueValues(meta.Title, meta.ObjectName, meta.Headline)[0] || '';
+  const datedHeading = heading.match(/^(\d{2})\.(\d{2})\.(\d{4})\s*[-–—]\s*(.*)$/);
+  return {
+    ...event,
+    date: timestampFromTitle(meta).slice(0, 10) || (datedHeading && [datedHeading[3], datedHeading[2], datedHeading[1]].join('-')) || undefined,
+    imageDate: capture.slice(0, 10) || undefined,
+    name: datedHeading ? datedHeading[4] : heading,
+    city: event.city || uniqueValues(meta.City)[0],
+    venue: event.venue || uniqueValues(meta['Sub-location'], meta.Location)[0],
+    keywords,
   };
 }
 

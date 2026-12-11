@@ -10,6 +10,7 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "issue": "open -a Safari http://localhost:4322/__issue/",
     "social": "open -a Safari http://localhost:4322/__social/",
     "bilder": "open -a Safari http://localhost:4322/__media-import/",
     "build": "astro build && node scripts/social/check-public-build.ts",

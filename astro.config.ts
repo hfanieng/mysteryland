@@ -6,6 +6,7 @@ import icon from 'astro-icon';
 import path from 'node:path';
 import { eventSidebar } from './scripts/lib/event-sidebar.ts';
 import socialDevPlugin from './scripts/social/dev-plugin.ts';
+import issueDevPlugin from './scripts/dev/issue.ts';
 import mediaImportDevPlugin from './scripts/dev/media-import.ts';
 
 // https://astro.build/config
@@ -73,7 +74,7 @@ export default defineConfig({
     ],
     vite: {
         // Local editing and approvals are served only by the existing dev server.
-        plugins: [socialDevPlugin(process.cwd()), mediaImportDevPlugin()],
+        plugins: [socialDevPlugin(process.cwd()), mediaImportDevPlugin(), issueDevPlugin()],
         server: { strictPort: true },
         resolve: {
             alias: {

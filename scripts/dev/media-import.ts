@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { IncomingMessage } from 'node:http';
+import { isLocalRequest } from './local-request.ts';
 import type { Plugin } from 'vite';
 import { importMedia, inboxImages, mediaImportPaths, planMediaImport, previewEventGalleries, type MediaImportEntry } from '../event/media.ts';
 import { readFrontmatter } from '../lib/frontmatter.ts';
@@ -12,14 +12,6 @@ const assets = new Map<string, [filename: string, type: string]>([
   [`${prefix}/`, ['media-import.html', 'text/html']],
   [`${prefix}/page.css`, ['media-import.css', 'text/css']],
 ]);
-
-function isLocalRequest(req: IncomingMessage) {
-  const host = req.headers.host || '';
-  const origin = req.headers.origin;
-  return ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress || '')
-    && /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(host)
-    && (origin === `http://${host}` || (!origin && req.method === 'GET'));
-}
 
 function displayEntry({ name, target, dateSource, reason }: MediaImportEntry) {
   return { name, target, dateSource, reason };

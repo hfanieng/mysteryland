@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Event-Issue · Mysteryland</title>
+  <link rel="stylesheet" href="/scripts/social/controls.css">
+  <link rel="stylesheet" href="/__social/console.css">
+  <style>
+    #drop { display:grid; gap:.6rem; padding:1.5rem; border:2px dashed var(--color-border); border-radius:.5rem; margin-top:1rem }
+    #drop.active { border-color:var(--color-accent) }
+    .fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:1rem }
+    .fields > div { min-width:0 }
+    .wide { grid-column:1/-1 }
+    form button.primary { margin-top:1rem }
+  </style>
+</head>
+<body><main class="ui-controls" data-searchable-select-scope=".fields">
+  <p class="eyebrow">MYSTERYLAND · NUR LOKAL</p>
+  <h1>Event-Issue anlegen</h1>
+  <div id="drop"><label for="image">Plakat oder Ticket aus Fotos hierher ziehen</label>
+    <input id="image" type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,.tif,.tiff">
+  </div>
+  <p id="status" role="status">Die eingebetteten Bilddaten werden lokal gelesen.</p>
+  <button type="button" class="button button--secondary" id="archive" hidden></button>
+  <form hidden><section>
+    <div class="fields">
+      <div class="wide"><label for="title">Hauptact oder Eventname</label><input id="title" maxlength="256" required></div>
+      <div><label for="category">Kategorie</label><select id="category" required></select></div>
+      <div><label for="date">Veranstaltungsdatum</label><input id="date" type="date"></div>
+      <div><label for="artists">Künstlerlabels</label><select id="artists" multiple data-searchable-multiple></select></div>
+      <div><label for="organizers">Veranstalter</label><select id="organizers" multiple data-searchable-multiple></select></div>
+      <div><label for="city">Stadt</label><select id="city"></select></div>
+      <div><label for="venue">Spielstätte</label><select id="venue"></select></div>
+      <div><label for="country">Land</label><input id="country"></div>
+      <div><label for="price">Ticketpreis (€)</label><input id="price" type="number" step=".01" min="0"></div>
+      <div class="wide"><label for="source">Quelle</label><input id="source" required></div>
+      <div class="wide"><label for="notes">Hinweise</label><textarea id="notes" rows="2"></textarea></div>
+    </div>
+    <button class="button primary" type="submit">Event-Issue erstellen</button>
+  </section></form>
+  <p id="result" role="status"></p>
+  <script type="module" src="/scripts/dev/issue.client.ts"></script>
+</main></body></html>

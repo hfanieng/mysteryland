@@ -174,6 +174,8 @@ Apple Fotos ──► Galerie-Inbox ──► Medienimport ┤
                                               └─► prüfen, bauen, veröffentlichen
 ```
 
+Nach einer Einladung öffnet `npm run issue` im laufenden Dev-Server die interne Erfassung in Safari. Ziehe ein Plakat oder Ticket aus Apple Fotos auf die Seite. ExifTool liest die eingebetteten Metadaten lokal. Prüfe die Vorschläge und die durchsuchbaren GitHub-Auswahlfelder. „Event-Issue erstellen“ legt das Issue über die angemeldete GitHub CLI an. Als Quelle wird der Dateiname übernommen.
+
 Ein neues Event beginnt im strukturierten [Event-Issue-Formular](https://github.com/hfanieng/mysteryland/issues/new?template=02-neues-event.yml). Dabei gilt verbindlich: ein Issue entspricht genau einem Event. Nach Anlage der Event-MDX unterstützt der lokale Assistent die nachgelagerten Medien- und Veröffentlichungsschritte:
 
 ```bash

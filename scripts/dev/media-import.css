@@ -1,38 +1,5 @@
-:root {
-  color-scheme: light dark;
-  --surface: light-dark(#fff, #171719);
-  --border: light-dark(#d9d9dc, #3d3d43);
-  --muted: light-dark(#55555f, #b5b5bd);
-  --accent: light-dark(#a32020, #ffaaa7);
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
-  background: light-dark(#f6f6f7, #101012);
-  color: light-dark(#161618, #f4f4f5);
-}
+@import url("/scripts/dev/local-page.css");
 
-body { margin: 0; }
-main { width: min(54rem, calc(100% - 2rem)); margin: clamp(1.5rem, 5vw, 4rem) auto; }
-header { border-bottom: 1px solid var(--border); padding-bottom: 1.5rem; }
-h1 { margin: 0; font-size: clamp(2rem, 6vw, 3rem); letter-spacing: -0.035em; }
-h2 { font-size: 1.2rem; margin: 1.5rem 0 0.65rem; }
-p { max-width: 64ch; color: var(--muted); }
-code { overflow-wrap: anywhere; }
-.actions { display: flex; flex-wrap: wrap; gap: 0.65rem; }
-button {
-  padding: 0.55rem 1rem;
-  font: inherit;
-  font-weight: 650;
-  color: inherit;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 0.4rem;
-  cursor: pointer;
-}
-
-button.primary { background: var(--accent); color: light-dark(#fff, #211011); border-color: var(--accent); }
-button:disabled { opacity: 0.52; cursor: default; }
-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-button:not(:disabled):hover { border-color: var(--accent); }
 .files { list-style: none; margin: 0; padding: 0; }
 .files li {
   display: grid;
