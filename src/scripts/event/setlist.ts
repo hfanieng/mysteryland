@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
 import { ensureDateArg, loadEnv } from '../lib/core.ts';
-import { writeEventRevision } from '../lib/write-event-revision.ts';
+import { readEventRevision } from '../lib/write-event-revision.ts';
 import { type Setlist, createSetlistClient, directSetlistArtist, orderArtists, sameArtist, setlistIdFromUrl, sortSetlistCards } from './setlist-api.ts';
 
 loadEnv();
@@ -74,8 +74,7 @@ if (!fs.existsSync(eventFile)) {
   process.exit(1);
 }
 
-const revision = fs.readFileSync(eventFile);
-const original = revision.toString('utf8');
+const { original, save } = readEventRevision(eventFile);
 const event = parseFrontmatter(original);
 const [yearPart, month, day] = eventDate.split('-');
 const setlistSectionPattern = /(^## (?:Setlist|Setlists|Setlisten)[ \t]*\n)([\s\S]*?)(?=\n## |(?![\s\S]))/m;
@@ -248,6 +247,6 @@ const sectionContent = sortSetlistCards(
 const heading = event.artists.length > 1 ? '## Setlists\n' : sectionMatch[1];
 const replacement = `${heading}\n${sectionContent}\n`;
 const updated = original.replace(setlistSectionPattern, replacement);
-writeEventRevision(eventFile, revision, updated);
+save(updated);
 console.log(`Added ${additions.length} setlist(s) to ${eventFile}`);
 if (missing.length) console.warn(`No setlists with songs found for: ${missing.join(', ')}`);

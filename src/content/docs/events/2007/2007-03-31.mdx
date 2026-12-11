@@ -19,14 +19,7 @@ import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
 import photos201639 from '../../../gallery/2007/03/31/2007-03-31_20-16-39.jpg';
 
-<EventFacts
-    facts={[
-        { icon: 'lucide:calendar-days', label: 'Datum', value: "31.03.2007" },
-        { icon: 'lucide:map-pin', label: 'Stadt', value: "Hagen" },
-        { icon: 'lucide:landmark', label: 'Venue', value: "C’est la vie" },
-        { icon: 'lucide:tag', label: 'Typ', value: "Konzert" },
-    ]}
-/>
+<EventFacts hide={["Land"]} />
 
 Das frühere Mysteryland-Archiv dokumentiert Sugar am 31. März 2007 in Hagen (C’est la vie).
 

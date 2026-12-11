@@ -17,14 +17,7 @@ tags: ["2013", "Deutschland", "Konzert", "Bochum", "Riff", "Pamela Falcon"]
 ---
 import EventFacts from '@components/EventFacts.astro';
 
-<EventFacts
-    facts={[
-        { icon: 'lucide:calendar-days', label: 'Datum', value: "13.02.2013" },
-        { icon: 'lucide:map-pin', label: 'Stadt', value: "Bochum" },
-        { icon: 'lucide:landmark', label: 'Venue', value: "Riff" },
-        { icon: 'lucide:tag', label: 'Typ', value: "Konzert" },
-    ]}
-/>
+<EventFacts hide={["Land"]} />
 
 Das frühere Mysteryland-Archiv dokumentiert Pamela Falcon am 13. Februar 2013 in Bochum (Riff).
 

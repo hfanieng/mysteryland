@@ -110,17 +110,15 @@ export const photoCaption = (time, exposure, iso) => [
 ];
 
 <EventFacts
-    facts={[
-        { icon: 'lucide:calendar-days', label: 'Datum', value: '25.07.2026' },
-        { icon: 'lucide:route', label: 'Tour', value: 'BOB!Fest 2026' },
-        { icon: 'lucide:mic-vocal', label: 'Line-up', value: 'Airbourne, Judas Priest, The Gems, Phil Campbell’s Bastard Sons, Nestor, Beyond The Black', links: [{ label: 'Airbourne', href: 'https://airbournerock.com/' }, { label: 'Judas Priest', href: 'https://judaspriest.com/' }, { label: 'The Gems', href: 'https://label.napalmrecords.com/the-gems' }, { label: 'Phil Campbell’s Bastard Sons', href: 'https://www.philcampbell.net/' }, { label: 'Nestor', href: 'https://www.nestortheband.com/' }, { label: 'Beyond The Black', href: 'https://beyond-the-black.com/' }] },
-        { icon: 'lucide:globe', label: 'Land', value: 'Deutschland' },
-        { icon: 'lucide:map-pin', label: 'Stadt', value: 'Mönchengladbach' },
-        { icon: 'lucide:landmark', label: 'Venue', value: 'SparkassenPark' },
-        { icon: 'lucide:badge-euro', label: 'Preis', value: '106,50 €' },
-        { icon: 'lucide:ticket-check', label: 'Kategorie', value: 'Stehplatz Innenraum' },
-        { icon: 'lucide:tag', label: 'Typ', value: 'Festival' },
-    ]}
+    lineup={frontmatter.artist}
+    artistLinks={{
+      "Airbourne": "https://airbournerock.com/",
+      "Judas Priest": "https://judaspriest.com/",
+      "The Gems": "https://label.napalmrecords.com/the-gems",
+      "Phil Campbell’s Bastard Sons": "https://www.philcampbell.net/",
+      "Nestor": "https://www.nestortheband.com/",
+      "Beyond The Black": "https://beyond-the-black.com/"
+    }}
 />
 
 ## Ein Festivaltag voller Neuentdeckungen

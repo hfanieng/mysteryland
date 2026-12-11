@@ -3,7 +3,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createEventOgImage, eventOgFilePath, eventOgPublicPath, firstEventImage } from './og.ts';
-import { readFrontmatter, updateStringFields } from '../lib/frontmatter.ts';
+import { parseFrontmatter, updateStringFields } from '../lib/frontmatter.ts';
+import { readEventRevision } from '../lib/write-event-revision.ts';
 
 const eventsRoot = './src/content/docs/events';
 
@@ -127,7 +128,8 @@ function isWeakDescription(value: unknown) {
 }
 
 async function updateEvent(filePath: string, { write }: { write: boolean }) {
-  const frontmatter = readFrontmatter(filePath);
+  const revision = readEventRevision(filePath);
+  const frontmatter = parseFrontmatter(revision.original, filePath);
   if (!frontmatter) return { filePath, skipped: 'missing frontmatter' };
 
   const { data } = frontmatter;
@@ -158,7 +160,7 @@ async function updateEvent(filePath: string, { write }: { write: boolean }) {
   }
 
   if (write && changes.length) {
-    fs.writeFileSync(filePath, updateStringFields(frontmatter, updates), 'utf8');
+    revision.save(updateStringFields(frontmatter, updates));
   }
 
   return { filePath, changes, sourceImage };

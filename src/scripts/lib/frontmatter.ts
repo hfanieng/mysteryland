@@ -2,7 +2,10 @@ import fs from 'node:fs';
 import { isNode, parseDocument } from 'yaml';
 
 export function readFrontmatter(filePath: string) {
-  const content = fs.readFileSync(filePath, 'utf8');
+  return parseFrontmatter(fs.readFileSync(filePath, 'utf8'), filePath);
+}
+
+export function parseFrontmatter(content: string, filePath: string) {
   const header = content.match(/^\uFEFF?---[ \t]*(\r?\n)/);
   if (!header) return null;
   const rest = content.slice(header[0].length);

@@ -17,14 +17,7 @@ tags: ["2010", "Deutschland", "Konzert", "Hagen", "Kultopia"]
 ---
 import EventFacts from '@components/EventFacts.astro';
 
-<EventFacts
-    facts={[
-        { icon: 'lucide:calendar-days', label: 'Datum', value: "16.04.2010" },
-        { icon: 'lucide:map-pin', label: 'Stadt', value: "Hagen" },
-        { icon: 'lucide:landmark', label: 'Venue', value: "Kultopia" },
-        { icon: 'lucide:tag', label: 'Typ', value: "Konzert" },
-    ]}
-/>
+<EventFacts hide={["Land"]} />
 
 Das frühere Mysteryland-Archiv dokumentiert Lautstark Rock Party am 16. April 2010 in Hagen (Kultopia).
 

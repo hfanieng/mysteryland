@@ -5,6 +5,7 @@ import { Icon } from 'astro-icon/components';
 import TicketSliderIsland from './TicketSliderIsland';
 import EmptyState from '@hfanieng/ui/empty-state';
 import fallbackImage from '../assets/mysteryland.png';
+import { formatTicketPrice } from '../lib/event-facts';
 import { upcomingEvents } from '../scripts/lib/upcoming-events.ts';
 
 type ImportedImage = Exclude<LocalImageProps['src'], Promise<unknown>>;
@@ -73,19 +74,6 @@ async function getTicketSlides(tickets: TicketSlide[] | undefined): Promise<Slid
     return eventId ? `/${eventId}/` : '/';
   }
 
-  function formatPrice(price: number | undefined) {
-    if (typeof price !== 'number' || Number.isNaN(price)) return '';
-
-    return new Intl.NumberFormat('de-DE', {
-      style: 'currency',
-      currency: 'EUR',
-    }).format(price);
-  }
-
-  function extractCategory(body: string | undefined) {
-    return body?.match(/label:\s*['"]Kategorie['"]\s*,\s*value:\s*['"]([^'"]+)['"]/i)?.[1] ?? '';
-  }
-
   function eventType(tags: string[] | undefined) {
     if (tags?.some((tag) => tag.toLowerCase() === 'festival')) return 'Festival';
     if (tags?.some((tag) => tag.toLowerCase() === 'konzert')) return 'Konzert';
@@ -96,11 +84,11 @@ async function getTicketSlides(tickets: TicketSlide[] | undefined): Promise<Slid
   return selectedTickets.map((ticket) => {
     const eventId = eventIdFromSlide(ticket);
     const event = eventId ? eventsById.get(eventId) : undefined;
-    const price = formatPrice(ticket.price ?? event?.data.price);
+    const price = formatTicketPrice(ticket.price ?? event?.data.price);
     const category = ticket.category
       ?? event?.data.ticketCategory
       ?? event?.data.category
-      ?? (extractCategory(event?.body) || eventType(event?.data.tags));
+      ?? eventType(event?.data.tags);
     const meta = ticket.meta ?? [price, category].filter(Boolean).join(' · ');
 
     return {

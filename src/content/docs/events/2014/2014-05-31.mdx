@@ -17,14 +17,7 @@ tags: ["2014", "Deutschland", "Konzert", "Mülheim an der Ruhr", "Zum schrägen 
 ---
 import EventFacts from '@components/EventFacts.astro';
 
-<EventFacts
-    facts={[
-        { icon: 'lucide:calendar-days', label: 'Datum', value: "31.05.2014" },
-        { icon: 'lucide:map-pin', label: 'Stadt', value: "Mülheim an der Ruhr" },
-        { icon: 'lucide:landmark', label: 'Venue', value: "Zum schrägen Eck" },
-        { icon: 'lucide:tag', label: 'Typ', value: "Konzert" },
-    ]}
-/>
+<EventFacts hide={["Land"]} />
 
 Das frühere Mysteryland-Archiv dokumentiert Reloaded Coverband am 31. Mai 2014 in Mülheim an der Ruhr (Zum schrägen Eck).
 

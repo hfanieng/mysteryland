@@ -35,19 +35,7 @@ import img212706 from '../../../gallery/2013/07/03/2013-07-03_21-27-06.jpg';
 import { Image } from 'astro:assets';
 import albumB00B69UQJY from '../../../gallery/cover/B00B69UQJY.jpg';
 
-<EventFacts
-    facts={[
-        { icon: 'lucide:calendar-days', label: 'Datum', value: "03.07.2013" },
-        { icon: 'lucide:route', label: 'Tour', value: "The Delta Machine" },
-        { icon: 'lucide:mic-vocal', label: 'Support', value: 'Matthew Dear' },
-        { icon: 'lucide:globe', label: 'Land', value: "Deutschland" },
-        { icon: 'lucide:map-pin', label: 'Stadt', value: "Düsseldorf" },
-        { icon: 'lucide:landmark', label: 'Venue', value: "Esprit Arena" },
-        { icon: 'lucide:badge-euro', label: 'Preis', value: "84,35 €" },
-        { icon: 'lucide:ticket-check', label: 'Kategorie', value: 'Sitzplatz Unterrang Block 32' },
-        { icon: 'lucide:building-2', label: 'Veranstalter', value: 'Marek Lieberberg, DBE Köln' },
-    ]}
-/>
+<EventFacts hide={["Typ"]} />
 
 Am 3. Juli 2013 spielten **Depeche Mode** in der Düsseldorfer Esprit Arena. Das Konzert gehörte zur **Delta Machine**-Phase und brachte die Band nach Nordrhein-Westfalen in ein großes Stadionumfeld.
 

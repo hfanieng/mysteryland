@@ -24,18 +24,7 @@ tags: ["2017", "58/Event", "Deutschland", "Extrabreit", "Hagen", "Konzert", "Sta
 import { Card } from '@astrojs/starlight/components';
 import EventFacts from '@components/EventFacts.astro';
 
-<EventFacts
-    facts={[
-        { icon: 'lucide:calendar-days', label: 'Datum', value: "08.12.2017" },
-        { icon: 'lucide:route', label: 'Tour', value: "TBA" },
-        { icon: 'lucide:globe', label: 'Land', value: "Deutschland" },
-        { icon: 'lucide:map-pin', label: 'Stadt', value: "Hagen" },
-        { icon: 'lucide:landmark', label: 'Venue', value: "Stadthalle" },
-        { icon: 'lucide:badge-euro', label: 'Preis', value: "27,00 €" },
-        { icon: 'lucide:ticket-check', label: 'Kategorie', value: "TBA" },
-        { icon: 'lucide:tag', label: 'Typ', value: "Konzert" },
-    ]}
-/>
+<EventFacts hide={["Beginn"]} />
 
 Am 8. Dezember 2017 spielten **Extrabreit** in der Stadthalle Hagen.
 Der Termin gehört zu den wiederkehrenden Hagener Extrabreit-Konzerten im Archiv.

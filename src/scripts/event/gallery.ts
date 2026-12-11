@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readEventRevision } from '../lib/write-event-revision.ts';
 import { ensureDateArg, loadEnv } from '../lib/core.ts';
 
 loadEnv();
@@ -47,24 +48,6 @@ function galleryItem(variable: string, filename: string, title: string) {
   return `        { src: ${variable}, alt: '${escapeSingleQuoted(alt)}', title: '${label}' },`;
 }
 
-function eventImportPattern(year: string, month: string, day: string) {
-  const directory = `../../../gallery/${year}/${month}/${day}/`.replaceAll('/', '\\/');
-  return new RegExp(
-    `^import\\s+([A-Za-z_$][\\w$]*)\\s+from\\s+(['"])${directory}([^'"]+)\\2;\\s*$`,
-    'gm',
-  );
-}
-
-function findGalleryBlock(content: string) {
-  const match = content.match(/<Gallery\s*\n\s*images=\{\[\n([\s\S]*?)\n\s*\]\}\s*\n\s*\/>/);
-  if (!match || match.index === undefined) return null;
-  return {
-    body: match[1],
-    start: match.index,
-    end: match.index + match[0].length,
-  };
-}
-
 export function syncEventGallery(eventDate: string, options: { galleryRoot?: string; eventsRoot?: string; write?: boolean } = {}) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) {
     throw new Error('eventDate must use YYYY-MM-DD');
@@ -82,60 +65,64 @@ export function syncEventGallery(eventDate: string, options: { galleryRoot?: str
   const imageFiles = fs.readdirSync(galleryDir).filter((name) => IMAGE_PATTERN.test(name)).sort();
   if (!imageFiles.length) throw new Error(`No images found in ${galleryDir}`);
 
-  const original = fs.readFileSync(eventFile, 'utf8');
-  const block = findGalleryBlock(original);
-  if (!block) throw new Error(`Gallery block not found: ${eventFile}`);
+  const { original, save } = readEventRevision(eventFile);
+  const newline = original.includes('\r\n') ? '\r\n' : '\n';
+  const block = original.match(/(<Gallery\s+images=\{\[\r?\n)([\s\S]*?)(^[ \t]*\]\}\s*\/>)/m);
+  if (!block || block.index === undefined) throw new Error(`Gallery block not found: ${eventFile}`);
+  const [gallery, opening, body, closing] = block;
 
-  const importPattern = eventImportPattern(year, month, day);
-  const existingImports = [...original.matchAll(importPattern)];
-  const variableByFilename = new Map(existingImports.map((match) => [match[3], match[1]]));
-  const usedNames = new Set(
-    [...original.matchAll(/^import\s+([A-Za-z_$][\w$]*)\s+from\s+/gm)].map((match) => match[1]),
-  );
-  const existingItems = new Map(
-    [...block.body.matchAll(/^\s*\{\s*src:\s*([A-Za-z_$][\w$]*)[^\n]*\},?\s*$/gm)]
-      .map((match) => [match[1], match[0].trimEnd()]),
-  );
-
-  const additions = [];
-  for (const filename of imageFiles) {
-    if (variableByFilename.has(filename)) continue;
-    const variable = nextImportName(filename, usedNames);
-    variableByFilename.set(filename, variable);
-    additions.push(filename);
+  const directory = `../../../gallery/${year}/${month}/${day}/`;
+  const variableByFilename = new Map<string, string>();
+  const usedNames = new Set<string>();
+  let insertAt: number | undefined;
+  const imports = /^import[ \t]+([A-Za-z_$][\w$]*)[ \t]+from[ \t]+(['"])(.*?)\2[^\r\n]*\r?\n/gm;
+  for (const match of original.slice(0, block.index).matchAll(imports)) {
+    const [line, variable, , source] = match;
+    usedNames.add(variable);
+    const eventImage = source.startsWith(directory) && IMAGE_PATTERN.test(source);
+    if (variable === 'Gallery' || eventImage) insertAt = match.index + line.length;
+    if (eventImage) variableByFilename.set(source.slice(directory.length), variable);
   }
 
-  const importLines = imageFiles.map((filename) => {
-    const variable = variableByFilename.get(filename)!;
-    return `import ${variable} from '../../../gallery/${year}/${month}/${day}/${filename}';`;
-  });
-
-  let updated = original;
-  if (existingImports.length) {
-    const first = existingImports[0];
-    const last = existingImports.at(-1)!;
-    updated = `${updated.slice(0, first.index)}${importLines.join('\n')}\n\n${updated.slice(last.index + last[0].length).trimStart()}`;
-  } else {
-    const galleryImport = updated.match(/^import Gallery from ['"]@components\/Gallery\.astro['"];\s*$/m);
-    if (!galleryImport || galleryImport.index === undefined) {
-      throw new Error(`Gallery component import not found: ${eventFile}`);
+  const existingItems = new Map<string, string>();
+  for (const line of body.split(/\r?\n/)) {
+    if (!line.trim()) continue;
+    const item = line.match(/^\s*\{\s*src:\s*([A-Za-z_$][\w$]*)(?=\s*[,}]).*\},?\s*$/);
+    if (!item || existingItems.has(item[1])) {
+      throw new Error(`Cannot safely synchronize gallery entry in ${eventFile}: ${line.trim()}`);
     }
-    const insertAt = galleryImport.index + galleryImport[0].length;
-    updated = `${updated.slice(0, insertAt)}\n${importLines.join('\n')}\n\n${updated.slice(insertAt).trimStart()}`;
+    existingItems.set(item[1], line.trimEnd().endsWith(',') ? line : line + ',');
   }
 
-  const refreshedBlock = findGalleryBlock(updated);
-  if (!refreshedBlock) throw new Error(`Gallery block not found after import update: ${eventFile}`);
-  const title = displayTitle(updated);
-  const itemLines = imageFiles.map((filename) => {
-    const variable = variableByFilename.get(filename)!;
-    return existingItems.get(variable) || galleryItem(variable, filename, title);
+  const title = displayTitle(original);
+  const additions: string[] = [];
+  const newImports: string[] = [];
+  const itemLines = imageFiles.map(filename => {
+    const imported = variableByFilename.get(filename);
+    if (imported) {
+      const existing = existingItems.get(imported);
+      existingItems.delete(imported);
+      return existing ?? galleryItem(imported, filename, title);
+    }
+    const variable = nextImportName(filename, usedNames);
+    additions.push(filename);
+    newImports.push(`import ${variable} from '${directory}${escapeSingleQuoted(filename)}';`);
+    return galleryItem(variable, filename, title);
   });
-  const replacement = `<Gallery\n    images={[\n${itemLines.join('\n')}\n    ]}\n/>`;
-  updated = `${updated.slice(0, refreshedBlock.start)}${replacement}${updated.slice(refreshedBlock.end)}`;
+  if (existingItems.size) {
+    throw new Error(`Unmatched gallery entries in ${eventFile}: ${[...existingItems.keys()].join(', ')}`);
+  }
+
+  let updated = original.replace(gallery, () => opening + itemLines.join(newline) + newline + closing);
+  if (newImports.length) {
+    if (insertAt === undefined) {
+      throw new Error(`Gallery import location not found: ${eventFile}`);
+    }
+    updated = updated.slice(0, insertAt) + newImports.join(newline) + newline + updated.slice(insertAt);
+  }
 
   const changed = updated !== original;
-  if (changed && options.write !== false) fs.writeFileSync(eventFile, updated, 'utf8');
+  if (changed && options.write !== false) save(updated);
   return { additions, changed, eventFile, imageCount: imageFiles.length };
 }
 

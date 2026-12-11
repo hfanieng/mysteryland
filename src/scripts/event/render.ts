@@ -1,5 +1,6 @@
 // src/scripts/event/render.ts
 // Central MDX renderer for event scaffold generation.
+import { formatTicketPrice } from '../../lib/event-facts.ts';
 import { organizersFromTags } from '../../data/organizers.ts';
 
 interface GalleryImage { variable: string; importPath: string; alt: string; title: string }
@@ -54,9 +55,7 @@ export function stringList(...values: unknown[]): string[] {
 }
 
 export function priceValue(value: unknown) {
-  return typeof value === 'number' && Number.isFinite(value)
-    ? `${value.toFixed(2).replace('.', ',')} €`
-    : 'TBA';
+  return formatTicketPrice(typeof value === 'number' ? value : undefined)?.replaceAll('\u00a0', ' ') ?? 'TBA';
 }
 
 function frontmatterArray(values: unknown) {
@@ -96,39 +95,12 @@ function frontmatterRunningOrder(value: EventInput['runningOrder']) {
   ];
 }
 
-function factLinks(value: EventInput['supportLinks']) {
-  const links = Array.isArray(value) ? value : [];
-  if (!links.length) return '';
-
-  const entries = links
-    .filter(({ label }) => hasKnownValue(label))
-    .map(({ label, href }) => {
-      const value = `{ label: ${yamlString(label)}`;
-      return String(href || '').trim()
-        ? `${value}, href: ${yamlString(href)} }`
-        : `${value} }`;
-    })
-    .join(', ');
-
-  return entries ? `, links: [${entries}]` : '';
-}
-
 function hasKnownValue(value: unknown) {
   return knownValues(value).length > 0;
 }
 
 function knownValues(value: unknown) {
   return stringList(value).filter((item) => !['-', 'TBA', 'keine Vorband'].includes(item));
-}
-
-function isScheduledEvent(event: EventInput) {
-  if (event.status === 'scheduled') return true;
-
-  const value = String(event.pubDate || '');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-
-  const today = new Date().toISOString().slice(0, 10);
-  return value > today;
 }
 
 function eventCategory(event: EventInput) {
@@ -197,7 +169,7 @@ function normalizeEvent(input: EventInput) {
     ...titles,
     category: eventCategory(input),
     ticketCategory: input.ticketCategory || 'TBA',
-    support: input.support || 'TBA',
+    support: input.support || (input.supportLinks?.length ? input.supportLinks.map(link => link.label) : 'TBA'),
     organizer: input.organizer || organizersFromTags(input.tags),
     status: input.status || eventStatus(input.pubDate),
     canonicalUrl: input.canonicalUrl || eventCanonicalUrl(input.pubDate),
@@ -280,7 +252,9 @@ function frontmatter(event: EventInput) {
       : []),
     `category: ${yamlString(category)}`,
     `ticketCategory: ${yamlString(event.ticketCategory)}`,
-    ...frontmatterScalarOrArray('support', event.support),
+    ...(event.support === 'keine Vorband' || (Array.isArray(event.support) && !event.support.length)
+      ? ['support: []']
+      : frontmatterScalarOrArray('support', event.support)),
     ...frontmatterScalarOrArray('guest', event.guest),
     ...frontmatterScalarOrArray('organizer', event.organizer),
     `status: ${yamlString(event.status)}`,
@@ -300,40 +274,16 @@ function frontmatter(event: EventInput) {
   ].join('\n');
 }
 
-function eventFacts(event: EventInput) {
-  const displayDate = event.displayDate || dateLongLabel(event.pubDate) || 'TBA';
-  const showSupport = hasKnownValue(event.support) || isScheduledEvent(event);
-  const supportValue = hasKnownValue(event.support)
-    ? knownValues(event.support).join(', ')
-    : 'TBA';
-  const organizerValue = hasKnownValue(event.organizer)
-    ? knownValues(event.organizer).join(', ')
-    : 'TBA';
-  const facts = [
-    `        { icon: 'lucide:globe', label: 'Land', value: ${yamlString(event.country || 'TBA')} },`,
-    `        { icon: 'lucide:map-pin', label: 'Stadt', value: ${yamlString(event.city || 'TBA')} },`,
-    `        { icon: 'lucide:landmark', label: 'Venue', value: ${yamlString(event.venue || 'TBA')} },`,
-    `        { icon: 'lucide:calendar-days', label: 'Datum', value: ${yamlString(displayDate)} },`,
-    `        { icon: 'lucide:tag', label: 'Typ', value: ${yamlString(eventCategory(event))} },`,
-    ...(hasKnownValue(event.performingAs)
-      ? [`        { icon: 'lucide:venetian-mask', label: 'Auftritt als', value: ${yamlString(event.performingAs)} },`]
-      : []),
-    `        { icon: 'lucide:route', label: 'Tour', value: ${yamlString(event.tour || 'TBA')} },`,
-    ...(showSupport
-      ? [`        { icon: 'lucide:mic-vocal', label: ${yamlString(event.supportLabel || 'Support')}, value: ${yamlString(supportValue)}${factLinks(event.supportLinks)} },`]
-      : []),
-    `        { icon: 'lucide:badge-euro', label: 'Preis', value: ${yamlString(priceValue(event.price))} },`,
-    `        { icon: 'lucide:ticket-check', label: 'Kategorie', value: ${yamlString(event.ticketCategory)} },`,
-    ...(hasKnownValue(event.organizer)
-      ? [`        { icon: 'lucide:building-2', label: 'Veranstalter', value: ${yamlString(organizerValue)} },`]
-      : []),
-  ].join('\n');
-
-  return `<EventFacts
-    facts={[
-${facts}
-    ]}
-/>`;
+function eventFactsTag(event: EventInput) {
+  const props: string[] = [];
+  if (event.displayDate) props.push(`displayDate={${yamlString(event.displayDate)}}`);
+  if (event.supportLabel) props.push(`supportLabel={${yamlString(event.supportLabel)}}`);
+  if (!Number.isFinite(event.price)) props.push('showUnknownPrice');
+  const links = Object.fromEntries((event.supportLinks ?? [])
+    .filter(link => link.href?.trim())
+    .map(link => [link.label, link.href]));
+  if (Object.keys(links).length) props.push(`artistLinks={${JSON.stringify(links)}}`);
+  return ['<EventFacts', ...props, '/>'].join(' ');
 }
 
 export function renderEventMdx(input: EventInput) {
@@ -373,7 +323,7 @@ export function renderEventMdx(input: EventInput) {
   return `${frontmatter(event)}
 ${imports}
 
-${eventFacts(event)}
+${eventFactsTag(event)}
 
 ${intro}
 

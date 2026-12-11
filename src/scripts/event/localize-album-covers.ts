@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
+import { readEventRevision } from '../lib/write-event-revision.ts';
 
 const root = process.cwd();
 const eventsDir = path.join(root, 'src/content/docs/events');
@@ -123,7 +124,7 @@ function insertImports(content: string, imports: { name: string; path: string }[
 }
 
 async function processFile(file: string) {
-  const original = await fs.readFile(file, 'utf8');
+  const { original, save } = readEventRevision(file);
   const matches = [...original.matchAll(remoteImagePattern)];
   if (!matches.length) return { changed: false, downloaded: 0 };
 
@@ -156,13 +157,13 @@ async function processFile(file: string) {
 
   updated = insertImports(updated, imports);
   if (updated !== original) {
-    await fs.writeFile(file, updated);
+    save(updated);
     return { changed: true, downloaded };
   }
   return { changed: false, downloaded };
 }
 
-async function migrateLegacyCovers() {
+async function prepareLegacyCovers() {
   const legacyPattern = /_05_(?<asin>[A-Z0-9]{10})(?<suffix>_\d{2})?\.(?<ext>jpe?g|png|webp)$/i;
   const grouped = new Map<string, { file: string; suffix: string; ext: string }[]>();
 
@@ -182,7 +183,7 @@ async function migrateLegacyCovers() {
 
   await fs.mkdir(coverDir, { recursive: true });
   let moved = 0;
-  let removed = 0;
+  const originals: string[] = [];
 
   for (const [asin, candidates] of grouped) {
     candidates.sort((a, b) => Number(Boolean(a.suffix)) - Number(Boolean(b.suffix)) || a.file.localeCompare(b.file));
@@ -191,24 +192,18 @@ async function migrateLegacyCovers() {
     const target = path.join(coverDir, existing || `${asin}.${preferred.ext}`);
 
     if (!existing) {
-      await fs.rename(preferred.file, target);
+      await fs.copyFile(preferred.file, target, fs.constants.COPYFILE_EXCL);
       moved += 1;
     }
 
-    for (const candidate of candidates) {
-      if (!existing && candidate.file === preferred.file) continue;
-      await fs.unlink(candidate.file);
-      removed += 1;
-    }
+    originals.push(...candidates.map(candidate => candidate.file));
   }
 
-  return { moved, removed };
+  return { moved, originals };
 }
 
-async function rewriteLegacyImports(file: string) {
-  const original = await fs.readFile(file, 'utf8');
-  const coverFiles = await fs.readdir(coverDir);
-  const byAsin = new Map(coverFiles.map((name) => [path.parse(name).name.toUpperCase(), name]));
+function rewriteLegacyImports(file: string, byAsin: Map<string, string>) {
+  const { original, save } = readEventRevision(file);
   const legacyImport = /\.\.\/\.\.\/\.\.\/gallery\/\d{4}\/\d{2}\/\d{2}\/[^'"\n]*_05_([A-Z0-9]{10})(?:_\d{2})?\.(?:jpe?g|png|webp)/gi;
   const updated = original.replace(legacyImport, (full, rawAsin) => {
     const cover = byAsin.get(rawAsin.toUpperCase());
@@ -216,12 +211,12 @@ async function rewriteLegacyImports(file: string) {
   });
 
   if (updated === original) return false;
-  await fs.writeFile(file, updated);
+  save(updated);
   return true;
 }
 
 const files = await listMdxFiles(eventsDir);
-const migration = await migrateLegacyCovers();
+const migration = await prepareLegacyCovers();
 let changed = 0;
 let downloaded = 0;
 
@@ -235,10 +230,15 @@ for (const file of files) {
 }
 
 let rewritten = 0;
+const coverFiles = await fs.readdir(coverDir);
+const byAsin = new Map(coverFiles.map((name) => [path.parse(name).name.toUpperCase(), name]));
 for (const file of files) {
-  if (await rewriteLegacyImports(file)) rewritten += 1;
+  if (rewriteLegacyImports(file, byAsin)) rewritten += 1;
 }
 
-console.log(`Done. Migrated covers: ${migration.moved}. Removed duplicates: ${migration.removed}.`);
+// Keep old imports usable if a revision conflict interrupts the migration.
+for (const original of migration.originals) await fs.unlink(original);
+const removed = migration.originals.length - migration.moved;
+console.log(`Done. Migrated covers: ${migration.moved}. Removed duplicates: ${removed}.`);
 console.log(`Localized remote images in ${changed} files. Downloaded covers: ${downloaded}.`);
 console.log(`Rewritten legacy imports: ${rewritten}.`);

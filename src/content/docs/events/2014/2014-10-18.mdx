@@ -17,14 +17,7 @@ tags: ["2014", "Deutschland", "Konzert", "Winterberg", "Addi’s", "Reloaded Cov
 ---
 import EventFacts from '@components/EventFacts.astro';
 
-<EventFacts
-    facts={[
-        { icon: 'lucide:calendar-days', label: 'Datum', value: "18.10.2014" },
-        { icon: 'lucide:map-pin', label: 'Stadt', value: "Winterberg" },
-        { icon: 'lucide:landmark', label: 'Venue', value: "Addi’s" },
-        { icon: 'lucide:tag', label: 'Typ', value: "Konzert" },
-    ]}
-/>
+<EventFacts hide={["Land"]} />
 
 Das frühere Mysteryland-Archiv dokumentiert Reloaded Coverband am 18. Oktober 2014 in Winterberg (Addi’s).
 

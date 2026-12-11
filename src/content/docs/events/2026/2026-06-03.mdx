@@ -74,17 +74,10 @@ export const photoCaption = (time, exposure, iso) => [
 ];
 
 <EventFacts
-    facts={[
-        { icon: 'lucide:calendar-days', label: 'Datum', value: '03.06.2026' },
-        { icon: 'lucide:route', label: 'Tour', value: 'From Zero World Tour' },
-        { icon: 'lucide:mic-vocal', label: 'Support', value: 'Clipse, Phantogram', links: [{ label: 'Clipse', href: 'https://letgodsortemout.com/' }, { label: 'Phantogram', href: 'https://www.phantogram.com/' }] },
-        { icon: 'lucide:globe', label: 'Land', value: 'Deutschland' },
-        { icon: 'lucide:map-pin', label: 'Stadt', value: 'Hamburg' },
-        { icon: 'lucide:landmark', label: 'Venue', value: 'Volksparkstadion' },
-        { icon: 'lucide:badge-euro', label: 'Preis', value: '111,00 €' },
-        { icon: 'lucide:ticket-check', label: 'Kategorie', value: 'Stehplatz Innenraum' },
-        { icon: 'lucide:tag', label: 'Typ', value: 'Konzert' },
-    ]}
+    artistLinks={{
+      "Clipse": "https://letgodsortemout.com/",
+      "Phantogram": "https://www.phantogram.com/"
+    }}
 />
 
 

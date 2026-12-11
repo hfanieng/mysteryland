@@ -54,17 +54,15 @@ import albumB0FDB1Q5D3 from '../../../gallery/cover/B0FDB1Q5D3.jpg';
 import albumB0F59NJ3FM from '../../../gallery/cover/B0F59NJ3FM.jpg';
 
 <EventFacts
-    facts={[
-        { icon: 'lucide:calendar-days', label: 'Datum', value: '26.07.2025' },
-        { icon: 'lucide:route', label: 'Tour', value: 'BOB!Fest 2025' },
-        { icon: 'lucide:mic-vocal', label: 'Line-up', value: 'Alice Cooper, Danko Jones, H-BLOCKX, The New Roses, Thundermother, Ugly Kid Joe', links: [{ label: 'Alice Cooper', href: 'https://alicecooper.com/' }, { label: 'Danko Jones', href: 'https://dankojones.com/' }, { label: 'H-BLOCKX', href: 'http://www.h-blockx.net/' }, { label: 'The New Roses', href: 'https://www.thenewroses.com/' }, { label: 'Thundermother', href: 'https://thundermother.com/' }, { label: 'Ugly Kid Joe', href: 'http://www.uglykidjoe.net/' }] },
-        { icon: 'lucide:globe', label: 'Land', value: 'Deutschland' },
-        { icon: 'lucide:map-pin', label: 'Stadt', value: 'Mönchengladbach' },
-        { icon: 'lucide:landmark', label: 'Venue', value: 'SparkassenPark' },
-        { icon: 'lucide:badge-euro', label: 'Preis', value: '96,50 €' },
-        { icon: 'lucide:ticket-check', label: 'Kategorie', value: 'Stehplatz Innenraum' },
-        { icon: 'lucide:tag', label: 'Typ', value: 'Festival' },
-    ]}
+    lineup={frontmatter.artist}
+    artistLinks={{
+      "Alice Cooper": "https://alicecooper.com/",
+      "Danko Jones": "https://dankojones.com/",
+      "H-BLOCKX": "http://www.h-blockx.net/",
+      "The New Roses": "https://www.thenewroses.com/",
+      "Thundermother": "https://thundermother.com/",
+      "Ugly Kid Joe": "http://www.uglykidjoe.net/"
+    }}
 />
 
 Am 26. Juli 2025 fand im SparkassenPark Mönchengladbach das BOB!Fest mit einer beeindruckenden Besetzung statt.

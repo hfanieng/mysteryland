@@ -17,14 +17,7 @@ tags: ["2014", "Deutschland", "Konzert", "Duisburg", "Schifferstraße 10", "Fata
 ---
 import EventFacts from '@components/EventFacts.astro';
 
-<EventFacts
-    facts={[
-        { icon: 'lucide:calendar-days', label: 'Datum', value: "24.05.2014" },
-        { icon: 'lucide:map-pin', label: 'Stadt', value: "Duisburg" },
-        { icon: 'lucide:landmark', label: 'Venue', value: "Schifferstraße 10" },
-        { icon: 'lucide:tag', label: 'Typ', value: "Konzert" },
-    ]}
-/>
+<EventFacts hide={["Land"]} />
 
 Das frühere Mysteryland-Archiv dokumentiert Fataal am 24. Mai 2014 in Duisburg (Schifferstraße 10).
 

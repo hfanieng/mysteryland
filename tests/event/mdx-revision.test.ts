@@ -63,3 +63,57 @@ for (const { command, args, response, expected } of cases) {
     assert.deepEqual(fs.readdirSync(directory), [path.basename(file)]);
   });
 }
+
+for (const command of ['gallery', 'seo', 'localize-album-covers']) {
+  test(`${command} preserves a concurrent edit and can be retried`, context => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'event-write-'));
+    context.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const events = path.join(root, 'src/content/docs/events/2027');
+    const gallery = path.join(root, 'src/content/gallery/2027/02/21');
+    fs.mkdirSync(events, { recursive: true });
+    fs.mkdirSync(gallery, { recursive: true });
+    const file = path.join(events, date + '.mdx');
+    const cover = `${date}_05_${asin}.jpg`;
+    const original = [
+      '---', 'title: Test', 'description: TODO', '---',
+      "import Gallery from '@components/Gallery.astro';",
+      command === 'localize-album-covers' ? `import album from '../../../gallery/2027/02/21/${cover}';` : '',
+      '', '<Gallery', '    images={[', '', '    ]}', '/>', '',
+    ].join('\n');
+    fs.writeFileSync(file, original);
+    if (command === 'gallery') fs.writeFileSync(path.join(gallery, 'photo.jpg'), 'photo');
+    if (command === 'localize-album-covers') fs.writeFileSync(path.join(gallery, cover), 'cover');
+
+    // Simulate an editor saving between the revision check and the file replacement.
+    const edit = '\nRedaktionelle Ergänzung.\n';
+    const preload = `
+      import fs from 'node:fs';
+      const rename = fs.renameSync;
+      fs.renameSync = (source, target) => {
+        if (source.endsWith(".mdx")) fs.appendFileSync(source, ${JSON.stringify(edit)});
+        rename(source, target);
+      };
+    `;
+    const script = path.resolve('src/scripts/event', command + '.ts');
+    const args = command === 'gallery' ? [date] : command === 'seo' ? ['--write'] : [];
+    const run = (...options: string[]) => spawnSync(process.execPath, [...options, script, ...args], {
+      cwd: root, encoding: 'utf8',
+      env: { ...process.env, EVENTS_ROOT: path.dirname(events), GALLERY_ROOT: path.join(root, 'src/content/gallery') },
+    });
+    const conflict = run('--import', 'data:text/javascript,' + encodeURIComponent(preload));
+    assert.equal(conflict.status, 1, conflict.stdout + conflict.stderr);
+    assert.match(conflict.stderr, /Datei wurde inzwischen geändert/);
+    assert.equal(fs.readFileSync(file, 'utf8'), original + edit);
+    if (command === 'localize-album-covers') assert.ok(fs.existsSync(path.join(gallery, cover)));
+
+    const retry = run();
+    assert.equal(retry.status, 0, retry.stderr);
+    const updated = fs.readFileSync(file, 'utf8');
+    assert.ok(updated.endsWith(edit));
+    assert.notEqual(updated, original + edit);
+    if (command === 'localize-album-covers') {
+      assert.ok(updated.includes(`../../../gallery/cover/${asin}.jpg`));
+      assert.ok(!fs.existsSync(path.join(gallery, cover)));
+    }
+  });
+}

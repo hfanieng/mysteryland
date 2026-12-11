@@ -7,6 +7,8 @@ subtitle: "Westfalenhalle · Dortmund · 27. März 2019"
 description: "Eventbericht über das Konzert von Herbert Grönemeyer auf der Tumult Tour in der Westfalenhalle in Dortmund am 27.03.2019."
 tour: "Tumult"
 status: "completed"
+category: "Konzert"
+ticketCategory: "Stehplatz Innenraum"
 pubDate: 2019-03-27
 country: "Deutschland"
 city: "Dortmund"
@@ -32,17 +34,7 @@ import { Image } from 'astro:assets';
 import Gallery from '@components/Gallery.astro';
 import albumB07HPZVBPS from '../../../gallery/cover/B07HPZVBPS.jpg';
 
-<EventFacts
-    facts={[
-        { icon: 'lucide:calendar-days', label: 'Datum', value: '27.03.2019' },
-        { icon: 'lucide:route', label: 'Tour', value: 'Tumult' },
-        { icon: 'lucide:globe', label: 'Land', value: 'Deutschland' },
-        { icon: 'lucide:map-pin', label: 'Stadt', value: 'Dortmund' },
-        { icon: 'lucide:landmark', label: 'Venue', value: 'Westfalenhalle' },
-        { icon: 'lucide:badge-euro', label: 'Preis', value: '62,25 €' },
-        { icon: 'lucide:ticket-check', label: 'Kategorie', value: 'Stehplatz Innenraum' },
-    ]}
-/>
+<EventFacts hide={["Typ"]} />
 
 **Herbert Grönemeyer** spielte am 27. März 2019 auf der **Tumult** Tour in der Westfalenhalle in Dortmund.
 

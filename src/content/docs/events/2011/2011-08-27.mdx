@@ -21,13 +21,8 @@ import Gallery from '@components/Gallery.astro';
 import springefest from '../../../gallery/2011/08/27/2011-08-27_springefest-standbild.jpg';
 
 <EventFacts
-    facts={[
-        { icon: 'lucide:calendar-days', label: 'Datum', value: "27.08.2011" },
-        { icon: 'lucide:route', label: 'Veranstaltung', value: "Springefest" },
-        { icon: 'lucide:map-pin', label: 'Stadt', value: "Hagen" },
-        { icon: 'lucide:landmark', label: 'Venue', value: "Springe" },
-        { icon: 'lucide:tag', label: 'Typ', value: "Konzert" },
-    ]}
+    hide={["Land"]}
+    tourLabel="Veranstaltung"
 />
 
 Das frühere Mysteryland-Archiv dokumentiert Sugar und Brings am 27. August 2011 in Hagen (Springe).

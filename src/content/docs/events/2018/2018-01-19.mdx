@@ -7,6 +7,7 @@ subtitle: "Mercedes-Benz Arena · Berlin · 19. Januar 2018"
 description: "Eventbericht über das Konzert von Depeche Mode in Mercedes-Benz Arena in Berlin am 19. Januar 2018."
 tour: "Global Spirit Tour"
 status: "completed"
+category: "Konzert"
 pubDate: 2018-01-19
 country: "Deutschland"
 city: "Berlin"
@@ -25,14 +26,11 @@ tags:
   - "Mercedes-Benz-Arena"
   - "Konzert"
 ---
+import EventFacts from '@components/EventFacts.astro';
 
 ## Details
 
-📅 Datum: 2018-01-19  
-🇩🇪 Land: Deutschland  
-📍 Stadt: Berlin  
-🏟️ Venue: Mercedes-Benz Arena  
-💶 Preis: 93,90 €  
+<EventFacts hide={["Typ", "Tour", "Support"]} />
 
 ## Bilder
 

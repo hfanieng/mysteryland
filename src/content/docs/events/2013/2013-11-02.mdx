@@ -17,14 +17,7 @@ tags: ["2013", "Deutschland", "Konzert", "Hagen", "Crocodile", "Sugar"]
 ---
 import EventFacts from '@components/EventFacts.astro';
 
-<EventFacts
-    facts={[
-        { icon: 'lucide:calendar-days', label: 'Datum', value: "02.11.2013" },
-        { icon: 'lucide:map-pin', label: 'Stadt', value: "Hagen" },
-        { icon: 'lucide:landmark', label: 'Venue', value: "Crocodile" },
-        { icon: 'lucide:tag', label: 'Typ', value: "Konzert" },
-    ]}
-/>
+<EventFacts hide={["Land"]} />
 
 Das frühere Mysteryland-Archiv dokumentiert Sugar am 2. November 2013 in Hagen (Crocodile).
 

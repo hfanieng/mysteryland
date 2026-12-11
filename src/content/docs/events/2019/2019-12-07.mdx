@@ -6,6 +6,7 @@ displayTitle: "Extrabreit"
 subtitle: "Stadthalle · Hagen · 7. Dezember 2019"
 description: "Eventbericht über das Konzert von Extrabreit auf der 40 Jahre + in Stadthalle in Hagen am 7. Dezember 2019."
 status: "completed"
+category: "Konzert"
 pubDate: 2019-12-07
 country: "Deutschland"
 city: "Hagen"
@@ -24,14 +25,11 @@ tags:
   - "40 Jahre +"
   - "Konzert"
 ---
+import EventFacts from '@components/EventFacts.astro';
 
 ## Details
 
-📅 Datum: 2019-12-07  
-🇩🇪 Land: Deutschland  
-📍 Stadt: Hagen  
-🏟️ Venue: Stadthalle  
-💶 Preis: 31,64 €  
+<EventFacts hide={["Typ", "Tour"]} />
 
 ## Bilder
 

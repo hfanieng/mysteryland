@@ -19,14 +19,7 @@ import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
 import photos200001 from '../../../gallery/2006/02/18/2006-02-18_20-00-01.jpg';
 
-<EventFacts
-    facts={[
-        { icon: 'lucide:calendar-days', label: 'Datum', value: "18.02.2006" },
-        { icon: 'lucide:map-pin', label: 'Stadt', value: "Herdecke" },
-        { icon: 'lucide:landmark', label: 'Venue', value: "Keller" },
-        { icon: 'lucide:tag', label: 'Typ', value: "Konzert" },
-    ]}
-/>
+<EventFacts hide={["Land"]} />
 
 Das frühere Mysteryland-Archiv dokumentiert Sugar am 18. Februar 2006 in Herdecke (Keller).
 

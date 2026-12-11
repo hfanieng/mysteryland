@@ -20,14 +20,7 @@ import photos230751 from '../../../gallery/2007/01/27/2007-01-27_23-07-51.jpg';
 import Gallery from '@components/Gallery.astro';
 import archive1 from '../../../gallery/2007/01/27/2007-01-27_23-08-14.jpg';
 
-<EventFacts
-    facts={[
-        { icon: 'lucide:calendar-days', label: 'Datum', value: "27.01.2007" },
-        { icon: 'lucide:map-pin', label: 'Stadt', value: "Herdecke" },
-        { icon: 'lucide:landmark', label: 'Venue', value: "Zweibrücker Hof" },
-        { icon: 'lucide:tag', label: 'Typ', value: "Konzert" },
-    ]}
-/>
+<EventFacts hide={["Land"]} />
 
 Das frühere Mysteryland-Archiv dokumentiert Sugar am 27. Januar 2007 in Herdecke (Zweibrücker Hof).
 

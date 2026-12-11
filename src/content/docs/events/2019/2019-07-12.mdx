@@ -5,6 +5,7 @@ sidebar:
 displayTitle: "Udo Lindenberg"
 subtitle: "Westfalenhalle · Dortmund · 12. Juli 2019"
 description: "Eventbericht über das Konzert von Udo Lindenberg auf der Live 2019 in Westfalenhalle in Dortmund am 12. Juli 2019."
+category: "Konzert"
 pubDate: 2019-07-12
 country: "Deutschland"
 city: "Dortmund"
@@ -24,14 +25,11 @@ tags:
   - "Live 2019"
   - "Konzert"
 ---
+import EventFacts from '@components/EventFacts.astro';
 
 ## Details
 
-📅 Datum: 2019-07-12  
-🇩🇪 Land: Deutschland  
-📍 Stadt: Dortmund  
-🏟️ Venue: Westfalenhalle  
-💶 Preis: 74,00 €  
+<EventFacts hide={["Typ", "Tour"]} />
 
 ## Bilder
 

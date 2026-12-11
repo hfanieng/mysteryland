@@ -29,17 +29,7 @@ import YouTubeVideos from '@components/YouTubeVideos.astro';
 import img190001 from '../../../gallery/1992/11/14/1992-11-14_19-00-01.jpg';
 import img190002 from '../../../gallery/1992/11/14/1992-11-14_19-00-02.jpg';
 
-<EventFacts
-    facts={[
-        { icon: 'lucide:calendar-days', label: 'Datum', value: "14.11.1992" },
-        { icon: 'lucide:globe', label: 'Land', value: "Deutschland" },
-        { icon: 'lucide:map-pin', label: 'Stadt', value: "Dortmund" },
-        { icon: 'lucide:landmark', label: 'Venue', value: "Westfalenhalle" },
-        { icon: 'lucide:badge-euro', label: 'Preis', value: "0,00 €" },
-        { icon: 'lucide:ticket-check', label: 'Kategorie', value: "Stehplatz Innenraum" },
-        { icon: 'lucide:tag', label: 'Typ', value: "Festival" },
-    ]}
-/>
+<EventFacts hide={["Tour"]} />
 
 Die **Peter's Pop Show 1992** brachte am 14. November 1992 erneut eine große Zahl internationaler und deutschsprachiger Acts in die Dortmunder Westfalenhalle. In der Setlist stehen unter anderem **Bon Jovi**, **INXS**, **Status Quo**, **Take That**, **Bonnie Tyler**, **Chris Rea**, **Sandra**, **Pur** und **Brings**.
 

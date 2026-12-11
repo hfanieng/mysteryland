@@ -27,16 +27,7 @@ import Gallery from '@components/Gallery.astro';
 import img210000 from '../../../gallery/2007/05/25/2007-05-25_21-00-00.jpg';
 import albumB000NJVWVE from '../../../gallery/cover/B000NJVWVE.jpg';
 
-<EventFacts
-    facts={[
-        { icon: 'lucide:calendar-days', label: 'Datum', value: "25.05.2007" },
-        { icon: 'lucide:route', label: 'Tour', value: "Fornika für Dich" },
-        { icon: 'lucide:globe', label: 'Land', value: "Deutschland" },
-        { icon: 'lucide:map-pin', label: 'Stadt', value: "Hagen" },
-        { icon: 'lucide:landmark', label: 'Venue', value: "Stadthalle" },
-        { icon: 'lucide:tag', label: 'Typ', value: "Konzert" },
-    ]}
-/>
+<EventFacts hide={["Kategorie"]} />
 
 Am 25. Mai 2007 spielten **Die Fantastischen Vier** auf der **Fornika für Dich** Tour in der Stadthalle Hagen.
 

@@ -82,17 +82,10 @@ export const photoCaption = (time, exposure, iso) => [
 ];
 
 <EventFacts
-    facts={[
-        { icon: 'lucide:calendar-days', label: 'Datum', value: '17.07.2026' },
-        { icon: 'lucide:route', label: 'Tour', value: 'Trink aus! Wir müssen gehen Tour' },
-        { icon: 'lucide:mic-vocal', label: 'Support', value: 'Antilopen Gang, The Undertones', links: [{ label: 'Antilopen Gang', href: 'http://antilopengang.de/' }, { label: 'The Undertones', href: 'http://theundertones.com/' }] },
-        { icon: 'lucide:globe', label: 'Land', value: 'Deutschland' },
-        { icon: 'lucide:map-pin', label: 'Stadt', value: 'Köln' },
-        { icon: 'lucide:landmark', label: 'Venue', value: 'RheinEnergieStadion' },
-        { icon: 'lucide:badge-euro', label: 'Preis', value: '89,00 €' },
-        { icon: 'lucide:ticket-check', label: 'Kategorie', value: 'Stehplatz Innenraum' },
-        { icon: 'lucide:tag', label: 'Typ', value: 'Konzert' },
-    ]}
+    artistLinks={{
+      "Antilopen Gang": "http://antilopengang.de/",
+      "The Undertones": "http://theundertones.com/"
+    }}
 />
 
 Nachdem ich eine Woche zuvor die **Broilers** in Düsseldorf gesehen hatte, war ich gespannt, wie die **Toten Hosen** nach drei Jahren Pause wieder auf die Bühne zurückkehren würden.

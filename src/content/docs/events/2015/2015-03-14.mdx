@@ -17,14 +17,7 @@ tags: ["2015", "Deutschland", "Konzert", "Essen", "Unperfekthaus", "Fataal"]
 ---
 import EventFacts from '@components/EventFacts.astro';
 
-<EventFacts
-    facts={[
-        { icon: 'lucide:calendar-days', label: 'Datum', value: "14.03.2015" },
-        { icon: 'lucide:map-pin', label: 'Stadt', value: "Essen" },
-        { icon: 'lucide:landmark', label: 'Venue', value: "Unperfekthaus" },
-        { icon: 'lucide:tag', label: 'Typ', value: "Konzert" },
-    ]}
-/>
+<EventFacts hide={["Land"]} />
 
 Das frühere Mysteryland-Archiv dokumentiert Fataal am 14. März 2015 in Essen (Unperfekthaus).
 

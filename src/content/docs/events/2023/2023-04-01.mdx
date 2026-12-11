@@ -39,26 +39,11 @@ import img232053 from '../../../gallery/2023/04/01/2023-04-01_23-20-53.jpg';
 import albumB0BZQWTMTS from '../../../gallery/cover/B0BZQWTMTS.jpg';
 
 <EventFacts
-    facts={[
-        { icon: 'lucide:calendar-days', label: 'Datum', value: '01.04.2023' },
-        { icon: 'lucide:route', label: 'Tour', value: 'Tour 2023' },
-        {
-            icon: 'lucide:mic-vocal',
-            label: 'Line-up',
-            links: [
-                { label: 'Frank Ziegert', href: '/artists/frank-z/' },
-                { label: 'Rodrigo González', href: 'http://www.rodarmy.org/' },
-                { label: 'Martin Kessler' },
-                { label: 'Björn Werra' },
-            ],
-        },
-        { icon: 'lucide:globe', label: 'Land', value: 'Deutschland' },
-        { icon: 'lucide:map-pin', label: 'Stadt', value: 'Berlin' },
-        { icon: 'lucide:landmark', label: 'Venue', value: 'SO 36' },
-        { icon: 'lucide:badge-euro', label: 'Preis', value: '26,40 €' },
-        { icon: 'lucide:ticket-check', label: 'Kategorie', value: 'Stehplatz Innenraum' },
-        { icon: 'lucide:tag', label: 'Typ', value: 'Konzert' },
-    ]}
+    lineup={frontmatter.artist.slice(1)}
+    artistLinks={{
+      "Frank Ziegert": "/artists/frank-z/",
+      "Rodrigo González": "http://www.rodarmy.org/"
+    }}
 />
 
 Am 01. April 2023 spielten **Abwärts** im SO 36 in Berlin.

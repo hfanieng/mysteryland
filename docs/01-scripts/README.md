@@ -86,12 +86,14 @@ Konventionen:
 - `title`: aussagekräftiger Seitentitel für Browser-Title, Open Graph und JSON-LD, z.B. `Sondaschule live in Dortmund, Westfalenhalle - 11. Dezember 2027`
 - `sidebar.label`: kompaktes Menülabel, in der Regel der Headliner oder Festivalname
 - `displayTitle`: kompakte sichtbare H1, in der Regel der Headliner oder Festivalname
-- Kontext wie Land, Stadt, Venue und Datum steht im zentralen `EventFacts`-Block. Ein separates `subtitle`-Feld wird nicht mehr erzeugt.
+- Strukturierte Veranstaltungsdaten werden einmal im Frontmatter gepflegt. `<EventFacts />` liest sie direkt. Ein separates `subtitle`-Feld wird nicht mehr erzeugt.
+- Darstellungsvarianten stehen an der Komponente, etwa `tourLabel="Veranstaltung"`, `priceNote="zzgl. Vorverkaufsgebühr"` oder `hide={["Land"]}`. Für ein Line-up kann `lineup={frontmatter.artist}` verwendet werden.
 - Für Festivals und TV-Shows wird der Eventname bevorzugt, z.B. `BOB!Fest in Mönchengladbach, SparkassenPark - 25. Juli 2026`.
 - `category`: `Konzert`, `Festival`, `Lesung`, `Musical` oder `TBA`
 - `status`: `scheduled`, `postponed`, `cancelled`, `completed` oder `TBA`
 - `ticketCategory`: z.B. `Stehplatz Innenraum`, `Sitzplatz`, `Front of Stage`, `TBA`
-- `support` und `guest`: String oder Array, unbekannt als `TBA`
+- `support` und `guest`: String oder Array, unbekannt als `TBA`. `support: []` bedeutet ausdrücklich „keine Vorband“. Bei geplanten Events erscheint auch unbekannter Support. Für historische Seiten lässt sich die Anzeige mit `showUnknownSupport` beibehalten.
+- Fehlende Preise bleiben im Frontmatter offen. `showUnknownPrice` zeigt dafür „TBA“ an. Ein Preis von 0 bedeutet kostenlosen Eintritt.
 - `runningOrder`: bei Festivals die belegte zeitliche Reihenfolge mit Künstler, Beginn und optionalem Ende; nicht aus der Reihenfolge des `artist`-Arrays ableiten
 - `canonicalUrl`: `/events/YYYY/YYYY-MM-DD/`
 - `ogImage`: öffentlicher Pfad unter `/og/events/YYYY/YYYY-MM-DD.jpg`
@@ -401,10 +403,13 @@ Der zentrale Renderer ergänzt `performingAs` in den `EventFacts`; `EventSeo.ast
 
 `website` ist die offizielle externe Artist-URL. Unbekannte Websites bleiben `TBA`.
 
-Support-Links in `EventFacts` zeigen auf diese offiziellen externen URLs, nicht auf interne Artist-Seiten. In manuell gepflegten Event-MDX-Dateien werden sie direkt am Support-Fact gesetzt:
+Support-Links in `EventFacts` zeigen auf die offiziellen externen URLs. Die Namen und ihre Reihenfolge kommen aus dem Frontmatter. Die Komponente ordnet die Links anhand der Namen zu:
 
 ```mdx
-{ icon: 'lucide:mic-vocal', label: 'Support', value: 'Donots, Agnostic Front', links: [{ label: 'Donots', href: 'https://www.donots.com/' }, { label: 'Agnostic Front', href: 'https://www.agnosticfront.com/' }] },
+<EventFacts artistLinks={{
+  "Donots": "https://www.donots.com/",
+  "Agnostic Front": "https://www.agnosticfront.com/"
+}} />
 ```
 
 Bei generierten Events kann der zentrale Renderer dafür `supportLinks` verwenden:

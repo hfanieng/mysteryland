@@ -10,6 +10,7 @@ artist: ["Broilers"]
 category: "Konzert"
 organizer: ["Kingstar GmbH", "STP HAMBURG KONZERTE GmbH"]
 status: "scheduled"
+startTime: "18:30"
 pubDate: 2027-08-07
 country: "Deutschland"
 city: "Hamburg"
@@ -26,18 +27,7 @@ import Gallery from '@components/Gallery.astro';
 import VimeoVideo from '@components/VimeoVideo.astro';
 import tourPoster from '../../../gallery/2027/broilers-banda-live.webp';
 
-<EventFacts
-    facts={[
-        { icon: 'lucide:globe', label: 'Land', value: 'Deutschland' },
-        { icon: 'lucide:calendar-days', label: 'Datum', value: '07.08.2027' },
-        { icon: 'lucide:clock', label: 'Beginn', value: '18:30 Uhr' },
-        { icon: 'lucide:route', label: 'Tour', value: 'BANDA LIVE TOUR' },
-        { icon: 'lucide:map-pin', label: 'Stadt', value: 'Hamburg' },
-        { icon: 'lucide:landmark', label: 'Venue', value: 'Open Air am Volkspark' },
-        { icon: 'lucide:badge-euro', label: 'Preis', value: '83,90 €' },
-        { icon: 'lucide:tag', label: 'Typ', value: 'Konzert' },
-    ]}
-/>
+<EventFacts />
 
 Die **Broilers** spielen am 7. August 2027 im Rahmen ihrer **BANDA LIVE TOUR** ein Open-Air-Konzert am Hamburger Volkspark.
 

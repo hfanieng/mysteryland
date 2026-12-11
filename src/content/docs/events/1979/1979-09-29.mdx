@@ -4,10 +4,10 @@ sidebar:
   label: "Extrabreit"
 displayTitle: "Extrabreit"
 subtitle: "Wilhelmsplatz · Hagen · 29. September 1979"
-description: "Eventbericht über das Konzert von Extrabreit auf dem Stadtteilfest in Hagen-Wehringhausen am 29.09.1979."
+description: "Extrabreit waren der Hauptact beim Stadtteilfest in Hagen-Wehringhausen am 29. September 1979."
 tour: "Stadtteilfest Hagen-Wehringhausen"
 artist: ["Extrabreit"]
-category: "Konzert"
+category: "Festival"
 ticketCategory: "TBA"
 support: "TBA"
 status: "completed"
@@ -19,7 +19,7 @@ price: 0.00
 asin: "B0000084XP"
 ogImage: "/apple-touch-icon.png"
 canonicalUrl: "/events/1979/1979-09-29/"
-tags: ["€0.00", "1979", "Deutschland", "Extrabreit", "Festival", "Hagen", "Robbie Zieger", "Stadtteilfest", "Hagen-Wehringhausen", "Wilhelmsplatz", "Konzert"]
+tags: ["€0.00", "1979", "Deutschland", "Extrabreit", "Festival", "Hagen", "Robbie Zieger", "Stadtteilfest", "Hagen-Wehringhausen", "Wilhelmsplatz"]
 ---
 import { Card, LinkCard } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
@@ -28,19 +28,9 @@ import Gallery from '@components/Gallery.astro';
 import wehringhausenPhoto from '../../../gallery/1979/1979-09-29/1979-09-29_20-00-00.jpg';
 import albumB0000084XP from '../../../gallery/cover/B0000084XP.jpg';
 
-<EventFacts
-    facts={[
-        { icon: 'lucide:calendar-days', label: 'Datum', value: "29.09.1979" },
-        { icon: 'lucide:route', label: 'Tour', value: 'Stadtteilfest Hagen-Wehringhausen' },
-        { icon: 'lucide:globe', label: 'Land', value: "Deutschland" },
-        { icon: 'lucide:map-pin', label: 'Stadt', value: "Hagen" },
-        { icon: 'lucide:landmark', label: 'Venue', value: "Wilhelmsplatz" },
-        { icon: 'lucide:badge-euro', label: 'Preis', value: "0,00 €" },
-        { icon: 'lucide:tag', label: 'Typ', value: "Festival" },
-    ]}
-/>
+<EventFacts tourLabel="Veranstaltung" hide={["Kategorie"]} />
 
-Am 29. September 1979 spielten Extrabreit auf dem Stadtteilfest in Wehringhausen in Hagen.
+Am 29. September 1979 spielten Extrabreit als Hauptact beim Stadtteilfest in Hagen-Wehringhausen. Welche weiteren Bands dort aufgetreten sind, konnte ich bislang nicht belegen.
 Durch meinen Onkel Robert **Robbie** Zieger, welcher mit den **Breiten** in unterschielichen WGs lebte,
 und auf diesem Festival der Toningeneuer war - wurde der Grundstein für meine Liebe zur Musik und zu Konzerten gelegt.
 

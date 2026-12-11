@@ -8,6 +8,9 @@ description: "Eventbericht über das Konzert von Farin Urlaub Racing Team in Wö
 tour: "FURT-Tour"
 artist: ["Farin Urlaub Racing Team"]
 status: "completed"
+category: "Konzert"
+ticketCategory: "Stehplatz Innenraum"
+support: []
 pubDate: 2014-10-11
 country: "Österreich"
 city: "Klagenfurt"
@@ -49,19 +52,7 @@ export const photoCaption = (time, aperture, exposure) => [
     { icon: 'lucide:gauge', label: 'ISO', value: '250' },
 ];
 
-<EventFacts
-    facts={[
-        { icon: 'lucide:calendar-days', label: 'Datum', value: "11.10.2014" },
-        { icon: 'lucide:route', label: 'Tour', value: "FURT-Tour" },
-        { icon: 'lucide:mic-vocal', label: 'Support', value: 'keine Vorband' },
-        { icon: 'lucide:globe', label: 'Land', value: "Österreich" },
-        { icon: 'lucide:map-pin', label: 'Stadt', value: "Klagenfurt" },
-        { icon: 'lucide:landmark', label: 'Venue', value: "Wörtherseehalle" },
-        { icon: 'lucide:badge-euro', label: 'Preis', value: "34,00 €" },
-        { icon: 'lucide:ticket-check', label: 'Kategorie', value: 'Stehplatz Innenraum' },
-        { icon: 'lucide:building-2', label: 'Veranstalter', value: "Skalar Entertainment GmbH, KKT" },
-    ]}
-/>
+<EventFacts hide={["Typ"]} />
 
 Am 11. Oktober 2014 spielte das **Farin Urlaub Racing Team** in der Wörtherseehalle in Klagenfurt. Der Termin gehört zur **FURT-Tour** rund um **Faszination Weltraum** und ist im Archiv einer der wenigen dokumentierten Konzertabende außerhalb Deutschlands.
 

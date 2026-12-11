@@ -83,17 +83,10 @@ export const photoCaption = (time, exposure, iso) => [
 ];
 
 <EventFacts
-    facts={[
-        { icon: 'lucide:calendar-days', label: 'Datum', value: '11.07.2026' },
-        { icon: 'lucide:route', label: 'Tour', value: 'Ultrabowl 2026' },
-        { icon: 'lucide:mic-vocal', label: 'Support', value: 'Donots, Agnostic Front', links: [{ label: 'Donots', href: 'https://www.donots.com/' }, { label: 'Agnostic Front', href: 'https://www.agnosticfront.com/' }] },
-        { icon: 'lucide:globe', label: 'Land', value: 'Deutschland' },
-        { icon: 'lucide:map-pin', label: 'Stadt', value: 'Düsseldorf' },
-        { icon: 'lucide:landmark', label: 'Venue', value: 'Merkur Spiel-Arena' },
-        { icon: 'lucide:badge-euro', label: 'Preis', value: '84,90 €' },
-        { icon: 'lucide:ticket-check', label: 'Kategorie', value: 'Stehplatz Innenraum' },
-        { icon: 'lucide:tag', label: 'Typ', value: 'Konzert' },
-    ]}
+    artistLinks={{
+      "Donots": "https://www.donots.com/",
+      "Agnostic Front": "https://www.agnosticfront.com/"
+    }}
 />
 
 Mit der **Ultrabowl 2026** spielten die **Broilers** erstmals ein eigenes Stadionkonzert: 48.000 Menschen feierten die Band in ihrer Heimatstadt Düsseldorf. Die besondere Bedeutung dieses Abends war den Broilers deutlich anzumerken. Die Band wirkte bewegt und immer wieder überwältigt von der Kulisse in der Merkur Spiel-Arena.

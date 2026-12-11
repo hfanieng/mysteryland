@@ -1,6 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+export function readEventRevision(file: string) {
+  const expected = fs.readFileSync(file);
+  return {
+    original: expected.toString('utf8'),
+    save: (updated: string) => writeEventRevision(file, expected, updated),
+  };
+}
+
 export function writeEventRevision(file: string, expected: Buffer, updated: string) {
   const conflict = new Error(`Datei wurde inzwischen geändert: ${file}`);
   function checkRevision(candidate: string) {

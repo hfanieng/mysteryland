@@ -1,54 +1,17 @@
 ---
 import { Icon } from 'astro-icon/components';
+import { eventFacts, formatFactDate, type EventFactOptions, type Fact } from '../lib/event-facts';
 
-interface FactLink {
-  label: string;
-  href?: string;
-}
-
-interface Fact {
-  icon: string;
-  label: string;
-  value?: string;
-  links?: FactLink[];
-}
-
-interface Props {
+interface Props extends EventFactOptions {
   facts?: Fact[];
 }
 
-// With no explicit facts, use the same collection data as EventSeo.
-// Keep empty strings: an intentionally blank fact must retain its label.
 const data = Astro.locals.starlightRoute.entry.data;
-const suppliedFacts: Fact[] = Astro.props.facts ?? [
-  { icon: 'lucide:globe', label: 'Land', value: data.country },
-  { icon: 'lucide:map-pin', label: 'Stadt', value: data.city },
-  { icon: 'lucide:landmark', label: 'Venue', value: data.venue },
-  {
-    icon: 'lucide:calendar-days', label: 'Datum',
-    value: data.pubDate?.toLocaleDateString('de-DE', {
-      day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
-    }),
-  },
-  { icon: 'lucide:tag', label: 'Typ', value: data.category },
-  { icon: 'lucide:venetian-mask', label: 'Auftritt als', value: data.performingAs },
-  { icon: 'lucide:route', label: 'Tour', value: data.tour },
-  {
-    icon: 'lucide:mic-vocal', label: 'Support',
-    value: Array.isArray(data.support) ? data.support.join(', ') : data.support,
-  },
-  {
-    icon: 'lucide:badge-euro', label: 'Preis',
-    value: data.price === undefined ? undefined : new Intl.NumberFormat('de-DE', {
-      style: 'currency', currency: 'EUR',
-    }).format(data.price),
-  },
-  { icon: 'lucide:ticket-check', label: 'Kategorie', value: data.ticketCategory },
-].filter((fact) => fact.value !== undefined);
+const facts = Astro.props.facts?.slice() ?? eventFacts(data, Astro.props);
 const organizer = Array.isArray(data.organizer) ? data.organizer.join(', ') : data.organizer;
-const facts = organizer && !suppliedFacts.some((fact) => fact.label === 'Veranstalter')
-  ? [...suppliedFacts, { icon: 'lucide:building-2', label: 'Veranstalter', value: organizer }]
-  : suppliedFacts;
+if (organizer && !facts.some(fact => fact.label === 'Veranstalter')) {
+  facts.push({ icon: 'lucide:building-2', label: 'Veranstalter', value: organizer });
+}
 const factOrder = new Map([
   ['Land', 10],
   ['Stadt', 20],
@@ -65,24 +28,10 @@ const factOrder = new Map([
   ['Veranstalter', 100],
 ]);
 
-function formatFactValue(label: string, value?: string) {
-  if (label !== 'Datum' || !value) return value;
-
-  const match = value.match(/^(\d{2})\.(\d{2})\.(\d{4})$/);
-  if (!match) return value;
-
-  return new Intl.DateTimeFormat('de-DE', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(`${match[3]}-${match[2]}-${match[1]}T00:00:00Z`));
-}
-
 const orderedFacts = facts
   .map((fact, index) => ({
     ...fact,
-    value: formatFactValue(fact.label, fact.value),
+    value: fact.label === 'Datum' ? formatFactDate(fact.value) : fact.value,
     index,
   }))
   .sort((a, b) =>

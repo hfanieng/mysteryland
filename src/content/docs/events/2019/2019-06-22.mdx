@@ -6,6 +6,7 @@ displayTitle: "Rammstein"
 subtitle: "Olympiastadion · Berlin · 22. Juni 2019"
 description: "Eventbericht über das Konzert von Rammstein auf der European Stadium Tour in Olympiastadion in Berlin am 22. Juni 2019."
 status: "completed"
+category: "Konzert"
 pubDate: 2019-06-22
 country: "Deutschland"
 city: "Berlin"
@@ -27,16 +28,13 @@ tags:
   - "European Stadium Tour"
   - "Konzert"
 ---
+import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
 import ticketFront from '../../../gallery/2019/06/22/2019-06-22_00-00-00.jpg';
 
 ## Details
 
-📅 Datum: 2019-06-22  
-🇩🇪 Land: Deutschland  
-📍 Stadt: Berlin  
-🏟️ Venue: Olympiastadion  
-💶 Preis: 97,38 €  
+<EventFacts hide={["Typ", "Tour", "Support"]} />
 
 ## Bilder
 

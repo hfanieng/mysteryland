@@ -19,13 +19,8 @@ tags: ["2010", "Deutschland", "Konzert", "Köln", "Luxor", "5vor12", "Weihnachts
 import EventFacts from '@components/EventFacts.astro';
 
 <EventFacts
-    facts={[
-        { icon: 'lucide:calendar-days', label: 'Datum', value: "26.11.2010" },
-        { icon: 'lucide:route', label: 'Veranstaltung', value: "Weihnachtskonzert" },
-        { icon: 'lucide:map-pin', label: 'Stadt', value: "Köln" },
-        { icon: 'lucide:landmark', label: 'Venue', value: "Luxor" },
-        { icon: 'lucide:tag', label: 'Typ', value: "Konzert" },
-    ]}
+    hide={["Land"]}
+    tourLabel="Veranstaltung"
 />
 
 Das frühere Mysteryland-Archiv dokumentiert 5vor12 am 26. November 2010 in Köln (Luxor).
