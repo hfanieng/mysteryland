@@ -8,7 +8,7 @@ import SearchableSelectEnhancement from '@hfanieng/ui/searchable-select-enhancem
 <SearchableSelectEnhancement />
 <div class="row"><label>Event<select id="event"></select></label><label>Phase<select id="phase"><option value="before">Vor dem Event · Ankündigung</option><option value="after">Nach dem Event · Rückblick</option></select></label><button class="button" id="load">Entwurf laden</button></div>
 <p id="notice" role="status" aria-live="polite"></p>
-<section id="generator" hidden><h2>Beitrag vorbereiten</h2><p>Für einen Rückblick bitte eigene Eindrücke und passende Fotos auswählen. Die öffentliche Eventseite bleibt unverändert.</p>
+<section id="generator" hidden><h2>Beitrag vorbereiten</h2><p id="preparation"></p>
 <label>Beitragstext<textarea id="lead" rows="5"></textarea></label><label>Hashtags (höchstens fünf, durch Komma getrennt)<input id="tags"></label>
 <label id="format" hidden>Instagram-Format<select id="layout"><option value="photos">Galeriebilder</option><option value="throwback">Mysteryland Throwback · 5 Karten</option></select></label>
 <div id="cards" hidden></div>

@@ -189,6 +189,8 @@ test('Website erst nach Prüfung, passendem Deployment und manueller Sichtkontro
   });
   await page.context().route('https://mysteryland.biz/**', route => route.fulfill({ body: 'Testgalerie' }));
   await page.goto('/__media-import/?date=' + date);
+  const announcement = page.locator('#announcement-link');
+  await expect(announcement).toBeHidden();
   const live = page.locator('#website-live');
   const confirm = page.locator('#website-confirm');
   await page.locator('#website-verify').click();
@@ -205,8 +207,56 @@ test('Website erst nach Prüfung, passendem Deployment und manueller Sichtkontro
   const popup = page.waitForEvent('popup');
   await live.click();
   await (await popup).close();
+  await page.context().route('**/__social/draft?*', route => {
+    expect(route.request().method()).toBe('GET');
+    return route.fulfill({ json: { draft: null, lead: '', hashtags: [], selected: [],
+      images: [date + '_00-00-00.jpg', date + '_00-00-01.jpg'] } });
+  });
+  await page.context().route('**/__media-import/gallery?*', route => route.fulfill({ json: {
+    changed: false, items: [{ filename: date + '_00-00-00.jpg', alt: 'Plakat · Broilers' },
+      { filename: date + '_00-00-01.jpg', alt: 'Einladung' }],
+  } }));
   await confirm.click();
   await expect(page.locator('#website-live-status')).toContainText('Manuell bestätigt');
   await expect(confirm).toBeDisabled();
+  await expect(announcement).toHaveAttribute('href', '/__social/?date=2026-12-25&phase=before');
+  await expect(announcement).toBeVisible();
   expect(actions).toEqual(['status', 'verify', 'deployment', 'deployment', 'confirm']);
+  const next = page.waitForEvent('popup');
+  await announcement.click();
+  const social = await next;
+  await expect(social.getByRole('button', { name: 'Event', exact: true })).toContainText('Broilers');
+  await expect(social.getByRole('button', { name: 'Phase', exact: true })).toContainText('Vor dem Event');
+  await expect(social.locator('#preparation a')).toHaveAttribute('href', 'https://mysteryland.biz/events/2026/2026-12-25/');
+  await expect(social.getByLabel(/Plakat · Broilers/)).toBeChecked();
+  await expect(social.getByLabel(/Einladung/)).not.toBeChecked();
+  await expect(social.locator('#images img')).toHaveCount(2);
+});
+
+test('Ankündigung zeigt den Kanalstand und öffnet einen vorhandenen Entwurf nur lesend', async ({ page }) => {
+  const date = '2026-12-25';
+  const post = { text: 'Mein Text', account: '', visibility: '', media: [] };
+  const draft = { url: 'https://mysteryland.biz/events/2026/2026-12-25/', posts: {
+    instagram: post, facebook: { ...post, approval: {} }, whatsapp: { ...post, publication: { receipt: 'Status' } },
+  } };
+  await page.route('**/__media-import/preview', route => route.fulfill({ json: {
+    events: [{ date, title: 'Broilers', hasPage: true }], revision: 'v', files: [], galleries: [],
+  } }));
+  await page.route('**/__media-import/website?*', route => route.fulfill({ json: {
+    check: { status: 'passed' }, remote: { status: 'matching' }, confirmedAt: '2026-12-25T18:00:00Z',
+  } }));
+  await page.context().route('**/__social/draft?*', route => {
+    expect(route.request().method()).toBe('GET');
+    expect(route.request().url()).toContain('date=' + date + '&phase=before');
+    return route.fulfill({ json: { draft, hashtags: [], lead: '', images: [], selected: [] } });
+  });
+  await page.goto('/__media-import/?date=' + date);
+  await expect(page.locator('#announcement-channels li')).toHaveText([
+    'Instagram · Entwurf', 'Facebook · Freigegeben', 'WhatsApp-Status · Veröffentlicht',
+  ]);
+  const next = page.waitForEvent('popup');
+  await page.locator('#announcement-link').click();
+  const social = await next;
+  await expect(social.locator('#posts textarea').first()).toHaveValue('Mein Text');
+  await expect(social.locator('#generator')).toBeHidden();
 });

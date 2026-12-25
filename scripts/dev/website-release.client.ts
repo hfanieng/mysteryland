@@ -1,3 +1,4 @@
+import type { Post } from '../social/post.ts';
 import type { WebsiteStatus } from './website-release.ts';
 
 const section = document.querySelector<HTMLElement>('#website')!;
@@ -31,7 +32,50 @@ let confirmed = false;
 let generation = 0;
 let timer: number | undefined;
 
+const announcement = document.querySelector<HTMLElement>('#announcement')!;
+const summary = announcement.querySelector('#announcement-status')!;
+const channels = announcement.querySelector('#announcement-channels')!;
+const workspace = announcement.querySelector<HTMLAnchorElement>('#announcement-link')!;
+let socialRequest = 0;
+
+async function showAnnouncement() {
+  if (!confirmed) return;
+  const request = ++socialRequest;
+  const query = new URLSearchParams({ date, phase: 'before' });
+  summary.textContent = 'Gespeicherten Stand laden …';
+  channels.replaceChildren();
+  workspace.hidden = true;
+  try {
+    const response = await fetch('/__social/draft?' + query);
+    if (!response.ok) throw new Error();
+    const { draft } = await response.json() as { draft: { posts: Record<string, Post> } | null };
+    if (request !== socialRequest) return;
+    summary.textContent = draft
+      ? 'Gespeicherte Ankündigung fortsetzen. Texte, Freigaben und Belege bleiben erhalten.'
+      : 'Prüfe Plakat, Eventlink und Text vor dem Erzeugen der Entwürfe. Die Werkstatt veröffentlicht nichts automatisch.';
+    for (const [platform, label] of Object.entries({ instagram: 'Instagram', facebook: 'Facebook', whatsapp: 'WhatsApp-Status' })) {
+      const post = draft?.posts[platform];
+      const row = document.createElement('li');
+      const state = post?.publication ? 'Veröffentlicht' : post?.approval ? 'Freigegeben' : post ? 'Entwurf' : 'Noch kein Entwurf';
+      row.textContent = label + ' · ' + state;
+      channels.append(row);
+    }
+    workspace.href = '/__social/?' + query;
+    workspace.hidden = false;
+  } catch {
+    if (request === socialRequest) summary.textContent = 'Social-Stand nicht verfügbar. Bitte Deployment erneut abrufen.';
+  }
+}
+
+window.addEventListener('focus', showAnnouncement);
+
 function resetRemote() {
+  ++socialRequest;
+  announcement.hidden = !date;
+  workspace.hidden = true;
+  workspace.removeAttribute('href');
+  channels.replaceChildren();
+  summary.textContent = 'Nach der Bestätigung der Live-Galerie kannst du die Ankündigung vorbereiten.';
   key = undefined;
   confirmed = false;
   run.hidden = true;
@@ -77,6 +121,7 @@ async function update(action: 'status' | 'verify' | 'deployment' | 'confirm') {
     live.hidden = remote.status !== 'matching';
     confirmed = !!confirmedAt;
     if (confirmedAt) {
+      void showAnnouncement();
       liveStatus.textContent = 'Manuell bestätigt am ' + new Date(confirmedAt).toLocaleString('de-DE');
     } else if (key) {
       liveStatus.textContent = 'Öffne die öffentliche Galerie. Prüfe alle ' + imageCount + ' Bilder und ihre Reihenfolge.';

@@ -2,6 +2,8 @@
 
 Im vom Benutzer gestarteten Mysteryland-Dev-Server: <http://localhost:4322/__social/> oder <http://127.0.0.1:4322/__social/>. Kein zusätzlicher Server nötig. Nach dem ersten Einbau der Vite-Konfiguration muss ein bereits laufender Dev-Server gegebenenfalls vom Benutzer neu gestartet werden.
 
+Im [Bildimport](http://localhost:4322/__media-import/) schaltet die bestätigte Live-Galerie die Ankündigung frei. Beim Wiedereinstieg „Deployment abrufen“ wählen, um die gespeicherte Bestätigung am aktuellen Stand zu prüfen. Der Link öffnet die Werkstatt für dasselbe Event in „Vor dem Event · Ankündigung“. Bei neuen Entwürfen haben vorhandene Bildvorgaben Vorrang. Sonst sind als Plakat oder Poster beschriftete Motive vorgeschlagen. Auswahl und öffentlichen Link vor dem Erzeugen prüfen. Gespeicherte Entwürfe öffnen direkt. Beim Zurückwechseln in den Bildimport aktualisiert sich der gespeicherte Stand je Kanal.
+
 1. Event und Phase auswählen: Ankündigung vor dem Event oder Rückblick danach.
 2. Eigene Texte, bis zu fünf Hashtags und Galeriebilder auswählen. Vorhandene Social-Vorgaben dienen nur bei Ankündigungen als Ausgangspunkt; Rückblicke beginnen ohne übernommene Ankündigung.
 3. Medien und Texte erzeugen. Die Werkstatt verwendet den bestehenden `event:social`-Generator mit den Formaten für Facebook, Instagram und WhatsApp.

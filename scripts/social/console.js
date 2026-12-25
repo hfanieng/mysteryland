@@ -145,6 +145,43 @@ function setupThrowback(info) {
   });
 }
 let readThrowback;
+const params = new URLSearchParams(location.search);
+async function showImages(info, requested) {
+  const { date, phase } = requested;
+  const guided = !info.draft && phase === 'before' && date === params.get('date') && params.get('phase') === 'before';
+  const hint = $('preparation');
+  hint.textContent = phase === 'before' ? 'Wähle passende Motive für die Ankündigung.' : 'Für einen Rückblick bitte eigene Eindrücke und passende Fotos auswählen.';
+  const captions = new Map();
+  if (guided) {
+    const gallery = await request('/__media-import/gallery?date=' + encodeURIComponent(date));
+    if (gallery.changed) throw new Error('Galerie geändert. Bitte im Bildimport erneut prüfen.');
+    for (const item of gallery.items) captions.set(item.filename, item.alt || '');
+    hint.textContent = 'Prüfe die Bildauswahl und den öffentlichen Eventlink. ';
+    const url = `https://mysteryland.biz/events/${date.slice(0, 4)}/${date}/`;
+    const link = el('a', url, hint);
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noreferrer';
+  }
+  $('images').replaceChildren();
+  for (const name of info.images) {
+    const label = el('label', '', $('images'));
+    const check = el('input', '', label);
+    check.type = 'checkbox';
+    check.value = name;
+    const caption = captions.get(name);
+    check.checked = info.selected.length ? info.selected.some(id => name.includes(id)) : /^(Plakat|Poster)\b/i.test(caption || '');
+    if (caption !== undefined) {
+      const image = el('img', '', label);
+      image.loading = 'lazy';
+      image.alt = '';
+      image.src = '/__media-import/image?' + new URLSearchParams({ existing: date.replaceAll('-', '/') + '/' + name });
+    }
+    el('span', caption ? caption + ' · ' + name : name, label);
+  }
+  if (!info.images.length) el('p', 'Noch keine Galeriebilder vorhanden. Zuerst über event:media importieren.', $('images'));
+}
+
 async function load() {
   const requested = { date: $('event').value, phase: $('phase').value };
   selection = null;
@@ -152,14 +189,12 @@ async function load() {
   $('generator').hidden = true;
   $('posts').replaceChildren();
   const info = await request(endpoint(requested));
+  await showImages(info, requested);
   selection = requested;
   draft = info.draft;
   readThrowback = setupThrowback(info);
   $('lead').value = info.lead;
   $('tags').value = info.hashtags.join(', ');
-  $('images').replaceChildren();
-  info.images.forEach(name => { const label = el('label', '', $('images')); const check = el('input', '', label); check.type = 'checkbox'; check.value = name; check.checked = info.selected.some(id => name.includes(id)); el('span', name, label); });
-  if (!info.images.length) el('p', 'Noch keine Galeriebilder vorhanden. Zuerst über event:media importieren.', $('images'));
   render();
 }
 $('load').onclick = () => run(load);
@@ -169,4 +204,18 @@ $('generate').onclick = () => run(async () => {
   const images = [...document.querySelectorAll(throwback ? '#cards select' : '#images input:checked')].map(input => input.value);
   draft = await request(endpoint(), { action: 'generate', throwback, images, lead: $('lead').value, hashtags: $('tags').value.split(',').map(s => s.trim()).filter(Boolean) }); render();
 });
-run(async () => { const events = await request('/__social/events'); events.forEach(event => { const option = el('option', `${event.date} · ${event.title}`, $('event')); option.value = event.date; }); if (events.length) await load(); });
+run(async () => {
+  const events = await request('/__social/events');
+  for (const event of events) {
+    const option = el('option', `${event.date} · ${event.title}`, $('event'));
+    option.value = event.date;
+    option.selected = event.date === params.get('date');
+  }
+  if (params.has('phase')) $('phase').value = params.get('phase');
+  if (params.has('date') && $('event').value !== params.get('date')) {
+    $('event').selectedIndex = -1;
+    throw new Error('Das angeforderte Event ist nicht verfügbar. Bitte Event auswählen.');
+  }
+  if (!$('phase').value) throw new Error('Bitte eine gültige Phase auswählen.');
+  if (events.length) await load();
+});
