@@ -2,9 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { isEventDate } from '../../src/lib/event-date.ts';
-import { eventFilePath } from '../lib/event-files.ts';
+import { readGalleryMetadata } from '../../src/lib/photo-credit.ts';
+import { eventFilePath, galleryDirectory, galleryFiles } from '../lib/event-files.ts';
 import { readEventRevision } from '../lib/write-event-revision.ts';
-import { importMedia, type MediaImportEntry } from '../event/media.ts';
+import { importMedia, timestamp, type MediaImportEntry } from '../event/media.ts';
 import { resolveConflicts, type Conflict, type Decision } from './media-resolution.ts';
 
 const sidecar = (file: string) => file.replace(/\.[^.]+$/, '.md');
@@ -17,6 +18,22 @@ function fingerprint(file: string) {
 
 export function inspectConflicts(plan: MediaImportEntry[], galleryRoot: string, eventsRoot: string) {
   const groups = new Map<string, Conflict>();
+  // Index once per affected event. The filename may have been shifted by a previous import.
+  const indexes = new Map<string, { target: string; capture: string; motif?: string }[]>();
+  function inventory(date: string) {
+    const cached = indexes.get(date);
+    if (cached) return cached;
+    const directory = galleryDirectory(galleryRoot, date);
+    const images = galleryFiles(directory)
+      .filter(name => /^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.(jpg|webp|png)$/.test(name) && name.startsWith(date))
+      .map(name => {
+        const metadata = readGalleryMetadata(fs.readFileSync(path.join(directory, name)));
+        return { target: date.replaceAll('-', '/') + '/' + name,
+          capture: timestamp(metadata?.capturedAt), motif: metadata?.motif };
+      });
+    indexes.set(date, images);
+    return images;
+  }
   const reserved = new Set(plan.map(entry => entry.target));
   const hashes = new Map<string, string | undefined>();
   for (const entry of plan) {
@@ -26,7 +43,7 @@ export function inspectConflicts(plan: MediaImportEntry[], galleryRoot: string, 
     let group = groups.get(target);
     if (!group) {
       const digest = fingerprint(file);
-      group = { existing: !!digest, slots: digest ? [target] : [] };
+      group = { existing: !!digest, slots: digest ? [target] : [], replacements: [] };
       groups.set(target, group);
       hashes.set(file, digest);
       if (digest) {
@@ -50,9 +67,23 @@ export function inspectConflicts(plan: MediaImportEntry[], galleryRoot: string, 
       break;
     }
   }
-  const files = plan.map(entry => ({
-    ...entry, conflict: entry.reason && entry.target ? groups.get(entry.target) : undefined,
-  }));
+  const files = plan.map(entry => {
+    const { target, event: { date } } = entry;
+    const group = entry.reason && target ? groups.get(target) : undefined;
+    if (!group?.existing || !target || !date) return { ...entry, conflict: group };
+    const capture = entry.capture || path.parse(target).name;
+    const replacements = inventory(date)
+      .filter(image => image.target === target || (image.capture === capture && path.extname(image.target) === path.extname(target)))
+      .map(({ target, motif }) => {
+        const file = path.join(galleryRoot, target);
+        if (!hashes.has(file)) {
+          hashes.set(file, fingerprint(file));
+          hashes.set(sidecar(file), fingerprint(sidecar(file)));
+        }
+        return { target, motif };
+      });
+    return { ...entry, conflict: { ...group, replacements } };
+  });
   const revision = createHash('sha256').update(JSON.stringify([files, [...hashes]])).digest('hex');
   return { files, revision, hashes, galleryRoot, eventsRoot };
 }

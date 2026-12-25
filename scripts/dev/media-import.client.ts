@@ -32,7 +32,7 @@ const actions = { before: 'Davor einfügen', replace: 'Bestand ersetzen', after:
 
 function decisions(): Decision[] {
   return Array.from(groups.querySelectorAll<HTMLInputElement>('input:checked'), input => ({
-    name: input.dataset.file!, action: input.value as Decision['action'],
+    name: input.dataset.file!, action: input.value as Decision['action'], original: input.dataset.original,
   })).filter(item => item.action);
 }
 
@@ -81,7 +81,7 @@ function renderConflicts(preview: MediaImportPreview, date: string) {
         image.src = existingImageUrl(target);
         image.alt = 'Bestand ' + target;
         const previous = document.createElement('div');
-        previous.append(image, 'Bisher in der Galerie');
+        previous.append(image, 'Bestand am ursprünglichen Ziel');
         group.append(previous);
       } else group.append('Mehrere Dateien in der Inbox haben denselben Zielnamen.');
       byTarget.set(target, group);
@@ -95,8 +95,8 @@ function renderConflicts(preview: MediaImportPreview, date: string) {
     const legend = document.createElement('legend');
     legend.textContent = file.name;
     field.append(legend);
-    const options = existing ? ['', 'before', 'replace', 'after'] as const : ['', 'after'] as const;
-    for (const action of options) {
+    const options = existing ? ['', 'before', 'after'] as const : ['', 'after'] as const;
+    function choice(action: Decision['action'] | '', original?: string, motif?: string) {
       const label = document.createElement('label');
       const input = document.createElement('input');
       input.type = 'radio';
@@ -104,8 +104,32 @@ function renderConflicts(preview: MediaImportPreview, date: string) {
       input.dataset.file = file.name;
       input.value = action;
       input.checked = !action;
-      label.append(input, action ? existing ? actions[action] : 'Freie Folgezeit verwenden' : 'In der Inbox lassen');
+      if (original) {
+        input.dataset.original = original;
+        const thumbnail = new Image();
+        thumbnail.src = existingImageUrl(original);
+        thumbnail.alt = '';
+        const text = document.createElement('span');
+        const filename = document.createElement('code');
+        filename.textContent = original.split('/').pop()!;
+        text.append(motif || 'Ohne Motivbezeichnung', filename);
+        label.className = 'replacement';
+        label.append(input, thumbnail, text);
+        input.setAttribute('aria-label', [actions.replace, motif, filename.textContent].filter(Boolean).join(' · '));
+      } else {
+        label.append(input, action ? existing ? actions[action] : 'Freie Folgezeit verwenden' : 'In der Inbox lassen');
+      }
       field.append(label);
+    }
+    for (const action of options) choice(action);
+    if (existing) {
+      const replacements = file.conflict!.replacements;
+      const prompt = document.createElement('strong');
+      prompt.textContent = replacements?.length
+        ? 'Welches Motiv ersetzen?'
+        : 'Motivauswahl fehlt. Bitte Dev-Server neu starten und Vorschau aktualisieren.';
+      field.append(prompt);
+      for (const item of replacements ?? []) choice('replace', item.target, item.motif);
     }
     card.append(image, field);
     group.append(card);
@@ -353,9 +377,10 @@ function reviewImport(input: ImportInput) {
         name: step.action === 'keep' ? step.original.split('/').pop()! : step.name,
         src: step.action === 'keep' ? existingImageUrl(step.original) : imageUrl(step.name),
         action: actions[step.action], target: step.target,
+        previous: step.action === 'replace' ? step.original : undefined,
       }))
     : current.files.filter(file => input.names.includes(file.name)).map(file => ({
-        name: file.name, src: imageUrl(file.name), action: 'Importieren', target: file.target!,
+        name: file.name, src: imageUrl(file.name), action: 'Importieren', target: file.target!, previous: undefined,
       }));
   review.querySelector('#review-event')!.textContent = eventSelect.selectedOptions[0].text;
   review.querySelector('#review-destination')!.textContent = 'src/content/gallery/' + input.date.replaceAll('-', '/') + '/';
@@ -369,6 +394,14 @@ function reviewImport(input: ImportInput) {
     action.textContent = row.action;
     const target = document.createElement('code');
     target.textContent = row.target?.split('/').pop() ?? '';
+    if (row.previous) {
+      const previous = new Image();
+      previous.src = existingImageUrl(row.previous);
+      previous.alt = 'Bisheriges Motiv';
+      const original = document.createElement('code');
+      original.textContent = 'Bisher · ' + row.previous.split('/').pop();
+      details.append(previous, original);
+    }
     details.append(action, ' · ', row.name, target);
     item.append(image, details);
     return item;

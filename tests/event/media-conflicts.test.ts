@@ -11,8 +11,12 @@ const date = '2026-12-25';
 const poster = 'Plakat.jpeg';
 const invitation = 'Einladung.jpeg';
 const ticket = 'Ticket.jpeg';
+const midnight = '2026/12/25/2026-12-25_00-00-00.jpg';
+const shifted = '2026/12/25/2026-12-25_00-00-01.jpg';
 const decisions: Decision[] = [
-  { name: ticket, action: 'replace' }, { name: invitation, action: 'replace' }, { name: poster, action: 'before' },
+  { name: ticket, action: 'replace', original: '2026/12/25/2026-12-25_19-00-00.jpg' },
+  { name: invitation, action: 'replace', original: midnight },
+  { name: poster, action: 'before' },
 ];
 
 function fixture(t: TestContext) {
@@ -54,7 +58,7 @@ test('Plakat zuerst, Einladung mit ihren Verweisen danach, Ticket zuletzt und be
 
 test('Vorschau erkennt geänderten Bestand und verhindert zwei Ersetzungen oder unbekannte Quellen', t => {
   const { inspect, state, first, apply } = fixture(t);
-  assert.throws(() => apply([{ name: poster, action: 'replace' }, decisions[1]]), /nur eine/);
+  assert.throws(() => apply([{ name: poster, action: 'replace', original: midnight }, decisions[1]]), /nur eine/);
   assert.throws(() => apply([{ name: '../test', action: 'before' }]), /Ungültige/);
   fs.writeFileSync(first, 'neu');
   assert.notEqual(inspect().revision, state.revision);
@@ -79,4 +83,35 @@ test('Freie Folgezeit überspringt belegte Sekunden und behält Bestand ohne Ers
   const steps = resolveConflicts(inspect().files, [decisions[2]]);
   assert.equal(steps[1].action, 'keep');
   assert.ok(steps[1].target.endsWith('00-00-02.jpg'));
+});
+
+test('Gleiche Aufnahmezeit: nur das ausdrücklich gewählte, verschobene Motiv ersetzen', async t => {
+  const { inspect, first, second, last, mdx, inboxDir } = fixture(t);
+  const { default: sharp } = await import('sharp');
+  const writeImage = (file: string, background: string, time = '00:00:00') =>
+    sharp({ create: { width: 8, height: 8, channels: 3, background } })
+      .withExif({ IFD2: { DateTimeOriginal: '2026:12:25 ' + time } }).jpeg().toFile(file);
+  await writeImage(first, 'red');
+  await writeImage(second, 'blue');
+  await writeImage(last, 'green', '19:00:00');
+  const before = fs.readFileSync(first);
+  const report = fs.readFileSync(mdx);
+  const state = inspect();
+  const options = state.files.find(item => item.name === invitation)!.conflict!.replacements;
+  assert.deepEqual(options.map(item => item.target), [midnight, shifted]);
+  const chosen: Decision = { name: invitation, action: 'replace', original: shifted };
+  const apply = (items: Decision[]) => applyResolutions(state, date, items, path.join(inboxDir, '../backup'));
+  assert.throws(() => apply([{ name: invitation, action: 'replace' }]), /Motiv/);
+  assert.throws(() => apply([{ ...chosen, original: decisions[0].original }]), /Motiv/);
+  assert.throws(() => apply([chosen, { ...chosen, name: poster }]), /nur eine/);
+  const old = fs.readFileSync(second);
+  await writeImage(second, 'yellow');
+  assert.notEqual(state.revision, inspect().revision);
+  fs.writeFileSync(second, old);
+  const { backup } = apply([chosen]);
+  assert.deepEqual(fs.readFileSync(first), before);
+  assert.equal(fs.readFileSync(second, 'utf8'), invitation);
+  assert.deepEqual(fs.readFileSync(path.join(backup, path.basename(second))), old);
+  assert.deepEqual(fs.readFileSync(mdx), report);
+  assert.ok(fs.existsSync(path.join(inboxDir, poster)));
 });

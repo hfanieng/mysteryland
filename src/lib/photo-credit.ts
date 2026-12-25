@@ -48,9 +48,9 @@ export function readGalleryMetadata(bytes: Uint8Array) {
     const { exif, iptc, xmp } = ExifReader.load(bytes, {
       expanded: true,
       includeTags: {
-        exif: ['Artist', 'Copyright'],
+        exif: ['Artist', 'Copyright', 'DateTimeOriginal'],
         iptc: ['By-line', 'Copyright Notice', 'Keywords'],
-        xmp: ['creator', 'rights', 'subject'],
+        xmp: ['creator', 'rights', 'subject', 'DateTimeOriginal'],
       },
     });
     const subject = xmp?.subject?.value;
@@ -67,7 +67,10 @@ export function readGalleryMetadata(bytes: Uint8Array) {
       [...creators, ...descriptions(iptc?.['By-line'], exif?.Artist)],
       descriptions(xmp?.rights, iptc?.['Copyright Notice'], exif?.Copyright),
     );
-    return { tags, credit };
+    const capturedAt = exif?.DateTimeOriginal?.description ?? xmp?.DateTimeOriginal?.description;
+    const motif = ['Plakat', 'Einladung', 'Flyer', 'Running Order', 'Ticket'].find(kind =>
+      tags.some(tag => tag.toLowerCase() === kind.toLowerCase()));
+    return { tags, credit, capturedAt, motif };
   } catch (error) {
     if (error instanceof ExifReader.errors.MetadataMissingError
       || error instanceof ExifReader.errors.UnsupportedFormatError) return;

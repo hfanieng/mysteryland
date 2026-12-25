@@ -38,9 +38,7 @@ function nextImportName(filename: string, usedNames: Set<string>) {
   return name;
 }
 
-function galleryItem(variable: string, filename: string, title: string, tags: string[]) {
-  const motif = ['Plakat', 'Einladung', 'Flyer', 'Running Order', 'Ticket'].find(kind =>
-    tags.some(tag => tag.toLowerCase() === kind.toLowerCase()));
+function galleryItem(variable: string, filename: string, title: string, motif?: string) {
   if (motif) return `        { src: ${variable}, alt: '${motif} · ${escapeSingleQuoted(title)}', title: '${motif}' },`;
 
   const time = imageTime(filename);
@@ -111,7 +109,7 @@ export function syncEventGallery(eventDate: string, options: { galleryRoot?: str
       additions.push(filename);
       newImports.push(`import ${variable} from '${directory}${escapeSingleQuoted(filename)}';`);
     }
-    const line = existing ?? galleryItem(variable, filename, title, metadata?.tags ?? []);
+    const line = existing ?? galleryItem(variable, filename, title, metadata?.motif);
     const alt = line.match(/\balt:\s*(['"])((?:\\.|(?!\1).)*)\1/)?.[2]?.replace(/\\(['"\\])/g, '$1');
     return { filename, line, alt, credit: metadata?.credit, added: !existing };
   });

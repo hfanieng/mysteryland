@@ -39,6 +39,7 @@ interface InboxEntry {
   camera: [label: string, value: string][];
   event: MediaEventData;
   galleryImage?: GalleryImage;
+  capture?: string;
   credit?: PhotoCredit;
 }
 
@@ -88,7 +89,7 @@ export function mediaImportPaths(root = process.cwd()) {
   return { galleryRoot, inboxDir, exiftool };
 }
 
-function timestamp(raw: ExifValue | undefined) {
+export function timestamp(raw: ExifValue | undefined) {
   const match = String(raw || '').match(
     /^(\d{4}):(\d{2}):(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/,
   );
@@ -362,7 +363,7 @@ export function planMediaImport(
     const tags = keywords.map(keyword => keyword.toLowerCase());
     const kind = event.ticketFront || tags.includes('ticket') ? 'ticket' : tags.includes('foto') ? 'photo' : undefined;
     const entry: InboxEntry = {
-      sourceFile, name: path.basename(sourceFile), ino, size, mtimeMs,
+      sourceFile, name: path.basename(sourceFile), ino, size, mtimeMs, capture,
       metadata: previewMetadata(meta),
       camera: cameraMetadata(meta),
       event,

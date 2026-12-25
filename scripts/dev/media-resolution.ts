@@ -1,5 +1,6 @@
 export interface Conflict {
   existing: boolean;
+  replacements: { target: string; motif?: string }[];
   slots: string[];
 }
 
@@ -9,7 +10,7 @@ interface Candidate {
   conflict?: Conflict;
 }
 
-export type Decision = { name: string; action: 'before' | 'replace' | 'after' };
+export type Decision = { name: string; original?: string; action: 'before' | 'replace' | 'after' };
 export type Step = { name: string; target: string; action: Decision['action'] | 'keep'; original: string };
 
 // Used by the preview and independently by the server. Never accept a destination from the browser.
@@ -24,13 +25,21 @@ export function resolveConflicts(files: Candidate[], decisions: Decision[]) {
       throw new Error('Ungültige Konfliktauswahl. Bitte Vorschau aktualisieren.');
     }
     seen.add(file.name);
-    const group = groups.get(file.target) ?? [];
+    let original = file.target;
+    if (decision.action === 'replace') {
+      const match = file.conflict.replacements.find(item => item.target === decision.original);
+      if (!match) throw new Error('Wähle das zu ersetzende Motiv aus dem Bestand.');
+      original = match.target;
+    }
+    const group = groups.get(original) ?? [];
     group.push(decision);
-    groups.set(file.target, group);
+    groups.set(original, group);
   }
   const steps: Step[] = [];
   for (const [original, group] of groups) {
-    const { slots, existing } = files.find(file => file.target === original && file.conflict)!.conflict!;
+    // A shifted image may have no inbox file at its own sorting time.
+    const { slots, existing } = files.find(file => file.target === original && file.conflict)?.conflict
+      ?? { slots: [original], existing: true };
     const replacements = group.filter(item => item.action === 'replace');
     if (replacements.length > 1) throw new Error('Pro Bestandsbild ist nur eine neue Version möglich.');
     const ordered = [

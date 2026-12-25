@@ -129,3 +129,14 @@
 #sync-review summary { cursor: pointer; }
 #sync-confirm[hidden] { display: none; }
 #sync-items small { color: var(--muted); }
+
+#conflict-groups .replacement {
+  gap: .55rem;
+  padding: .5rem;
+  margin-top: .4rem;
+  border: 1px solid var(--border);
+  border-radius: .45rem;
+}
+#conflict-groups .replacement:has(:checked) { border-color: var(--accent); background: var(--color-surface-muted); }
+#conflict-groups .replacement img, #review-items div img { width: 4.5rem; height: 4rem; margin: 0; }
+#conflict-groups .replacement code { display: block; font-size: .8rem; color: var(--muted); }

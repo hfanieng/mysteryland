@@ -61,7 +61,7 @@ test('Konflikte vergleichen, Reihenfolge prüfen und ohne Import abbrechen', asy
   const files = ['Plakat.jpeg', 'Ticket.jpeg', 'Einladung.jpeg'].map((name, i) => ({
     name, metadata: [], event: { date }, reason: 'Belegt',
     target: slot(i === 1 ? '19-00-00' : '00-00-00'),
-    conflict: { existing: true, slots: i === 1 ? [slot('19-00-00')] : [slot('00-00-00'), slot('00-00-01')] },
+    conflict: { existing: true, replacements: [{ target: slot(i === 1 ? '19-00-00' : '00-00-00') }], slots: i === 1 ? [slot('19-00-00')] : [slot('00-00-00'), slot('00-00-01')] },
   }));
   let writes = 0;
   await page.route('**/__media-import/import', route => { writes++; return route.abort(); });
@@ -130,4 +130,38 @@ test('Eventgalerie bei leerer Inbox prüfen, abbrechen und erst nach Bestätigun
   await open.click();
   await expect(dialog).toContainText('bereits aktuell');
   await expect(dialog.locator('#sync-confirm')).toBeHidden();
+});
+
+test('Bei gleicher Aufnahmezeit wird die Einladung ausdrücklich statt des Plakats gewählt', async ({ page }) => {
+  const date = '2026-12-25';
+  const base = '2026/12/25/' + date + '_00-00-0';
+  const target = base + '0.jpg';
+  const shifted = base + '1.jpg';
+  const name = 'Einladung.jpeg';
+  const replacements = [{ target, motif: 'Plakat' }, { target: shifted, motif: 'Einladung' }];
+  const sent: unknown[] = [];
+  await page.route('**/__media-import/image?*', route => route.fulfill({ status: 204 }));
+  await page.route('**/__media-import/preview', route => route.fulfill({ json: {
+    revision: 'v2', events: [{ date, title: 'Broilers', hasPage: true }], galleries: [],
+    files: sent.length ? [] : [{ name, target, metadata: [], reason: 'Belegt', event: { date },
+      conflict: { existing: true, slots: [target, base + '2.jpg'], replacements } }],
+  } }));
+  await page.route('**/__media-import/import', route => {
+    sent.push(route.request().postDataJSON());
+    return route.fulfill({ json: { imported: [{ name, target: shifted }], skipped: [] } });
+  });
+  await page.goto('/__media-import/?date=' + date);
+  const resolve = page.locator('#resolve');
+  await expect(resolve).toBeDisabled();
+  await expect(page.getByRole('radio', { name: /Bestand ersetzen · Plakat/ })).not.toBeChecked();
+  await page.getByRole('radio', { name: /Bestand ersetzen · Einladung/ }).check();
+  await expect(page.locator('#order')).toContainText('00-00-01.jpg');
+  await resolve.click();
+  const review = page.getByRole('dialog', { name: 'Bildübernahme prüfen' });
+  await expect(review).toContainText('Bisher · ' + date + '_00-00-01.jpg');
+  await expect(review.locator('img')).toHaveCount(2);
+  expect(sent).toEqual([]);
+  await review.getByRole('button', { name: '1 Bild übernehmen' }).click();
+  await expect(page.locator('#notice')).toContainText('Importiert: 1');
+  expect(sent).toEqual([{ date, decisions: [{ name, action: 'replace', original: shifted }] }]);
 });
