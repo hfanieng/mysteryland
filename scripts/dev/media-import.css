@@ -117,14 +117,14 @@
 :is(#review-items, #sync-items) code { display: block; color: var(--muted); }
 #review-note { font-size: .9rem; }
 
-#gallery-sync {
+:is(#gallery-sync, #website) {
   margin-block: 1.5rem;
   border-block: 1px solid var(--border);
   --color-accent: var(--accent);
   --color-on-accent: light-dark(#fff, #211011);
 }
-#gallery-sync .actions { align-items: center; gap: 1rem; }
-#gallery-sync a { color: var(--accent); }
+:is(#gallery-sync, #website) .actions { align-items: center; gap: 1rem; }
+:is(#gallery-sync, #website) a { color: var(--accent); }
 #sync-review pre { white-space: pre-wrap; font-size: .85rem; background: var(--color-surface-muted); padding: .6rem; }
 #sync-review summary { cursor: pointer; }
 #sync-confirm[hidden] { display: none; }
@@ -140,3 +140,10 @@
 #conflict-groups .replacement:has(:checked) { border-color: var(--accent); background: var(--color-surface-muted); }
 #conflict-groups .replacement img, #review-items div img { width: 4.5rem; height: 4rem; margin: 0; }
 #conflict-groups .replacement code { display: block; font-size: .8rem; color: var(--muted); }
+
+#website ol { padding-left: 1.5rem; }
+#website li { padding: .8rem 0; }
+#website li + li { border-top: 1px solid var(--border); }
+#website h3 { margin: 0; font-size: 1rem; }
+#website-error { color: var(--accent); }
+#website-error:empty { display: none; }

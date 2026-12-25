@@ -1,3 +1,4 @@
+import { showWebsite } from './website-release.client.ts';
 import { resolveConflicts, type Decision } from './media-resolution.ts';
 import type { syncEventGallery } from '../event/gallery.ts';
 import type { MediaImportPreview, MediaImportResult } from './media-import.ts';
@@ -322,6 +323,7 @@ function renderFiles(preview: MediaImportPreview) {
 async function refresh() {
   current = undefined;
   syncSection.hidden = true;
+  showWebsite('', '');
   conflicts.hidden = true;
   groups.replaceChildren();
   files.replaceChildren();
@@ -465,6 +467,7 @@ type GalleryPreview = ReturnType<typeof syncEventGallery>;
 function showGalleryStep(preview: MediaImportPreview, date: string) {
   const event = preview.events.find(item => item.date === date);
   syncSection.hidden = !event || event.hasPage === false;
+  showWebsite(event?.hasPage ? date : '', eventSelect.selectedOptions[0]?.text ?? '');
   const outdated = event && event.hasPage === undefined;
   document.querySelector<HTMLButtonElement>('#sync-preview')!.disabled = !!outdated;
   syncStatus.textContent = outdated ? 'Für den Galerieabgleich bitte den Dev-Server neu starten und die Vorschau aktualisieren.' : '';
@@ -513,6 +516,7 @@ function showGalleryReview(date: string, preview: GalleryPreview) {
           method: 'POST', headers: { 'X-Gallery-Revision': preview.revision },
         });
         syncStatus.textContent = `${saved.eventFile} gespeichert. Prüfe das Ergebnis auf der lokalen Eventseite.`;
+        showWebsite(date, eventSelect.selectedOptions[0].text);
         requestAnimationFrame(() => localEvent.focus());
       } catch (error) {
         syncStatus.textContent = error instanceof Error ? error.message : String(error);

@@ -165,3 +165,48 @@ test('Bei gleicher Aufnahmezeit wird die Einladung ausdrücklich statt des Plaka
   await expect(page.locator('#notice')).toContainText('Importiert: 1');
   expect(sent).toEqual([{ date, decisions: [{ name, action: 'replace', original: shifted }] }]);
 });
+
+test('Website erst nach Prüfung, passendem Deployment und manueller Sichtkontrolle bestätigen', async ({ page }) => {
+  const date = '2026-12-25';
+  const actions: string[] = [];
+  let deployed = false;
+  let verified = false;
+  await page.route('**/__media-import/preview', route => route.fulfill({ json: {
+    events: [{ date, title: 'Broilers', hasPage: true }], revision: 'v', files: [], galleries: [],
+  } }));
+  await page.route('**/__media-import/website?*', route => {
+    const req = route.request();
+    const action = new URL(req.url()).searchParams.get('action')!;
+    actions.push(action);
+    if (action === 'verify') verified = true;
+    if (action === 'confirm') expect(req.headers()['x-live-review']).toBe('proof');
+    return route.fulfill({ json: {
+      imageCount: 3, check: { status: verified ? 'passed' : 'none' },
+      remote: ['deployment', 'confirm'].includes(action) ? { status: deployed ? 'matching' : 'different' } : undefined,
+      key: deployed && verified ? 'proof' : undefined,
+      confirmedAt: action === 'confirm' ? '2026-12-25T18:00:00Z' : undefined,
+    } });
+  });
+  await page.context().route('https://mysteryland.biz/**', route => route.fulfill({ body: 'Testgalerie' }));
+  await page.goto('/__media-import/?date=' + date);
+  const live = page.locator('#website-live');
+  const confirm = page.locator('#website-confirm');
+  await page.locator('#website-verify').click();
+  await expect(page.locator('#website-local-status')).toContainText('bestanden');
+  await expect(confirm).toBeDisabled();
+  await page.locator('#website-deploy').click();
+  await expect(page.locator('#website-remote-status')).toContainText('weichen');
+  await expect(live).toBeHidden();
+  deployed = true;
+  await page.locator('#website-deploy').click();
+  await expect(live).toBeVisible();
+  await expect(live).toHaveAttribute('href', 'https://mysteryland.biz/events/2026/2026-12-25/#galerie');
+  await expect(confirm).toBeDisabled();
+  const popup = page.waitForEvent('popup');
+  await live.click();
+  await (await popup).close();
+  await confirm.click();
+  await expect(page.locator('#website-live-status')).toContainText('Manuell bestätigt');
+  await expect(confirm).toBeDisabled();
+  expect(actions).toEqual(['status', 'verify', 'deployment', 'deployment', 'confirm']);
+});

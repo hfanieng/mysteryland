@@ -209,6 +209,14 @@ Das Kommando verarbeitet die gesamte Inbox und **verschiebt** die Bilder nach `s
 
 Für eine bestehende Eventseite im Bildimport „Galerieabgleich prüfen“ öffnen. Auch bei leerer Inbox lässt sich das Event über die Suche auswählen. Reihenfolge, Bildbeschreibungen, Fotocredits und die geplanten MDX-Änderungen prüfen. Nur „Galerie übernehmen“ schreibt die lokale Eventdatei. Bei zwischenzeitlichen Änderungen die Vorschau erneut öffnen. Anschließend über „Lokale Eventseite öffnen“ das Ergebnis prüfen.
 
+### Website veröffentlichen
+
+Im Bildimport unter „Website veröffentlichen“ nach dem Galerieabgleich `npm run verify` starten. Das Terminal des Dev-Servers zeigt die Ausgabe. Die Prüfung umfasst das gesamte Projekt. Änderungen an den geprüften Quellen können eine erneute Prüfung erfordern. Commit, Push und Release bleiben im bisherigen Ablauf.
+
+„Deployment abrufen“ liest den letzten Push- oder manuell gestarteten CI-Lauf auf `main` und den Produktionsjob über die GitHub CLI. Die GUI vergleicht die Event-MDX und die Galeriebilder mit dem ausgelieferten Commit. Bei Übereinstimmung die öffentliche Galerie öffnen und Bilder sowie Reihenfolge selbst kontrollieren. Die manuelle Bestätigung erfordert eine erfolgreiche lokale Prüfung und gilt nur für den geprüften Eventstand und Deployment-Lauf. Nach einem Neustart den Deployment-Status erneut abrufen. Prüfstand und Bestätigung liegen lokal unter `.local/website/`. Die GUI löst weder Push noch Deployment aus.
+
+### Galerieabgleich per CLI
+
 Alternativ per CLI, hier für OMD am 1. September 2026:
 
 ```bash

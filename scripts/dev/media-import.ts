@@ -8,6 +8,7 @@ import { eventFilePath } from '../lib/event-files.ts';
 import { isLocalRequest, readBody } from './local-request.ts';
 import type { Plugin } from 'vite';
 import { importMedia, inboxImages, mediaImportPaths, planMediaImport, previewEventGalleries, type MediaImportEntry } from '../event/media.ts';
+import { websiteRelease } from './website-release.ts';
 import { syncEventGallery } from '../event/gallery.ts';
 import { listMdxFiles, readFrontmatter } from '../lib/frontmatter.ts';
 
@@ -81,6 +82,7 @@ export default function mediaImportDevPlugin(): Plugin {
     name: 'mysteryland-local-media-import',
     apply: 'serve',
     configureServer(server) {
+      const website = websiteRelease(server.config.root);
       server.middlewares.use(async (req, res, next) => {
         const requestPath = (req.url || '/').split('?')[0];
         if (requestPath !== prefix && !requestPath.startsWith(`${prefix}/`)) return next();
@@ -117,6 +119,20 @@ export default function mediaImportDevPlugin(): Plugin {
             return res.end(script.code);
           }
 
+          if (requestPath === `${prefix}/website`) {
+            const params = new URL(req.url!, 'http://localhost').searchParams;
+            const action = params.get('action') ?? 'status';
+            const token = req.headers['x-live-review'];
+            if (!((req.method === 'GET' && (action === 'status' || action === 'deployment'))
+              || (req.method === 'POST' && (action === 'verify' || action === 'confirm')))) {
+              return json({ error: 'Unbekannte Aktion.' }, 405);
+            }
+            try {
+              return json(await website.status(params.get('date') ?? '', action, typeof token === 'string' ? token : undefined));
+            } catch (error) {
+              return json({ error: error instanceof Error ? error.message : 'Prüfung fehlgeschlagen.' }, 409);
+            }
+          }
           const paths = mediaImportPaths(server.config.root);
           const eventsRoot = path.resolve(server.config.root, process.env.EVENTS_ROOT || 'src/content/docs/events');
           if (requestPath === `${prefix}/gallery` && (req.method === 'GET' || req.method === 'POST')) {
