@@ -83,12 +83,17 @@ import InternalHeader from './InternalHeader.astro';
           </li>
         </ol>
       </section>
-      <section id="announcement" hidden aria-labelledby="announcement-title">
-        <h2 id="announcement-title">Social-Media-Ankündigung</h2>
-        <p id="announcement-status" role="status"></p>
-        <ul id="announcement-channels"></ul>
-        <a id="announcement-link" hidden target="_blank" rel="noopener">Ankündigung in der Social-Werkstatt öffnen ↗</a>
-      </section>
+      {[
+        { id: 'announcement', title: 'Ankündigung' },
+        { id: 'recap', title: 'Rückblick' },
+      ].map(({ id, title }) => (
+        <section id={id} class="social-step" hidden aria-labelledby={id + '-title'}>
+          <h2 id={id + '-title'}>Social-Media-{title}</h2>
+          <p id={id + '-status'} role="status"></p>
+          <ul id={id + '-channels'}></ul>
+          <a id={id + '-link'} hidden target="_blank" rel="noopener">{title} in der Social-Werkstatt öffnen ↗</a>
+        </section>
+      ))}
       <EditDialog id="sync-review" title="Galerieabgleich prüfen" cancelHref="/__media-import/" triggerHref="#sync-review">
         <strong id="sync-event"></strong>
         <p id="sync-summary"></p>

@@ -191,6 +191,7 @@ test('Website erst nach Prüfung, passendem Deployment und manueller Sichtkontro
   await page.goto('/__media-import/?date=' + date);
   const announcement = page.locator('#announcement-link');
   await expect(announcement).toBeHidden();
+  await expect(page.locator('#recap-link')).toBeHidden();
   const live = page.locator('#website-live');
   const confirm = page.locator('#website-confirm');
   await page.locator('#website-verify').click();
@@ -247,8 +248,9 @@ test('Ankündigung zeigt den Kanalstand und öffnet einen vorhandenen Entwurf nu
   } }));
   await page.context().route('**/__social/draft?*', route => {
     expect(route.request().method()).toBe('GET');
-    expect(route.request().url()).toContain('date=' + date + '&phase=before');
-    return route.fulfill({ json: { draft, hashtags: [], lead: '', images: [], selected: [] } });
+    const phase = new URL(route.request().url()).searchParams.get('phase');
+    const saved = phase === 'before' ? draft : { ...draft, posts: { instagram: { ...post, text: 'Mein Rückblick' } } };
+    return route.fulfill({ json: { draft: saved, hashtags: [], lead: '', images: [], selected: [] } });
   });
   await page.goto('/__media-import/?date=' + date);
   await expect(page.locator('#announcement-channels li')).toHaveText([
@@ -259,4 +261,54 @@ test('Ankündigung zeigt den Kanalstand und öffnet einen vorhandenen Entwurf nu
   const social = await next;
   await expect(social.locator('#posts textarea').first()).toHaveValue('Mein Text');
   await expect(social.locator('#generator')).toBeHidden();
+  await social.close();
+  await expect(page.locator('#recap-channels li')).toHaveText([
+    'Instagram · Entwurf', 'Facebook · Noch kein Entwurf', 'WhatsApp-Status · Noch kein Entwurf',
+  ]);
+  const popup = page.waitForEvent('popup');
+  await page.locator('#recap-link').click();
+  const recap = await popup;
+  await expect(recap.locator('#posts textarea').first()).toHaveValue('Mein Rückblick');
+  await expect(recap.locator('#generator')).toBeHidden();
+});
+
+test('Rückblick schlägt nur erfolgreich importierte Fotos unter dem endgültigen Namen vor', async ({ page }) => {
+  const date = '2026-12-25';
+  const images = ['00-00-00', '19-00-00', '21-30-01'].map(time => date + '_' + time + '.jpg');
+  const files = ['Ticket.jpg', 'Konzert.jpg'].map((name, i) => ({
+    name, target: '2026/12/25/' + images[i + 1], isPhoto: i === 1, isTicket: i === 0, metadata: [], event: { date },
+  }));
+  let imported = false;
+  await page.route('**/__media-import/preview', route => route.fulfill({ json: {
+    events: [{ date, title: 'Broilers', hasPage: true }], revision: 'v', files: imported ? [] : files, galleries: [],
+  } }));
+  await page.context().route('**/__media-import/image?*', route => route.fulfill({ status: 204 }));
+  await page.route('**/__media-import/import', route => {
+    imported = true;
+    return route.fulfill({ json: { imported: files, skipped: [] } });
+  });
+  await page.route('**/__media-import/website?*', route => route.fulfill({ json: {
+    check: { status: 'passed' }, remote: { status: 'matching' }, confirmedAt: imported ? '2026-12-25T22:00:00Z' : undefined,
+  } }));
+  await page.context().route('**/__social/draft?*', route => route.fulfill({ json: {
+    images, draft: null, lead: '', hashtags: [], selected: [],
+  } }));
+  await page.context().route('**/__media-import/gallery?*', route => route.fulfill({ json: {
+    changed: false, items: images.map((filename, i) => ({ filename, alt: ['Plakat', 'Ticket', 'Konzertfoto'][i] })),
+  } }));
+  await page.goto('/__media-import/?date=' + date);
+  await page.getByLabel('Konzert.jpg').check();
+  await page.getByLabel('Ticket.jpg').check();
+  await page.locator('#import').click();
+  await page.getByRole('button', { name: '2 Bilder übernehmen' }).click();
+  await expect(page.locator('#notice')).toContainText('Importiert: 2');
+  await page.reload();
+  const next = page.waitForEvent('popup');
+  await page.locator('#recap-link').click();
+  const social = await next;
+  await expect(social.getByRole('button', { name: 'Phase', exact: true })).toContainText('Nach dem Event');
+  await expect(social.locator('#event')).toHaveValue(date);
+  await expect(social.locator('#images input:checked')).toHaveCount(1);
+  await expect(social.getByLabel(/Konzertfoto/)).toBeChecked();
+  await expect(social.locator('#lead')).toHaveValue('');
 });

@@ -117,14 +117,14 @@
 :is(#review-items, #sync-items) code { display: block; color: var(--muted); }
 #review-note { font-size: .9rem; }
 
-:is(#gallery-sync, #website, #announcement) {
+:is(#gallery-sync, #website, .social-step) {
   margin-block: 1.5rem;
   border-block: 1px solid var(--border);
   --color-accent: var(--accent);
   --color-on-accent: light-dark(#fff, #211011);
 }
-:is(#gallery-sync, #website, #announcement) .actions { align-items: center; gap: 1rem; }
-:is(#gallery-sync, #website, #announcement) a { color: var(--accent); }
+:is(#gallery-sync, #website, .social-step) .actions { align-items: center; gap: 1rem; }
+:is(#gallery-sync, #website, .social-step) a { color: var(--accent); }
 #sync-review pre { white-space: pre-wrap; font-size: .85rem; background: var(--color-surface-muted); padding: .6rem; }
 #sync-review summary { cursor: pointer; }
 #sync-confirm[hidden] { display: none; }

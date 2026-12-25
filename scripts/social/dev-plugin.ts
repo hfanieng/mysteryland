@@ -42,6 +42,7 @@ export default function socialDevPlugin(root: string): Plugin {
           let body = '';
           for await (const chunk of req) { body += chunk; if (body.length > 100000) throw new Error('Eingabe zu groß.'); }
           const input = JSON.parse(body);
+          if (input.action === 'story') return json(await workspace.saveStory(date, phase, input));
           return json(input.action === 'generate' ? await workspace.generate(date, phase, input) : workspace.mutate(date, phase, input));
         } catch (error) { return json({ error: error instanceof Error ? error.message : String(error) }, error instanceof DraftConflict ? 409 : 400); }
       });

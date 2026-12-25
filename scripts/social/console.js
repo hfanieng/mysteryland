@@ -18,12 +18,14 @@ async function request(url, input) {
 async function run(action) {
   if (busy) return;
   busy = true;
+  $('story').inert = true;
   for (const id of ['event', 'phase', 'load', 'generate']) $(id).disabled = true;
   $('notice').textContent = 'Wird verarbeitet …';
   try { await action(); $('notice').textContent = 'Bereit. Bitte Beiträge und Medien sorgfältig prüfen.'; }
   catch (error) { $('notice').textContent = error.message; }
   finally {
     busy = false;
+    $('story').inert = false;
     for (const id of ['event', 'phase', 'load']) $(id).disabled = false;
     $('generate').disabled = !selection;
   }
@@ -148,15 +150,29 @@ let readThrowback;
 const params = new URLSearchParams(location.search);
 async function showImages(info, requested) {
   const { date, phase } = requested;
-  const guided = !info.draft && phase === 'before' && date === params.get('date') && params.get('phase') === 'before';
+  const guided = !info.draft && date === params.get('date') && phase === params.get('phase');
   const hint = $('preparation');
   hint.textContent = phase === 'before' ? 'Wähle passende Motive für die Ankündigung.' : 'Für einen Rückblick bitte eigene Eindrücke und passende Fotos auswählen.';
   const captions = new Map();
+  const imported = new Set();
   if (guided) {
     const gallery = await request('/__media-import/gallery?date=' + encodeURIComponent(date));
     if (gallery.changed) throw new Error('Galerie geändert. Bitte im Bildimport erneut prüfen.');
     for (const item of gallery.items) captions.set(item.filename, item.alt || '');
     hint.textContent = 'Prüfe die Bildauswahl und den öffentlichen Eventlink. ';
+    if (phase === 'after') {
+      try {
+        const names = JSON.parse(localStorage.getItem('mysteryland:recap:' + date) || '[]');
+        if (Array.isArray(names)) {
+          for (const name of names) if (captions.has(name) && info.images.includes(name)) imported.add(name);
+        }
+      } catch {
+        // Storage is optional. The gallery remains available for manual selection.
+      }
+      hint.textContent = imported.size
+        ? 'Fotos aus dem letzten Import sind vorausgewählt. Prüfe die Auswahl und ergänze deine Eindrücke. '
+        : 'Keine neuen Fotos aus dem letzten Import in diesem Browser gefunden. Wähle die Bilder für den Rückblick selbst aus. ';
+    }
     const url = `https://mysteryland.biz/events/${date.slice(0, 4)}/${date}/`;
     const link = el('a', url, hint);
     link.href = url;
@@ -170,7 +186,9 @@ async function showImages(info, requested) {
     check.type = 'checkbox';
     check.value = name;
     const caption = captions.get(name);
-    check.checked = info.selected.length ? info.selected.some(id => name.includes(id)) : /^(Plakat|Poster)\b/i.test(caption || '');
+    check.checked = phase === 'after' ? imported.has(name)
+      : info.selected.length ? info.selected.some(id => name.includes(id))
+      : /^(Plakat|Poster)\b/i.test(caption || '');
     if (caption !== undefined) {
       const image = el('img', '', label);
       image.loading = 'lazy';
@@ -182,8 +200,116 @@ async function showImages(info, requested) {
   if (!info.images.length) el('p', 'Noch keine Galeriebilder vorhanden. Zuerst über event:media importieren.', $('images'));
 }
 
+function setupStory(info, { date, phase }) {
+  const panel = $('story');
+  const list = $('story-cards');
+  const status = $('story-state');
+  panel.hidden = !info.images.length && !info.story;
+  panel.open = params.get('story') === '1';
+  const outdated = !('story' in info);
+  $('story-restart').hidden = !outdated;
+  let saved = info.story;
+  const editable = card => ({ ...card, hashtags: card.hashtags.join(' ') });
+  const cards = saved?.cards.map(editable) || [];
+  const newCard = () => ({
+    image: info.images.find(name => !cards.some(card => card.image === name)) || info.images[0],
+    text: '', hashtags: '',
+  });
+  if (!cards.length && info.images.length) cards.push(newCard());
+
+  function preview(photo, card, index) {
+    const file = saved?.media?.[index];
+    const link = photo.nextElementSibling;
+    link.hidden = !file;
+    if (file) {
+      photo.src = link.href = '/__social/media?file=' + encodeURIComponent(file);
+      link.download = date + '-' + phase + '-story-' + String(index + 1).padStart(2, '0') + '.jpg';
+    } else {
+      photo.src = '/__media-import/image?' + new URLSearchParams({ existing: date.replaceAll('-', '/') + '/' + card.image });
+    }
+  }
+  function changed() {
+    if (saved?.media) {
+      saved = { revision: saved.revision };
+      list.querySelectorAll('img').forEach((photo, i) => preview(photo, cards[i], i));
+    }
+    status.textContent = 'Ungespeichert · Speichern erzeugt die Vorschau mit Text und Hashtags.';
+  }
+  function draw() {
+    list.replaceChildren();
+    $('story-add').disabled = cards.length >= 10 || !info.images.length;
+    $('story-save').disabled = outdated || !cards.length || !info.images.length;
+    cards.forEach((card, i) => {
+      const row = el('fieldset', '', list);
+      el('legend', 'Bild ' + (i + 1), row);
+      const body = el('div', '', row);
+      body.className = 'story-body';
+      const visual = el('div', '', body);
+      const photo = el('img', '', visual);
+      photo.alt = 'Story-Motiv ' + (i + 1);
+      el('a', 'JPEG herunterladen', visual);
+      preview(photo, card, i);
+      const fields = el('div', '', body);
+      const select = el('select', '', el('label', 'Motiv', fields));
+      for (const name of info.images) el('option', name, select).value = name;
+      select.value = card.image;
+      select.onchange = () => {
+        card.image = select.value;
+        changed();
+        preview(photo, card, i);
+      };
+      const text = field('Story-Text', card.text, fields);
+      text.maxLength = 120;
+      text.oninput = () => { card.text = text.value; changed(); };
+      const tags = field('Hashtags (bis zu fünf, mit Leerzeichen trennen)', card.hashtags, fields);
+      tags.oninput = () => { card.hashtags = tags.value; changed(); };
+      const actions = el('div', '', fields);
+      actions.className = 'actions';
+      function action(title, disabled, target) {
+        const button = el('button', title, actions);
+        button.classList.add('button--secondary');
+        button.disabled = disabled;
+        button.onclick = () => {
+          changed();
+          cards.splice(i, 1);
+          if (target !== undefined) cards.splice(target, 0, card);
+          draw();
+          list.children[target ?? Math.min(i, cards.length - 1)]?.querySelector('input')?.focus();
+        };
+      }
+      action('Nach oben', i === 0, i - 1);
+      action('Nach unten', i === cards.length - 1, i + 1);
+      action('Entfernen', cards.length === 1);
+    });
+  }
+  $('story-add').onclick = () => {
+    changed();
+    cards.push(newCard());
+    draw();
+    list.lastElementChild.querySelector('input').focus();
+  };
+  $('story-save').onclick = () => run(async () => {
+    status.textContent = 'JPEGs werden erzeugt …';
+    try {
+      saved = await request(endpoint(), {
+        action: 'story', revision: saved?.revision,
+        cards: cards.map(card => ({ ...card, hashtags: card.hashtags.split(/[,\s]+/u).filter(Boolean) })),
+      });
+      cards.splice(0, cards.length, ...saved.cards.map(editable));
+      draw();
+      status.textContent = 'Lokal gespeichert · Vorschau prüfen und JPEGs in Reihenfolge herunterladen.';
+    } catch (error) {
+      status.textContent = error.message;
+      throw error;
+    }
+  });
+  draw();
+  status.textContent = saved ? 'Lokal gespeicherte Story · 1080 × 1920' : 'Die Vorschau mit Text erscheint nach dem Speichern.';
+}
+
 async function load() {
   const requested = { date: $('event').value, phase: $('phase').value };
+  $('story').hidden = true;
   selection = null;
   draft = null;
   $('generator').hidden = true;
@@ -191,6 +317,7 @@ async function load() {
   const info = await request(endpoint(requested));
   await showImages(info, requested);
   selection = requested;
+  setupStory(info, requested);
   draft = info.draft;
   readThrowback = setupThrowback(info);
   $('lead').value = info.lead;

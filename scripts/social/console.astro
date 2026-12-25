@@ -8,6 +8,17 @@ import SearchableSelectEnhancement from '@hfanieng/ui/searchable-select-enhancem
 <SearchableSelectEnhancement />
 <div class="row"><label>Event<select id="event"></select></label><label>Phase<select id="phase"><option value="before">Vor dem Event · Ankündigung</option><option value="after">Nach dem Event · Rückblick</option></select></label><button class="button" id="load">Entwurf laden</button></div>
 <p id="notice" role="status" aria-live="polite"></p>
+<details id="story" hidden>
+  <summary>Instagram-Story · 1080 × 1920</summary>
+  <p>Wähle die Reihenfolge und beschrifte jedes Bild einzeln. Text und Hashtags sind fest im JPEG und nicht anklickbar. Die Story bleibt lokal und unabhängig vom Feed.</p>
+  <p id="story-restart" class="state" hidden>Bitte vor dem Bearbeiten den Dev-Server neu starten und die Seite neu laden, um gespeicherte Storys zu laden und JPEGs zu erzeugen.</p>
+  <div id="story-cards"></div>
+  <div class="actions">
+    <button class="button button--secondary" id="story-add">Bild hinzufügen</button>
+    <button class="button" id="story-save">Story speichern und JPEGs erzeugen</button>
+  </div>
+  <p id="story-state" class="state" role="status"></p>
+</details>
 <section id="generator" hidden><h2>Beitrag vorbereiten</h2><p id="preparation"></p>
 <label>Beitragstext<textarea id="lead" rows="5"></textarea></label><label>Hashtags (höchstens fünf, durch Komma getrennt)<input id="tags"></label>
 <label id="format" hidden>Instagram-Format<select id="layout"><option value="photos">Galeriebilder</option><option value="throwback">Mysteryland Throwback · 5 Karten</option></select></label>

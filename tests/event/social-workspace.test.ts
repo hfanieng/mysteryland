@@ -124,7 +124,8 @@ test('a live renderer holds its phase until process death releases the reservati
     import { createWorkspace } from ${JSON.stringify(moduleUrl.href)};
     const workspace = createWorkspace(process.argv[1], async () => {
       process.send('rendering');
-      return new Promise(() => setInterval(() => {}, 60_000));
+      // Keep the pending render (and its SQLite handle) reachable until the child is killed.
+      return new Promise(resolve => setTimeout(resolve, 60_000));
     });
     await workspace.generate(process.argv[2], 'before', JSON.parse(process.argv[3]));
   `, root, date, JSON.stringify(input)], { stdio: ['ignore', 'ignore', 'inherit', 'ipc'] });
@@ -171,4 +172,26 @@ test('throwback uses three photos between the year and closing cards only for In
     const { width, height } = await sharp(workspace.mediaPath(file)).metadata();
     assert.deepEqual([width, height], [1080, 1350]);
   }
+});
+
+test('story exports stay separate from feed and reject stale edits and invalid cards', async context => {
+  const { workspace, input } = await workspaceFixture(context);
+  const date = '2027-02-21';
+  const feed = await workspace.generate(date, 'before', input);
+  const card = { image: 'ticket.jpg', text: 'Rock & Roll <live>', hashtags: ['Düsseldorf'] };
+  const save = (cards: unknown[], revision?: string) => workspace.saveStory(date, 'before', { cards, revision });
+  const first = await save([card]);
+  assert.deepEqual(first.cards[0].hashtags, ['#Düsseldorf']);
+  const meta = await sharp(workspace.mediaPath(first.media[0])).metadata();
+  assert.deepEqual([meta.width, meta.height, meta.format], [1080, 1920, 'jpeg']);
+  assert.equal(workspace.detail(date, 'after').story, null);
+  await assert.rejects(save([card]), DraftConflict);
+  await assert.rejects(save([{ ...card, image: '../ticket.jpg' }], first.revision), /Galeriebild/);
+  await assert.rejects(save([{ ...card, hashtags: ['#bad!'] }], first.revision), /Hashtags/);
+  await assert.rejects(save([{ ...card, text: ' ' }], first.revision), /Text/);
+  assert.deepEqual(workspace.detail(date, 'before').story, first);
+  const next = await save([{ ...card, text: 'Gleich geht’s los!', hashtags: [] }], first.revision);
+  assert.notEqual(first.revision, next.revision);
+  assert.deepEqual(workspace.detail(date, 'before').story, next);
+  assert.equal(workspace.read(date, 'before')?.revision, feed.revision);
 });

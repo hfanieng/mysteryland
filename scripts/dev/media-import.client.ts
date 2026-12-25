@@ -441,6 +441,18 @@ async function submitImport(input: ImportInput) {
     throw error;
   }
 
+  // Only the server knows the final filenames after conflict resolution.
+  if (outcome.imported.length) {
+    const photos = new Set(current?.files.filter(file => file.isPhoto).map(file => file.name));
+    const names = outcome.imported.flatMap(file =>
+      photos.has(file.name) && file.target ? [file.target.split('/').pop()!] : []);
+    try {
+      localStorage.setItem('mysteryland:recap:' + input.date, JSON.stringify(names));
+    } catch {
+      console.warn('Fotoauswahl für den Rückblick konnte nicht gespeichert werden.');
+    }
+  }
+
   const entries = [
     ...(outcome.backup ? ['Sicherung: ' + outcome.backup] : []),
     ...outcome.imported.map(file => `${file.name} → ${file.target}`),

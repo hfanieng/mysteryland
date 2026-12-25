@@ -32,16 +32,26 @@ let confirmed = false;
 let generation = 0;
 let timer: number | undefined;
 
-const announcement = document.querySelector<HTMLElement>('#announcement')!;
-const summary = announcement.querySelector('#announcement-status')!;
-const channels = announcement.querySelector('#announcement-channels')!;
-const workspace = announcement.querySelector<HTMLAnchorElement>('#announcement-link')!;
+const phases = [
+  { id: 'announcement', phase: 'before', title: 'Ankündigung', hint: 'Prüfe Plakat, Eventlink und Text vor dem Erzeugen der Entwürfe.' },
+  { id: 'recap', phase: 'after', title: 'Rückblick', hint: 'Prüfe die Fotos des letzten Imports und ergänze deine Eindrücke vom Konzert.' },
+].map(step => ({
+  ...step,
+  section: document.getElementById(step.id)!,
+  summary: document.getElementById(step.id + '-status')!,
+  channels: document.getElementById(step.id + '-channels')!,
+  workspace: document.querySelector<HTMLAnchorElement>('#' + step.id + '-link')!,
+}));
 let socialRequest = 0;
 
-async function showAnnouncement() {
+function showSocial() {
   if (!confirmed) return;
   const request = ++socialRequest;
-  const query = new URLSearchParams({ date, phase: 'before' });
+  for (const step of phases) void showPhase(step, request);
+}
+
+async function showPhase({ phase, title, hint, summary, channels, workspace }: typeof phases[number], request: number) {
+  const query = new URLSearchParams({ date, phase });
   summary.textContent = 'Gespeicherten Stand laden …';
   channels.replaceChildren();
   workspace.hidden = true;
@@ -51,8 +61,8 @@ async function showAnnouncement() {
     const { draft } = await response.json() as { draft: { posts: Record<string, Post> } | null };
     if (request !== socialRequest) return;
     summary.textContent = draft
-      ? 'Gespeicherte Ankündigung fortsetzen. Texte, Freigaben und Belege bleiben erhalten.'
-      : 'Prüfe Plakat, Eventlink und Text vor dem Erzeugen der Entwürfe. Die Werkstatt veröffentlicht nichts automatisch.';
+      ? title + ' fortsetzen. Texte, Freigaben und Belege bleiben erhalten.'
+      : hint + ' Die Werkstatt veröffentlicht nichts automatisch.';
     for (const [platform, label] of Object.entries({ instagram: 'Instagram', facebook: 'Facebook', whatsapp: 'WhatsApp-Status' })) {
       const post = draft?.posts[platform];
       const row = document.createElement('li');
@@ -67,15 +77,17 @@ async function showAnnouncement() {
   }
 }
 
-window.addEventListener('focus', showAnnouncement);
+window.addEventListener('focus', showSocial);
 
 function resetRemote() {
   ++socialRequest;
-  announcement.hidden = !date;
-  workspace.hidden = true;
-  workspace.removeAttribute('href');
-  channels.replaceChildren();
-  summary.textContent = 'Nach der Bestätigung der Live-Galerie kannst du die Ankündigung vorbereiten.';
+  for (const { section, workspace, channels, summary, title } of phases) {
+    section.hidden = !date;
+    workspace.hidden = true;
+    workspace.removeAttribute('href');
+    channels.replaceChildren();
+    summary.textContent = title + ' erst nach Bestätigung der Live-Galerie verfügbar.';
+  }
   key = undefined;
   confirmed = false;
   run.hidden = true;
@@ -121,7 +133,7 @@ async function update(action: 'status' | 'verify' | 'deployment' | 'confirm') {
     live.hidden = remote.status !== 'matching';
     confirmed = !!confirmedAt;
     if (confirmedAt) {
-      void showAnnouncement();
+      void showSocial();
       liveStatus.textContent = 'Manuell bestätigt am ' + new Date(confirmedAt).toLocaleString('de-DE');
     } else if (key) {
       liveStatus.textContent = 'Öffne die öffentliche Galerie. Prüfe alle ' + imageCount + ' Bilder und ihre Reihenfolge.';

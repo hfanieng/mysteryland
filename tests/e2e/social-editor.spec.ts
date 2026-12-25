@@ -78,3 +78,36 @@ test('a failed switch blocks generation until the selected event loads successfu
   await expect(page.locator('#generator')).toBeHidden();
   expect(writes).toEqual([{ date: second, lead: second }]);
 });
+
+test('story keeps individual captions and tags when reordered and hides outdated downloads', async ({ page }) => {
+  let story = null as object | null;
+  await openEditor(page, async route => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: { ...info, images: ['a.jpg', 'b.jpg'], story } });
+    const body = route.request().postDataJSON();
+    expect(body.action).toBe('story');
+    expect(body.cards).toEqual([
+      { image: 'b.jpg', text: 'Heute', hashtags: ['#Live', '#Rock'] },
+      { image: 'a.jpg', text: 'Gestern', hashtags: ['#Band'] },
+    ]);
+    story = { ...body, revision: '1', media: ['01.jpg', '02.jpg'] };
+    await route.fulfill({ json: story });
+  });
+  const panel = page.locator('#story');
+  await panel.locator('summary').click();
+  await panel.getByLabel('Story-Text').fill('Gestern');
+  await panel.getByLabel('Hashtags').fill('#Band');
+  await panel.getByText('Bild hinzufügen').click();
+  const secondCard = panel.getByRole('group', { name: 'Bild 2' });
+  await secondCard.getByLabel('Story-Text').fill('Heute');
+  await secondCard.getByLabel('Hashtags').fill('#Live #Rock');
+  await secondCard.getByText('Nach oben').click();
+  await panel.getByText('Story speichern und JPEGs erzeugen').click();
+  const downloads = panel.getByRole('link', { name: 'JPEG herunterladen' });
+  await expect(downloads).toHaveCount(2);
+  await page.getByText('Entwurf laden').click();
+  await panel.locator('summary').click();
+  await expect(panel.getByLabel('Story-Text').first()).toHaveValue('Heute');
+  await expect(downloads.first()).toHaveAttribute('href', '/__social/media?file=01.jpg');
+  await panel.getByLabel('Story-Text').first().fill('Neu');
+  await expect(downloads).toHaveCount(0);
+});
