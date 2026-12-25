@@ -5,7 +5,7 @@ test('Bildimport bestätigt nur markierte Bilder des gewählten Events', async (
   const other = '2026-12-26';
   const events = [{ date, title: 'Broilers' }, { date: other, title: 'Anderes Event' }];
   const files = ['Konzert.jpg', 'Zugabe.jpg', 'Ticket.jpg', 'Anderes.jpg'].map((name, i) => ({
-    name, metadata: [], event: { date: i === 3 ? other : date },
+    name, target: '2026/12/25/test.jpg', metadata: [], event: { date: i === 3 ? other : date },
     reason: i === 2 ? 'Zieldatei bereits vorhanden.' : undefined,
   }));
   const sent: unknown[] = [];
@@ -40,12 +40,16 @@ test('Bildimport bestätigt nur markierte Bilder des gewählten Events', async (
   await expect(submit).toBeDisabled();
   await chooseEvent('25.12.2026');
   await photo.check();
-  page.once('dialog', dialog => dialog.dismiss());
   await submit.click();
-  await expect(submit).toBeEnabled();
+  const review = page.getByRole('dialog', { name: 'Bildübernahme prüfen' });
+  await expect(review.getByRole('listitem')).toContainText('Konzert.jpg');
+  await expect(review.getByRole('button', { name: 'Abbrechen' })).toBeFocused();
+  await review.getByRole('button', { name: 'Abbrechen' }).click();
+  await expect(review).not.toBeVisible();
+  await expect(photo).toBeChecked();
   expect(sent).toEqual([]);
-  page.once('dialog', dialog => dialog.accept());
   await submit.click();
+  await review.getByRole('button', { name: '1 Bild übernehmen' }).click();
   await expect(page.locator('#notice')).toContainText('Importiert: 1. In der Inbox verblieben: 3.');
   expect(sent).toEqual([['v1', { date, names: ['Konzert.jpg'] }]]);
   await expect(submit).toBeDisabled();
@@ -79,8 +83,15 @@ test('Konflikte vergleichen, Reihenfolge prüfen und ohne Import abbrechen', asy
   await expect(page.locator('#order li')).toContainText([
     '00-00-00.jpg · Plakat.jpeg', '00-00-01.jpg · Einladung.jpeg', '19-00-00.jpg · Ticket.jpeg',
   ]);
-  page.once('dialog', dialog => dialog.dismiss());
   await resolve.click();
+  const review = page.getByRole('dialog', { name: 'Bildübernahme prüfen' });
+  await expect(review.getByRole('listitem')).toContainText([
+    /Davor einfügen.*Plakat.*00-00-00/, /Bestand ersetzen.*Einladung.*00-00-01/, /Bestand ersetzen.*Ticket.*19-00-00/,
+  ]);
+  await expect(review.getByRole('button', { name: '3 Bilder übernehmen' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(review).not.toBeVisible();
   await expect(resolve).toBeEnabled();
+  await expect(card('Ticket.jpeg').getByLabel('Bestand ersetzen')).toBeChecked();
   expect(writes).toBe(0);
 });

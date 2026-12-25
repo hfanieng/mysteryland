@@ -1,4 +1,6 @@
 ---
+import EditDialog from '@hfanieng/ui/edit-dialog';
+import ActionButton from '@hfanieng/ui/action-button';
 import SearchableSelectEnhancement from '@hfanieng/ui/searchable-select-enhancement';
 import InternalHeader from './InternalHeader.astro';
 ---
@@ -25,7 +27,7 @@ import InternalHeader from './InternalHeader.astro';
         <p>Das Zieldatum ergibt sich aus Dateiname, Metadaten oder Titel. Prüfe die Zielpfade. Nur markierte Bilder werden nach Bestätigung verschoben.</p>
         <div class="actions">
           <button type="button" id="refresh">Vorschau aktualisieren</button>
-          <button type="button" id="import" class="primary" disabled>Bilder importieren</button>
+          <button type="button" id="import" aria-haspopup="dialog" aria-controls="import-review" class="primary" disabled>Bilder importieren</button>
         </div>
       </header>
       <p id="issues-warning" hidden>GitHub-Issues sind gerade nicht verfügbar. Der lokale Import bleibt möglich.</p>
@@ -41,7 +43,7 @@ import InternalHeader from './InternalHeader.astro';
         <h3>Geplante Reihenfolge</h3>
         <ol id="order"></ol>
         <p id="resolution-hint" role="status"></p>
-        <button id="resolve" type="button" class="primary" disabled>Übernahme prüfen</button>
+        <button id="resolve" aria-haspopup="dialog" aria-controls="import-review" type="button" class="primary" disabled>Übernahme prüfen</button>
       </section>
       <section id="gallery-preview" aria-labelledby="gallery-title" hidden>
         <h2 id="gallery-title">Vorschau der Eventgalerie</h2>
@@ -108,6 +110,16 @@ import InternalHeader from './InternalHeader.astro';
           </div>
         </li>
       </template>
+      <EditDialog id="import-review" title="Bildübernahme prüfen" cancelHref="/__media-import/" triggerHref="#import-review">
+        <strong id="review-event"></strong>
+        <p>Aus der Inbox verschieben nach <code id="review-destination"></code></p>
+        <ol id="review-items"></ol>
+        <p id="review-note" hidden></p>
+        <div class="actions">
+          <ActionButton id="review-cancel" variant="secondary" autofocus>Abbrechen</ActionButton>
+          <ActionButton id="review-confirm">Bilder übernehmen</ActionButton>
+        </div>
+      </EditDialog>
     </main>
   </body>
 </html>

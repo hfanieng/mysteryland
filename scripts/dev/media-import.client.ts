@@ -77,7 +77,7 @@ function renderConflicts(preview: MediaImportPreview, date: string) {
       group.append(title);
       if (existing) {
         const image = new Image();
-        image.src = '/__media-import/image?' + new URLSearchParams({ existing: target });
+        image.src = existingImageUrl(target);
         image.alt = 'Bestand ' + target;
         const previous = document.createElement('div');
         previous.append(image, 'Bisher in der Galerie');
@@ -142,6 +142,10 @@ function renderFields(list: HTMLElement, fields: [string, string | undefined][])
     list.append(term, description);
   }
   list.hidden = list.childElementCount === 0;
+}
+
+function existingImageUrl(existing: string) {
+  return '/__media-import/image?' + new URLSearchParams({ existing });
 }
 
 function imageUrl(name: string) {
@@ -324,22 +328,63 @@ eventSelect.addEventListener('change', () => {
 });
 files.addEventListener('change', updateButton);
 refreshButton.addEventListener('click', () => act(refresh));
-importButton.addEventListener('click', () => act(async () => {
-  const names = selection();
-  const date = eventSelect.value;
-  if (!names.length || !confirm(`${eventSelect.selectedOptions[0].text}\n\n${names.length} Bild(er) aus der Inbox nach src/content/gallery/${date.replaceAll('-', '/')}/ verschieben?`)) return;
-  await submitImport({ date, names });
-}));
+type ImportInput = { date: string; names: string[] } | { date: string; decisions: Decision[] };
+const review = document.querySelector<HTMLDialogElement>('#import-review')!;
+const confirmButton = review.querySelector<HTMLButtonElement>('#review-confirm')!;
+const cancelButton = review.querySelector<HTMLButtonElement>('#review-cancel')!;
+let pending: ImportInput | undefined;
 
-resolveButton.addEventListener('click', () => act(async () => {
-  const choices = decisions();
-  const summary = Array.from(order.children, item => item.textContent).join('\n');
-  if (!choices.length || !confirm([eventSelect.selectedOptions[0].text, summary, hint.textContent,
-    'Diese Änderungen jetzt ausführen und die ausgewählten Bilder aus der Inbox verschieben?'].join('\n\n'))) return;
-  await submitImport({ date: eventSelect.value, decisions: choices });
-}));
+function reviewImport(input: ImportInput) {
+  if (!current || review.open) return;
+  const resolving = 'decisions' in input;
+  const count = resolving ? input.decisions.length : input.names.length;
+  if (!count) return;
+  const rows = resolving
+    ? resolveConflicts(current.files, input.decisions).map(step => ({
+        name: step.action === 'keep' ? step.original.split('/').pop()! : step.name,
+        src: step.action === 'keep' ? existingImageUrl(step.original) : imageUrl(step.name),
+        action: actions[step.action], target: step.target,
+      }))
+    : current.files.filter(file => input.names.includes(file.name)).map(file => ({
+        name: file.name, src: imageUrl(file.name), action: 'Importieren', target: file.target!,
+      }));
+  review.querySelector('#review-event')!.textContent = eventSelect.selectedOptions[0].text;
+  review.querySelector('#review-destination')!.textContent = 'src/content/gallery/' + input.date.replaceAll('-', '/') + '/';
+  review.querySelector('#review-items')!.replaceChildren(...rows.map(row => {
+    const item = document.createElement('li');
+    const image = new Image();
+    image.src = row.src;
+    image.alt = '';
+    const details = document.createElement('div');
+    const action = document.createElement('strong');
+    action.textContent = row.action;
+    const target = document.createElement('code');
+    target.textContent = row.target?.split('/').pop() ?? '';
+    details.append(action, ' · ', row.name, target);
+    item.append(image, details);
+    return item;
+  }));
+  const note = review.querySelector<HTMLElement>('#review-note')!;
+  note.hidden = !resolving;
+  note.textContent = resolving ? hint.textContent : '';
+  confirmButton.textContent = count === 1 ? '1 Bild übernehmen' : `${count} Bilder übernehmen`;
+  pending = input;
+  review.showModal();
+}
 
-async function submitImport(input: { date: string; names: string[] } | { date: string; decisions: Decision[] }) {
+importButton.addEventListener('click', () => reviewImport({ date: eventSelect.value, names: selection() }));
+resolveButton.addEventListener('click', () => reviewImport({ date: eventSelect.value, decisions: decisions() }));
+cancelButton.addEventListener('click', () => review.close());
+review.addEventListener('close', () => { if (!review.open) pending = undefined; });
+confirmButton.addEventListener('click', () => {
+  if (!pending || !review.open) return;
+  const input = pending;
+  pending = undefined;
+  review.close();
+  act(() => submitImport(input));
+});
+
+async function submitImport(input: ImportInput) {
   notice.textContent = 'Bilder werden importiert …';
   let outcome;
   try {
