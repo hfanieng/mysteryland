@@ -40,6 +40,10 @@ function descriptions(...tags: (DescribedTag | DescribedTag[] | undefined)[]) {
 }
 
 export function readPhotoCredit(bytes: Uint8Array): PhotoCredit | undefined {
+  return readGalleryMetadata(bytes)?.credit;
+}
+
+export function readGalleryMetadata(bytes: Uint8Array) {
   try {
     const { exif, iptc, xmp } = ExifReader.load(bytes, {
       expanded: true,
@@ -57,11 +61,13 @@ export function readPhotoCredit(bytes: Uint8Array): PhotoCredit | undefined {
     const creators = Array.isArray(creator)
       ? descriptions(creator)
       : descriptions(xmp?.creator);
-    return ownPhotoCredit(
-      [...keywords, ...descriptions(iptc?.Keywords)],
+    const tags = [...keywords, ...descriptions(iptc?.Keywords)];
+    const credit = ownPhotoCredit(
+      tags,
       [...creators, ...descriptions(iptc?.['By-line'], exif?.Artist)],
       descriptions(xmp?.rights, iptc?.['Copyright Notice'], exif?.Copyright),
     );
+    return { tags, credit };
   } catch (error) {
     if (error instanceof ExifReader.errors.MetadataMissingError
       || error instanceof ExifReader.errors.UnsupportedFormatError) return;

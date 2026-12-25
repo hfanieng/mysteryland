@@ -45,8 +45,35 @@ import InternalHeader from './InternalHeader.astro';
         <p id="resolution-hint" role="status"></p>
         <button id="resolve" aria-haspopup="dialog" aria-controls="import-review" type="button" class="primary" disabled>Übernahme prüfen</button>
       </section>
+      <section id="gallery-sync" hidden aria-labelledby="sync-title">
+        <h2 id="sync-title">Eventgalerie abgleichen</h2>
+        <p>Vergleiche die bereits importierten Bilder mit der lokalen Eventseite. Dateien in der Inbox bleiben unberücksichtigt.</p>
+        <div class="actions">
+          <ActionButton id="sync-preview" aria-haspopup="dialog" aria-controls="sync-review">Galerieabgleich prüfen</ActionButton>
+          <a id="local-event" target="_blank" rel="noopener">Lokale Eventseite öffnen ↗</a>
+        </div>
+        <p id="sync-status" role="status"></p>
+      </section>
+      <EditDialog id="sync-review" title="Galerieabgleich prüfen" cancelHref="/__media-import/" triggerHref="#sync-review">
+        <strong id="sync-event"></strong>
+        <p id="sync-summary"></p>
+        <ol id="sync-items"></ol>
+        <details>
+          <summary>Änderungen an der MDX-Datei</summary>
+          <h3>Neue Importe</h3>
+          <pre id="sync-imports"></pre>
+          <h3>Bisherige Galerie</h3>
+          <pre id="sync-before"></pre>
+          <h3>Geplante Galerie</h3>
+          <pre id="sync-after"></pre>
+        </details>
+        <div class="actions">
+          <ActionButton id="sync-cancel" variant="secondary" autofocus>Abbrechen</ActionButton>
+          <ActionButton id="sync-confirm">Galerie übernehmen</ActionButton>
+        </div>
+      </EditDialog>
       <section id="gallery-preview" aria-labelledby="gallery-title" hidden>
-        <h2 id="gallery-title">Vorschau der Eventgalerie</h2>
+        <h2 id="gallery-title">Vorschau der Inbox</h2>
         <div id="galleries"></div>
       </section>
       <section aria-labelledby="inbox-title">

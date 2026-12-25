@@ -8,7 +8,8 @@ import { eventFilePath } from '../lib/event-files.ts';
 import { isLocalRequest, readBody } from './local-request.ts';
 import type { Plugin } from 'vite';
 import { importMedia, inboxImages, mediaImportPaths, planMediaImport, previewEventGalleries, type MediaImportEntry } from '../event/media.ts';
-import { readFrontmatter } from '../lib/frontmatter.ts';
+import { syncEventGallery } from '../event/gallery.ts';
+import { listMdxFiles, readFrontmatter } from '../lib/frontmatter.ts';
 
 const prefix = '/__media-import';
 const assets = new Map<string, [filename: string, type: string]>([
@@ -50,13 +51,16 @@ export function selectedMedia(plan: MediaImportEntry[], input: unknown) {
 function preview({ files: plan, revision, eventsRoot }: ReturnType<typeof inspectConflicts>, issues: EventIssue[]) {
   return {
     revision,
-    events: [...new Set(plan.map(entry => entry.event.date))]
+    events: [...new Set([
+      ...plan.map(entry => entry.event.date),
+      ...listMdxFiles(eventsRoot).map(file => path.basename(file, '.mdx')),
+    ])]
       .filter((date): date is string => !!date && isEventDate(date))
       .sort().reverse().map(date => {
         const file = eventFilePath(eventsRoot, date);
         const data = fs.existsSync(file) ? readFrontmatter(file)?.data : undefined;
         const title = data ? [data.displayTitle || data.title, data.city].filter(Boolean).join(' · ') : 'Ohne Eventseite';
-        return { date, title };
+        return { date, title, hasPage: !!data };
       }),
     galleries: previewEventGalleries(plan),
     files: plan.map(entry => ({
@@ -115,6 +119,22 @@ export default function mediaImportDevPlugin(): Plugin {
 
           const paths = mediaImportPaths(server.config.root);
           const eventsRoot = path.resolve(server.config.root, process.env.EVENTS_ROOT || 'src/content/docs/events');
+          if (requestPath === `${prefix}/gallery` && (req.method === 'GET' || req.method === 'POST')) {
+            const date = new URL(req.url!, 'http://localhost').searchParams.get('date') ?? '';
+            if (!isEventDate(date)) return json({ error: 'Ungültiges Eventdatum.' }, 400);
+            const write = req.method === 'POST';
+            const token = req.headers['x-gallery-revision'];
+            if (write && (typeof token !== 'string' || !token)) return json({ error: 'Vorschau fehlt.' }, 400);
+            try {
+              const { eventFile, ...gallery } = syncEventGallery(date, {
+                galleryRoot: paths.galleryRoot, eventsRoot, write,
+                expectedRevision: write ? String(token) : undefined,
+              });
+              return json({ ...gallery, eventFile: path.basename(eventFile) });
+            } catch (error) {
+              return json({ error: error instanceof Error ? error.message : 'Galerieabgleich fehlgeschlagen.' }, 409);
+            }
+          }
           if (req.method === 'GET' && requestPath === `${prefix}/preview`) {
             const plan = planMediaImport(paths);
             const state = inspectConflicts(plan, paths.galleryRoot, eventsRoot);

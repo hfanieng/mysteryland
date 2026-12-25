@@ -95,3 +95,39 @@ test('Konflikte vergleichen, Reihenfolge prüfen und ohne Import abbrechen', asy
   await expect(card('Ticket.jpeg').getByLabel('Bestand ersetzen')).toBeChecked();
   expect(writes).toBe(0);
 });
+
+test('Eventgalerie bei leerer Inbox prüfen, abbrechen und erst nach Bestätigung speichern', async ({ page }) => {
+  const date = '2026-12-25';
+  const writes: string[] = [];
+  await page.route('**/__media-import/preview', route => route.fulfill({
+    json: { events: [{ date, title: 'Broilers', hasPage: true }], revision: 'v1', files: [], galleries: [] },
+  }));
+  await page.route('**/__media-import/image?*', route => route.fulfill({ status: 204 }));
+  await page.route('**/__media-import/gallery?*', route => {
+    const req = route.request();
+    if (req.method() === 'POST') writes.push(req.headers()['x-gallery-revision']);
+    return route.fulfill({ json: {
+      eventFile: date + '.mdx', revision: 'gallery-v1', changed: !writes.length, imageCount: 2,
+      newImports: ['import plakat'], before: 'Bisher', after: 'Danach',
+      items: [{ filename: 'plakat.jpg', alt: 'Plakat', added: !writes.length },
+        { filename: 'foto.jpg', alt: 'Bühne', credit: { creator: 'Fotograf' } }],
+    } });
+  });
+  await page.goto('/__media-import/?date=' + date);
+  const open = page.getByRole('button', { name: 'Galerieabgleich prüfen' });
+  const dialog = page.getByRole('dialog', { name: 'Galerieabgleich prüfen' });
+  await open.click();
+  await expect(dialog.getByRole('listitem')).toContainText(['Neu · Plakat', 'Fotograf']);
+  await dialog.locator('summary').click();
+  await expect(dialog.locator('#sync-after')).toHaveText('Danach');
+  await dialog.getByText('Abbrechen').click();
+  expect(writes).toEqual([]);
+  await open.click();
+  await dialog.getByText('Galerie übernehmen').click();
+  await expect(page.locator('#sync-status')).toContainText('gespeichert');
+  expect(writes).toEqual(['gallery-v1']);
+  await expect(page.locator('#local-event')).toHaveAttribute('href', '/events/2026/2026-12-25/');
+  await open.click();
+  await expect(dialog).toContainText('bereits aktuell');
+  await expect(dialog.locator('#sync-confirm')).toBeHidden();
+});

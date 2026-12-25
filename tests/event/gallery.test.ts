@@ -106,3 +106,41 @@ test('stops before dropping an unmatched editorial gallery entry', context => {
   assert.throws(() => syncEventGallery('2026-07-17', paths), /Unmatched gallery entries/);
   assert.equal(fs.readFileSync(paths.eventFile, 'utf8'), original);
 });
+
+test('Galerievorschau mit Revision schützt MDX und Bildbestand vor veralteter Bestätigung', context => {
+  const paths = fixture(context);
+  const date = '2026-07-17';
+  const original = fs.readFileSync(paths.eventFile, 'utf8');
+  const preview = () => syncEventGallery(date, { ...paths, write: false });
+  const first = preview();
+  assert.equal(fs.readFileSync(paths.eventFile, 'utf8'), original);
+  assert.deepEqual(first.items.map(item => item.added), [false, true]);
+  assert.equal(first.items[0].alt, 'Ticket');
+  assert.ok(original.includes(first.before));
+  const apply = (expectedRevision: string) => syncEventGallery(date, { ...paths, write: true, expectedRevision });
+  fs.writeFileSync(path.join(paths.galleryRoot, '2026/07/17/2026-07-17_20-07-11.jpg'), 'changed');
+  assert.throws(() => apply(first.revision), /erneut prüfen/);
+  const second = preview();
+  fs.appendFileSync(paths.eventFile, 'Nachtrag');
+  assert.throws(() => apply(second.revision), /erneut prüfen/);
+  assert.equal(fs.readFileSync(paths.eventFile, 'utf8'), original + 'Nachtrag');
+  const third = preview();
+  apply(third.revision);
+  const saved = fs.readFileSync(paths.eventFile, 'utf8');
+  assert.ok(saved.includes(third.after));
+  assert.ok(saved.endsWith('Nachtrag'));
+  assert.equal(preview().changed, false);
+});
+
+test('Plakat wird anhand der Metadaten erkannt und vor dem Ticket einsortiert', async context => {
+  const paths = fixture(context);
+  const { default: sharp } = await import('sharp');
+  const poster = path.join(paths.galleryRoot, '2026/07/17/2026-07-17_00-00-00.jpg');
+  await sharp({ create: { width: 4, height: 4, channels: 3, background: 'red' } })
+    .withXmp('<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:subject><rdf:Bag><rdf:li>Plakat</rdf:li></rdf:Bag></dc:subject></rdf:Description></rdf:RDF></x:xmpmeta>')
+    .jpeg().toFile(poster);
+  const preview = syncEventGallery('2026-07-17', { ...paths, write: false });
+  assert.equal(preview.items[0].alt, 'Plakat · Die Toten Hosen');
+  assert.equal(preview.items[0].credit, undefined);
+  assert.equal(preview.items[1].alt, 'Ticket');
+});

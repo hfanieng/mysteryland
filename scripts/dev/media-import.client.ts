@@ -1,4 +1,5 @@
 import { resolveConflicts, type Decision } from './media-resolution.ts';
+import type { syncEventGallery } from '../event/gallery.ts';
 import type { MediaImportPreview, MediaImportResult } from './media-import.ts';
 
 const refreshButton = document.querySelector<HTMLButtonElement>('#refresh')!;
@@ -125,7 +126,7 @@ function updateButton() {
   importButton.textContent = count === 1 ? '1 Bild importieren' : count ? `${count} Bilder importieren` : 'Bilder importieren';
 }
 
-async function request<T>(action: 'preview' | 'import', options?: RequestInit): Promise<T> {
+async function request<T>(action: 'preview' | 'import' | `gallery?date=${string}`, options?: RequestInit): Promise<T> {
   const response = await fetch(`/__media-import/${action}`, options);
   const data = await response.json();
   if (!response.ok) throw new Error(data.error);
@@ -226,7 +227,7 @@ function renderGalleries(groups: MediaImportPreview['galleries'], files: MediaIm
 function renderPreview(preview: MediaImportPreview) {
   revision = preview.revision;
   current = preview;
-  const previous = eventSelect.value;
+  const previous = eventSelect.value || new URL(location.href).searchParams.get('date') || '';
   eventSelect.replaceChildren(new Option('Event wählen …', ''), ...preview.events.map(({ date, title }) =>
     new Option(`${displayDate(date)} · ${title}`, date)));
   if (preview.events.some(event => event.date === previous)) eventSelect.value = previous;
@@ -236,6 +237,7 @@ function renderPreview(preview: MediaImportPreview) {
 
 function renderFiles(preview: MediaImportPreview) {
   const date = eventSelect.value;
+  showGalleryStep(preview, date);
   renderConflicts(preview, date);
   importButton.hidden = !conflicts.hidden && !preview.files.some(file => file.event.date === date && !file.reason);
   renderGalleries(preview.galleries.filter(group => !date || group.date === date), preview.files);
@@ -295,6 +297,7 @@ function renderFiles(preview: MediaImportPreview) {
 
 async function refresh() {
   current = undefined;
+  syncSection.hidden = true;
   conflicts.hidden = true;
   groups.replaceChildren();
   files.replaceChildren();
@@ -306,6 +309,7 @@ async function refresh() {
 async function act(action: () => Promise<void>) {
   refreshButton.disabled = true;
   eventSelect.disabled = true;
+  syncSection.inert = true;
   conflicts.inert = true;
   files.setAttribute('inert', '');
   importButton.disabled = true;
@@ -315,6 +319,7 @@ async function act(action: () => Promise<void>) {
     notice.textContent = error instanceof Error ? error.message : String(error);
   } finally {
     refreshButton.disabled = false;
+    syncSection.inert = false;
     conflicts.inert = false;
     files.removeAttribute('inert');
     eventSelect.disabled = !current?.events.length;
@@ -323,6 +328,10 @@ async function act(action: () => Promise<void>) {
 }
 
 eventSelect.addEventListener('change', () => {
+  const url = new URL(location.href);
+  if (eventSelect.value) url.searchParams.set('date', eventSelect.value);
+  else url.searchParams.delete('date');
+  history.replaceState(history.state, '', url);
   if (current) renderFiles(current);
   updateButton();
 });
@@ -411,5 +420,87 @@ async function submitImport(input: ImportInput) {
   await refresh();
   notice.textContent = `Importiert: ${outcome.imported.length}. In der Inbox verblieben: ${files.childElementCount}.`;
 }
+
+const syncSection = document.querySelector<HTMLElement>('#gallery-sync')!;
+const syncDialog = document.querySelector<HTMLDialogElement>('#sync-review')!;
+const syncStatus = document.querySelector('#sync-status')!;
+const syncConfirm = document.querySelector<HTMLButtonElement>('#sync-confirm')!;
+const syncCancel = document.querySelector<HTMLButtonElement>('#sync-cancel')!;
+const localEvent = document.querySelector<HTMLAnchorElement>('#local-event')!;
+type GalleryPreview = ReturnType<typeof syncEventGallery>;
+
+function showGalleryStep(preview: MediaImportPreview, date: string) {
+  const event = preview.events.find(item => item.date === date);
+  syncSection.hidden = !event || event.hasPage === false;
+  const outdated = event && event.hasPage === undefined;
+  document.querySelector<HTMLButtonElement>('#sync-preview')!.disabled = !!outdated;
+  syncStatus.textContent = outdated ? 'Für den Galerieabgleich bitte den Dev-Server neu starten und die Vorschau aktualisieren.' : '';
+  localEvent.href = `/events/${date.slice(0, 4)}/${date}/`;
+}
+
+function showGalleryReview(date: string, preview: GalleryPreview) {
+  const count = preview.items.filter(item => item.added).length;
+  const total = preview.imageCount === 1 ? '1 Bild' : preview.imageCount + ' Bilder';
+  syncDialog.querySelector('#sync-event')!.textContent = eventSelect.selectedOptions[0].text;
+  syncDialog.querySelector('#sync-summary')!.textContent = preview.changed
+    ? `${preview.eventFile} · ${total}, davon ${count} neu. Nur die lokale Eventdatei wird geändert.`
+    : 'Die lokale Galerie ist bereits aktuell.';
+  syncDialog.querySelector('#sync-items')!.replaceChildren(...preview.items.map(item => {
+    const row = document.createElement('li');
+    const image = new Image();
+    image.src = existingImageUrl(date.replaceAll('-', '/') + '/' + item.filename);
+    image.alt = item.alt ?? '';
+    const details = document.createElement('div');
+    const description = document.createElement('strong');
+    description.textContent = (item.added ? 'Neu · ' : '') + (item.alt || 'Keine Bildbeschreibung');
+    const filename = document.createElement('code');
+    filename.textContent = item.filename;
+    const credit = document.createElement('small');
+    credit.textContent = item.credit ? 'Foto · ' + item.credit.creator : 'Kein Fotocredit';
+    details.append(description, filename, credit);
+    row.append(image, details);
+    return row;
+  }));
+  const details = syncDialog.querySelector('details')!;
+  details.open = false;
+  details.hidden = !preview.changed;
+  syncDialog.querySelector('#sync-imports')!.textContent = preview.newImports.join('\n') || 'Keine';
+  syncDialog.querySelector('#sync-before')!.textContent = preview.before;
+  syncDialog.querySelector('#sync-after')!.textContent = preview.after;
+  syncCancel.textContent = preview.changed ? 'Abbrechen' : 'Schließen';
+  syncConfirm.hidden = !preview.changed;
+  syncConfirm.disabled = !preview.changed;
+  syncConfirm.onclick = () => {
+    if (!syncDialog.open || !preview.changed || date !== eventSelect.value) return;
+    syncDialog.close();
+    act(async () => {
+      syncStatus.textContent = 'Galerie wird aktualisiert …';
+      try {
+        const saved = await request<GalleryPreview>(`gallery?date=${date}`, {
+          method: 'POST', headers: { 'X-Gallery-Revision': preview.revision },
+        });
+        syncStatus.textContent = `${saved.eventFile} gespeichert. Prüfe das Ergebnis auf der lokalen Eventseite.`;
+        requestAnimationFrame(() => localEvent.focus());
+      } catch (error) {
+        syncStatus.textContent = error instanceof Error ? error.message : String(error);
+      }
+    });
+  };
+  syncDialog.showModal();
+}
+
+syncCancel.addEventListener('click', () => syncDialog.close());
+document.querySelector('#sync-preview')!.addEventListener('click', () => act(async () => {
+  const date = eventSelect.value;
+  syncStatus.textContent = 'Galerie wird geprüft …';
+  try {
+    const preview = await request<GalleryPreview>(`gallery?date=${date}`);
+    syncStatus.textContent = '';
+    syncSection.inert = false;
+    showGalleryReview(date, preview);
+  } catch (error) {
+    syncStatus.textContent = error instanceof Error ? error.message : String(error);
+  }
+}));
 
 act(refresh);

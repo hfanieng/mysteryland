@@ -96,16 +96,16 @@
 #conflict-groups input { margin: 0; accent-color: var(--accent); }
 #order li { padding-block: .25rem; }
 
-#import-review {
+:is(#import-review, #sync-review) {
   box-sizing: border-box;
   overflow-wrap: anywhere;
   border-radius: .75rem;
   --color-accent: var(--accent);
   --color-on-accent: light-dark(#fff, #211011);
 }
-#import-review .actions { justify-content: flex-end; margin-top: 1.25rem; }
-#review-items { padding: 0; list-style: none; }
-#review-items li {
+:is(#import-review, #sync-review) .actions { justify-content: flex-end; margin-top: 1.25rem; }
+:is(#review-items, #sync-items) { padding: 0; list-style: none; }
+:is(#review-items, #sync-items) li {
   display: grid;
   grid-template-columns: 4.5rem minmax(0, 1fr);
   gap: .85rem;
@@ -113,6 +113,19 @@
   border-block-start: 1px solid var(--border);
   padding-block: .7rem;
 }
-#review-items img { width: 100%; height: 3.5rem; object-fit: contain; }
-#review-items code { display: block; color: var(--muted); }
+:is(#review-items, #sync-items) img { width: 100%; height: 3.5rem; object-fit: contain; }
+:is(#review-items, #sync-items) code { display: block; color: var(--muted); }
 #review-note { font-size: .9rem; }
+
+#gallery-sync {
+  margin-block: 1.5rem;
+  border-block: 1px solid var(--border);
+  --color-accent: var(--accent);
+  --color-on-accent: light-dark(#fff, #211011);
+}
+#gallery-sync .actions { align-items: center; gap: 1rem; }
+#gallery-sync a { color: var(--accent); }
+#sync-review pre { white-space: pre-wrap; font-size: .85rem; background: var(--color-surface-muted); padding: .6rem; }
+#sync-review summary { cursor: pointer; }
+#sync-confirm[hidden] { display: none; }
+#sync-items small { color: var(--muted); }

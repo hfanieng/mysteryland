@@ -207,7 +207,9 @@ npm run event:media
 
 Das Kommando verarbeitet die gesamte Inbox und **verschiebt** die Bilder nach `src/content/gallery/YYYY/MM/DD/`. Datum und Uhrzeit stammen bevorzugt aus einem passenden Dateinamen, danach aus den EXIF-Erstellungsdaten und ersatzweise aus dem Bildtitel. Die Zieldateien heißen `YYYY-MM-DD_HH-MM-SS.ext`; `.jpeg` wird zu `.jpg` normalisiert. Vorhandene Zieldateien werden nicht überschrieben. Dateien ohne ermittelbares Datum oder mit Zielkonflikten bleiben in der Inbox; der Lauf meldet dann einen Fehler, auch wenn andere Bilder bereits importiert wurden.
 
-Damit die importierten Bilder auf einer bestehenden Eventseite erscheinen, anschließend deren Galerie synchronisieren. Beispiel für OMD am 1. September 2026:
+Für eine bestehende Eventseite im Bildimport „Galerieabgleich prüfen“ öffnen. Auch bei leerer Inbox lässt sich das Event über die Suche auswählen. Reihenfolge, Bildbeschreibungen, Fotocredits und die geplanten MDX-Änderungen prüfen. Nur „Galerie übernehmen“ schreibt die lokale Eventdatei. Bei zwischenzeitlichen Änderungen die Vorschau erneut öffnen. Anschließend über „Lokale Eventseite öffnen“ das Ergebnis prüfen.
+
+Alternativ per CLI, hier für OMD am 1. September 2026:
 
 ```bash
 npm run event:gallery -- 2026-09-01 --dry-run

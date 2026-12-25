@@ -2,6 +2,8 @@
 import { eventFilePath, imagePattern, galleryDirectory, galleryFiles } from '../lib/event-files.ts';
 import { isEventDate } from '../../src/lib/event-date.ts';
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readGalleryMetadata } from '../../src/lib/photo-credit.ts';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseFrontmatter } from '../lib/frontmatter.ts';
@@ -36,14 +38,18 @@ function nextImportName(filename: string, usedNames: Set<string>) {
   return name;
 }
 
-function galleryItem(variable: string, filename: string, title: string) {
+function galleryItem(variable: string, filename: string, title: string, tags: string[]) {
+  const motif = ['Plakat', 'Einladung', 'Flyer', 'Running Order', 'Ticket'].find(kind =>
+    tags.some(tag => tag.toLowerCase() === kind.toLowerCase()));
+  if (motif) return `        { src: ${variable}, alt: '${motif} · ${escapeSingleQuoted(title)}', title: '${motif}' },`;
+
   const time = imageTime(filename);
   const label = time || 'Konzertfoto';
   const alt = time ? `${title} live um ${time} Uhr` : `${title} live`;
   return `        { src: ${variable}, alt: '${escapeSingleQuoted(alt)}', title: '${label}' },`;
 }
 
-export function syncEventGallery(eventDate: string, options: { galleryRoot?: string; eventsRoot?: string; write?: boolean } = {}) {
+export function syncEventGallery(eventDate: string, options: { galleryRoot?: string; eventsRoot?: string; write?: boolean; expectedRevision?: string } = {}) {
   if (!isEventDate(eventDate)) {
     throw new Error('eventDate must use YYYY-MM-DD');
   }
@@ -92,23 +98,30 @@ export function syncEventGallery(eventDate: string, options: { galleryRoot?: str
   const title = data?.displayTitle || data?.title || 'Konzert';
   const additions: string[] = [];
   const newImports: string[] = [];
-  const itemLines = imageFiles.map(filename => {
+  const hash = createHash('sha256').update(original);
+  const items = imageFiles.map(filename => {
+    const bytes = fs.readFileSync(path.join(galleryDir, filename));
+    const metadata = readGalleryMetadata(bytes);
+    hash.update(JSON.stringify([filename, bytes.length])).update(bytes);
     const imported = variableByFilename.get(filename);
-    if (imported) {
-      const existing = existingItems.get(imported);
-      existingItems.delete(imported);
-      return existing ?? galleryItem(imported, filename, title);
+    const variable = imported ?? nextImportName(filename, usedNames);
+    const existing = imported ? existingItems.get(variable) : undefined;
+    if (imported) existingItems.delete(imported);
+    if (!imported) {
+      additions.push(filename);
+      newImports.push(`import ${variable} from '${directory}${escapeSingleQuoted(filename)}';`);
     }
-    const variable = nextImportName(filename, usedNames);
-    additions.push(filename);
-    newImports.push(`import ${variable} from '${directory}${escapeSingleQuoted(filename)}';`);
-    return galleryItem(variable, filename, title);
+    const line = existing ?? galleryItem(variable, filename, title, metadata?.tags ?? []);
+    const alt = line.match(/\balt:\s*(['"])((?:\\.|(?!\1).)*)\1/)?.[2]?.replace(/\\(['"\\])/g, '$1');
+    return { filename, line, alt, credit: metadata?.credit, added: !existing };
   });
+  const itemLines = items.map(item => item.line);
   if (existingItems.size) {
     throw new Error(`Unmatched gallery entries in ${eventFile}: ${[...existingItems.keys()].join(', ')}`);
   }
 
-  let updated = original.replace(gallery, () => opening + itemLines.join(newline) + newline + closing);
+  const after = opening + itemLines.join(newline) + newline + closing;
+  let updated = original.replace(gallery, () => after);
   if (newImports.length) {
     if (insertAt === undefined) {
       throw new Error(`Gallery import location not found: ${eventFile}`);
@@ -116,9 +129,13 @@ export function syncEventGallery(eventDate: string, options: { galleryRoot?: str
     updated = updated.slice(0, insertAt) + newImports.join(newline) + newline + updated.slice(insertAt);
   }
 
+  const revision = hash.update(updated).digest('hex');
+  if (options.expectedRevision !== undefined && options.expectedRevision !== revision) {
+    throw new Error('Event oder Bilder wurden geändert. Bitte die Vorschau erneut prüfen.');
+  }
   const changed = updated !== original;
   if (changed && options.write !== false) save(updated);
-  return { additions, changed, eventFile, imageCount: imageFiles.length };
+  return { additions, changed, eventFile, imageCount: imageFiles.length, revision, items, newImports, before: gallery, after };
 }
 
 const isCli = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
