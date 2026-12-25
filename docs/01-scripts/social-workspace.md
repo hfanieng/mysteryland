@@ -12,6 +12,22 @@ Im vom Benutzer gestarteten Mysteryland-Dev-Server: <http://localhost:4322/__soc
 
 „Neue Beitragsrunde“ archiviert den bisherigen Stand einschließlich Freigaben und Veröffentlichungsbelegen. Danach können andere Medien und Texte erzeugt werden. Bestehende Bildpakete bleiben erhalten. Veröffentlichte Einzelbeiträge sind unveränderlich; die andere Phase bleibt unabhängig.
 
+## Wiederkehrendes Instagram-Format „Mysteryland Throwback“
+
+In der [Social-Werkstatt](http://localhost:4322/__social/) **Nach dem Event · Rückblick → Instagram-Format → Mysteryland Throwback · 5 Karten** wählen. Als Muster dient das Broilers-Konzert vom 23.12.2022. Alle fünf JPEGs haben 1080 × 1350 Pixel, einen dunklen Hintergrund, rote Akzente, die Marke MYSTERYLAND, das Eventdatum, die laufende Nummer und die Domain. Jede Karte hat einen eigenen Titel, Untertitel und Fußtext.
+
+| Karte | Inhalt | Beispiel aus Düsseldorf |
+| --- | --- | --- |
+| 01 | Künstler, Ort, Jahr aus dem Eventdatum und frei gewählter Anlass | Broilers · Santa’s Action Club |
+| 02 | Ticket oder erstes Erinnerungsstück | Mein Ticket · Einen Tag vor Heiligabend in Düsseldorf |
+| 03 | Atmosphäre | Vor der Show · „Niemand wird zurückgelassen!“ |
+| 04 | Persönlicher Moment | Ein Lied bleibt · Bei „Ihr da oben“ musste ich an euch denken. |
+| 05 | Freier Abschluss mit Überschrift, Einleitung, zwei hervorgehobenen und zwei abschließenden Zeilen | Für euch · Was mir von diesem Abend bleibt |
+
+Pro Bildkarte eine Datei in der gewünschten Reihenfolge wählen. Hoch- und Querformat werden vollständig eingepasst. Die letzte Karte kann eine Widmung enthalten. Persönliche Namen und Erinnerungen immer für das jeweilige Event formulieren. Das Datum bezieht sich auf das Konzert. Angaben wie „Heute vor vier Jahren“ vor der Veröffentlichung mit dem geplanten Tag abgleichen.
+
+Den gemeinsamen Instagram-Text vollständig schreiben. Die Werkstatt ergänzt nur die separat eingegebenen Hashtags. Facebook und WhatsApp erhalten die drei gewählten Bilder in ihren bisherigen Formaten. Vor der Freigabe alle fünf Karten in der Vorschau prüfen. Die Kartentexte sind Teil der JPEGs. Für geänderte Karten nach der Erzeugung eine neue Beitragsrunde verwenden.
+
 ## Instagram: Feed → Story → Highlight
 
 „Konzerte“ und „Pflanzen“ sind Story-Highlights, keine Kategorien für Feed-Beiträge. Feed-Veröffentlichung, Story-Veröffentlichung und Highlight-Zuordnung sind drei getrennte Schritte. Eine Feed-Freigabe oder ein gespeicherter Feed-Link bestätigt weder eine Story noch ein Highlight. Threads ist ein weiteres, separat freizugebendes Veröffentlichungsziel.

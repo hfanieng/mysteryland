@@ -105,6 +105,46 @@ function renderPost(platform, post) {
   record.onclick = () => run(() => change('record', { receipt: receipt.value }));
   return section;
 }
+function setupThrowback(info) {
+  const panel = $('cards');
+  panel.replaceChildren();
+  $('format').hidden = selection.phase !== 'after';
+  $('layout').value = 'photos';
+  $('layout').onchange = () => {
+    panel.hidden = $('layout').value !== 'throwback';
+    $('gallery').hidden = !panel.hidden;
+  };
+  $('layout').dispatchEvent(new Event('change'));
+  if ($('format').hidden || draft) return;
+  el('p', 'Instagram verwendet den Beitragstext und die Hashtags direkt. Die drei Bilder werden auch für Facebook und WhatsApp verwendet.', panel);
+  const fields = ['Auftakt', 'Ticket oder Foto', 'Atmosphäre', 'Konzertmoment', 'Abschluss'].map((name, i) => {
+    const group = el('fieldset', '', panel);
+    el('legend', `0${i + 1} / 05 · ${name}`, group);
+    const row = el('div', '', group);
+    row.className = 'row';
+    const title = field('Titel', i === 0 ? info.title : '', row);
+    const subtitle = field('Untertitel', '', row);
+    const footer = field('Fußzeile', '', row);
+    if (i === 0) field('Anlass unter der Jahreszahl', '', group).id = 'occasion';
+    if (i > 0 && i < 4) {
+      const select = el('select', '', el('label', 'Galeriebild', group));
+      el('option', 'Bitte auswählen', select).value = '';
+      for (const file of info.images) el('option', file, select).value = file;
+    }
+    if (i === 4) {
+      for (const label of ['Überschrift', 'Einleitung', 'Hauptzeile 1', 'Hauptzeile 2', 'Schlusszeile 1', 'Schlusszeile 2']) {
+        field(label, '', group).className = 'closing';
+      }
+    }
+    return { title, subtitle, footer };
+  });
+  return () => ({
+    cards: fields.map(({ title, subtitle, footer }) => ({ title: title.value, subtitle: subtitle.value, footer: footer.value })),
+    occasion: $('occasion').value,
+    closing: [...panel.querySelectorAll('.closing')].map(input => input.value),
+  });
+}
+let readThrowback;
 async function load() {
   const requested = { date: $('event').value, phase: $('phase').value };
   selection = null;
@@ -114,6 +154,7 @@ async function load() {
   const info = await request(endpoint(requested));
   selection = requested;
   draft = info.draft;
+  readThrowback = setupThrowback(info);
   $('lead').value = info.lead;
   $('tags').value = info.hashtags.join(', ');
   $('images').replaceChildren();
@@ -124,6 +165,8 @@ async function load() {
 $('load').onclick = () => run(load);
 for (const id of ['event', 'phase']) $(id).onchange = () => run(load);
 $('generate').onclick = () => run(async () => {
-  draft = await request(endpoint(), { action: 'generate', lead: $('lead').value, hashtags: $('tags').value.split(',').map(s => s.trim()).filter(Boolean), images: [...$('images').querySelectorAll('input:checked')].map(input => input.value) }); render();
+  const throwback = $('layout').value === 'throwback' ? readThrowback() : undefined;
+  const images = [...document.querySelectorAll(throwback ? '#cards select' : '#images input:checked')].map(input => input.value);
+  draft = await request(endpoint(), { action: 'generate', throwback, images, lead: $('lead').value, hashtags: $('tags').value.split(',').map(s => s.trim()).filter(Boolean) }); render();
 });
 run(async () => { const events = await request('/__social/events'); events.forEach(event => { const option = el('option', `${event.date} · ${event.title}`, $('event')); option.value = event.date; }); if (events.length) await load(); });

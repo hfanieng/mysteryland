@@ -10,7 +10,9 @@ import SearchableSelectEnhancement from '@hfanieng/ui/searchable-select-enhancem
 <p id="notice" role="status" aria-live="polite"></p>
 <section id="generator" hidden><h2>Beitrag vorbereiten</h2><p>Für einen Rückblick bitte eigene Eindrücke und passende Fotos auswählen. Die öffentliche Eventseite bleibt unverändert.</p>
 <label>Beitragstext<textarea id="lead" rows="5"></textarea></label><label>Hashtags (höchstens fünf, durch Komma getrennt)<input id="tags"></label>
-<fieldset><legend>Medien aus der Eventgalerie</legend><div id="images"></div></fieldset><button class="button" id="generate">Entwürfe und Medien erzeugen</button></section>
+<label id="format" hidden>Instagram-Format<select id="layout"><option value="photos">Galeriebilder</option><option value="throwback">Mysteryland Throwback · 5 Karten</option></select></label>
+<div id="cards" hidden></div>
+<fieldset id="gallery"><legend>Medien aus der Eventgalerie</legend><div id="images"></div></fieldset><button class="button" id="generate">Entwürfe und Medien erzeugen</button></section>
 <div id="posts"></div>
 <p class="foot">Freigaben gelten für den gespeicherten Text, die Medien, das Zielprofil und die Sichtbarkeit. Änderungen heben die Freigabe auf. Diese Werkstatt veröffentlicht selbst keine Beiträge.</p>
 </main></body></html>

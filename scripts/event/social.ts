@@ -1,3 +1,4 @@
+import { renderThrowback, validateThrowback, type Throwback } from '../social/throwback.ts';
 import { eventFilePath, galleryDirectory, galleryFiles } from '../lib/event-files.ts';
 import { isEventDate } from '../../src/lib/event-date.ts';
 import fs from 'node:fs';
@@ -40,6 +41,7 @@ interface PackOptions {
   data?: SocialEvent;
   social?: SocialSettings;
   phase?: string;
+  throwback?: Throwback;
 }
 
 export function readEvent(eventDate: string, eventsRoot = EVENTS_ROOT) {
@@ -151,6 +153,7 @@ export async function createSocialPack(eventDate: string, options: PackOptions =
   const social = data.social;
   const instagram = platformSocial(social, 'instagram');
   validateInstagramConfig(instagram);
+  if (options.throwback !== undefined) validateThrowback(options.throwback, instagram.images, options.phase);
 
   const targetRoot = path.join(options.outboxRoot ?? OUTBOX_ROOT, eventDate);
   return replaceExportDirectory(targetRoot, async staged => {
@@ -160,17 +163,22 @@ export async function createSocialPack(eventDate: string, options: PackOptions =
       const directory = path.join(staged, platform);
       fs.mkdirSync(directory, { recursive: true });
       const platformImages = platformSocial(social, platform).images;
-      for (const [index, imageId] of platformImages.entries()) {
-        const source = findSourceImage(eventDate, imageId, options.galleryRoot);
+      const template = platform === 'instagram' ? options.throwback : undefined;
+      const photos = platformImages.map(id => findSourceImage(eventDate, id, options.galleryRoot));
+      const sources = template ? [null, ...photos, null] : photos;
+      for (const [index, source] of sources.entries()) {
         const filename = `${String(index + 1).padStart(2, '0')}.jpg`;
         const target = path.join(targetRoot, platform, filename);
-        await renderImage(source, path.join(directory, filename), { width, height });
-        outputs.push({ platform, source, target, width, height });
+        const stagedFile = path.join(directory, filename);
+        if (template) await renderThrowback(template, index, eventDate, source, stagedFile);
+        else if (source) await renderImage(source, stagedFile, { width, height });
+        outputs.push({ platform, source: source ?? filePath, target, width, height });
       }
     }
 
     const url = eventUrl(data);
     const text = copyText(data, url, options.phase);
+    if (options.throwback) text.instagram = [instagram.lead, hashtagText(instagram.hashtags)].filter(Boolean).join('\n\n');
     fs.writeFileSync(path.join(staged, 'facebook', 'post.txt'), `${text.facebook}\n`);
     fs.writeFileSync(path.join(staged, 'instagram', 'caption.txt'), `${text.instagram}\n`);
     fs.writeFileSync(path.join(staged, 'whatsapp', 'status.txt'), `${text.whatsappStatus}\n`);

@@ -146,3 +146,29 @@ test('a live renderer holds its phase until process death releases the reservati
     await exited;
   }
 });
+
+test('throwback uses three photos between the year and closing cards only for Instagram', async context => {
+  const { workspace, input } = await workspaceFixture(context);
+  const throwback = {
+    cards: ['A & B', 'Ticket', 'Vor der Show', 'Ein Lied bleibt', 'Für euch'].map(title => ({ title, subtitle: '<live>', footer: '' })),
+    occasion: 'Tour',
+    closing: ['Erinnerung', '', 'Danke', '', '', ''],
+  };
+  const date = '2027-02-21';
+  const options = { ...input, throwback, images: Array(3).fill('ticket.jpg'), hashtags: ['Musik'] };
+  await assert.rejects(workspace.generate(date, 'before', options), /Rückblick/);
+  await assert.rejects(workspace.generate(date, 'after', { ...input, throwback }), /drei Bilder/);
+  await assert.rejects(workspace.generate(date, 'after', {
+    ...options, throwback: { ...throwback, occasion: 'W'.repeat(60) },
+  }), /Karte 1/);
+  const { posts } = await workspace.generate(date, 'after', options);
+  assert.deepEqual(workspace.read(date, 'after')?.throwback, throwback);
+  assert.equal(posts.instagram.text, 'Eigener Text\n\n#Musik');
+  assert.equal(posts.facebook.media.length, 3);
+  assert.equal(posts.whatsapp.media.length, 3);
+  assert.deepEqual(posts.instagram.media.map(file => path.basename(file)), ['01.jpg', '02.jpg', '03.jpg', '04.jpg', '05.jpg']);
+  for (const file of posts.instagram.media) {
+    const { width, height } = await sharp(workspace.mediaPath(file)).metadata();
+    assert.deepEqual([width, height], [1080, 1350]);
+  }
+});

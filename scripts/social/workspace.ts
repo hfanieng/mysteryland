@@ -1,3 +1,4 @@
+import type { Throwback } from './throwback.ts';
 import { galleryDirectory, galleryFiles } from '../lib/event-files.ts';
 import { isEventDate } from '../../src/lib/event-date.ts';
 import { listMdxFiles } from '../lib/frontmatter.ts';
@@ -16,9 +17,10 @@ interface Draft {
   phase: string;
   url: string;
   revision: string;
+  throwback?: Throwback;
   posts: Record<string, Post>;
 }
-type GenerateInput = { lead: string; images: string[]; hashtags?: string[] };
+type GenerateInput = { throwback?: Throwback; lead: string; images: string[]; hashtags?: string[] };
 type Mutation = PostAction & { revision: string; platform?: typeof platforms[number] };
 export function validateKey(date: string, phase: string) {
   if (!isEventDate(date) || !['before', 'after'].includes(phase)) throw new Error('Event oder Phase ungültig.');
@@ -103,7 +105,7 @@ export function createWorkspace(root: string, renderPack = createSocialPack) {
     try {
       if (fs.existsSync(target)) throw existingDraft();
       const result = await renderPack(date, {
-        eventsRoot, galleryRoot, outboxRoot, phase,
+        eventsRoot, galleryRoot, outboxRoot, phase, throwback: input.throwback,
         social: { enabled: true, lead: input.lead.trim(), hashtags: input.hashtags || [], images: input.images },
       });
       const posts = Object.fromEntries(platforms.map(platform => {
@@ -111,7 +113,7 @@ export function createWorkspace(root: string, renderPack = createSocialPack) {
         const media = result.outputs.filter(output => output.platform === platform).map(output => path.relative(local, output.target));
         return [platform, createPost(text, media)];
       }));
-      return write({ date, phase, url: result.url, revision: randomUUID(), posts }, true);
+      return write({ date, phase, url: result.url, revision: randomUUID(), ...(input.throwback && { throwback: input.throwback }), posts }, true);
     } catch (error) {
       fs.rmSync(outboxRoot, { recursive: true, force: true });
       throw error;
