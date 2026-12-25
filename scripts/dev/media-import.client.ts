@@ -1,3 +1,4 @@
+import { resolveConflicts, type Decision } from './media-resolution.ts';
 import type { MediaImportPreview, MediaImportResult } from './media-import.ts';
 
 const refreshButton = document.querySelector<HTMLButtonElement>('#refresh')!;
@@ -18,7 +19,111 @@ const dateSources = new Map([
 ]);
 const euro = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' });
 let revision = '';
-let ready = 0;
+const eventSelect = document.querySelector<HTMLSelectElement>('#event')!;
+let current: MediaImportPreview | undefined;
+
+const conflicts = document.querySelector<HTMLElement>('#conflicts')!;
+const groups = document.querySelector<HTMLElement>('#conflict-groups')!;
+const order = document.querySelector<HTMLOListElement>('#order')!;
+const resolveButton = document.querySelector<HTMLButtonElement>('#resolve')!;
+const hint = document.querySelector('#resolution-hint')!;
+const actions = { before: 'Davor einfügen', replace: 'Bestand ersetzen', after: 'Danach einfügen', keep: 'Bestand behalten' };
+
+function decisions(): Decision[] {
+  return Array.from(groups.querySelectorAll<HTMLInputElement>('input:checked'), input => ({
+    name: input.dataset.file!, action: input.value as Decision['action'],
+  })).filter(item => item.action);
+}
+
+function showOrder() {
+  order.replaceChildren();
+  resolveButton.disabled = true;
+  const chosen = decisions();
+  hint.textContent = 'Wähle für jedes Bild, wie du damit verfahren möchtest.';
+  if (!chosen.length || !current) return;
+  try {
+    const steps = resolveConflicts(current.files, chosen);
+    for (const step of steps) {
+      const row = document.createElement('li');
+      const code = document.createElement('code');
+      code.textContent = step.target.split('/').pop()!;
+      row.append(code, ' · ', step.name, ' · ', actions[step.action]);
+      order.append(row);
+    }
+    const moved = steps.some(s => (s.action === 'keep' || s.action === 'replace') && s.target !== s.original);
+    hint.textContent = [
+      moved ? 'Bei verschobenem Bestand folgen vorhandene MDX-Bildpfade und die zugehörige Markdown-Datei dem Motiv.' : '',
+      'Betroffene Originale werden unter .backups/media-import/ gesichert. Neue Motive erscheinen erst nach dem Galerieabgleich auf der Eventseite.',
+    ].filter(Boolean).join(' ');
+    resolveButton.disabled = false;
+  } catch (error) {
+    hint.textContent = String(error);
+  }
+}
+
+function renderConflicts(preview: MediaImportPreview, date: string) {
+  groups.replaceChildren();
+  const byTarget = new Map<string, HTMLElement>();
+  const entries = preview.files.filter(file => date && file.event.date === date && file.conflict)
+    .sort((a, b) => a.target!.localeCompare(b.target!));
+  entries.forEach((file, index) => {
+    const target = file.target!;
+    const existing = file.conflict!.existing;
+    let group = byTarget.get(target);
+    if (!group) {
+      group = document.createElement('section');
+      const title = document.createElement('h3');
+      title.textContent = target.split('/').pop()!;
+      group.append(title);
+      if (existing) {
+        const image = new Image();
+        image.src = '/__media-import/image?' + new URLSearchParams({ existing: target });
+        image.alt = 'Bestand ' + target;
+        const previous = document.createElement('div');
+        previous.append(image, 'Bisher in der Galerie');
+        group.append(previous);
+      } else group.append('Mehrere Dateien in der Inbox haben denselben Zielnamen.');
+      byTarget.set(target, group);
+      groups.append(group);
+    }
+    const card = document.createElement('div');
+    const image = new Image();
+    image.src = imageUrl(file.name);
+    image.alt = file.name;
+    const field = document.createElement('fieldset');
+    const legend = document.createElement('legend');
+    legend.textContent = file.name;
+    field.append(legend);
+    const options = existing ? ['', 'before', 'replace', 'after'] as const : ['', 'after'] as const;
+    for (const action of options) {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'conflict-' + index;
+      input.dataset.file = file.name;
+      input.value = action;
+      input.checked = !action;
+      label.append(input, action ? existing ? actions[action] : 'Freie Folgezeit verwenden' : 'In der Inbox lassen');
+      field.append(label);
+    }
+    card.append(image, field);
+    group.append(card);
+  });
+  conflicts.hidden = !entries.length;
+  showOrder();
+}
+
+groups.addEventListener('change', showOrder);
+
+function selection() {
+  return Array.from(files.querySelectorAll<HTMLInputElement>('input:checked:enabled'), box => box.value);
+}
+
+function updateButton() {
+  const count = selection().length;
+  importButton.disabled = count === 0;
+  importButton.textContent = count === 1 ? '1 Bild importieren' : count ? `${count} Bilder importieren` : 'Bilder importieren';
+}
 
 async function request<T>(action: 'preview' | 'import', options?: RequestInit): Promise<T> {
   const response = await fetch(`/__media-import/${action}`, options);
@@ -116,18 +221,35 @@ function renderGalleries(groups: MediaImportPreview['galleries'], files: MediaIm
 
 function renderPreview(preview: MediaImportPreview) {
   revision = preview.revision;
-  ready = preview.files.filter(file => !file.reason).length;
-  renderGalleries(preview.galleries ?? [], preview.files);
+  current = preview;
+  const previous = eventSelect.value;
+  eventSelect.replaceChildren(new Option('Event wählen …', ''), ...preview.events.map(({ date, title }) =>
+    new Option(`${displayDate(date)} · ${title}`, date)));
+  if (preview.events.some(event => event.date === previous)) eventSelect.value = previous;
+  document.querySelector<HTMLElement>('#issues-warning')!.hidden = !preview.issuesUnavailable;
+  renderFiles(preview);
+}
+
+function renderFiles(preview: MediaImportPreview) {
+  const date = eventSelect.value;
+  renderConflicts(preview, date);
+  importButton.hidden = !conflicts.hidden && !preview.files.some(file => file.event.date === date && !file.reason);
+  renderGalleries(preview.galleries.filter(group => !date || group.date === date), preview.files);
   files.replaceChildren(...preview.files.map(file => {
     const row = rowTemplate.content.firstElementChild!.cloneNode(true) as HTMLLIElement;
+    const box = row.querySelector('input')!;
+    box.value = file.name;
+    box.disabled = !date || file.event.date !== date || !!file.reason;
     row.querySelector('img')!.src = imageUrl(file.name);
     row.querySelector('[data-field="name"]')!.textContent = file.name;
     row.querySelector('[data-field="target"]')!.textContent = file.target || '';
-    row.querySelector('[data-field="status"]')!.textContent = file.reason
+    row.querySelector('[data-field="status"]')!.textContent = file.conflict && date === file.event.date
+      ? 'Entscheidung oben unter „Zielkonflikte auflösen“'
+      : file.reason
       ? `Bleibt in der Inbox: ${file.reason}`
-      : `Bereit · Datum aus ${dateSources.get(file.dateSource ?? '') || 'EXIF'}`;
+      : `${!date ? 'Event wählen' : box.disabled ? 'Anderes Datum' : 'Bereit'} · Datum aus ${dateSources.get(file.dateSource ?? '') || 'EXIF'}`;
     const issueStatus = row.querySelector('[data-field="status"]')!;
-    if (file.issueMatches) {
+    if (!preview.issuesUnavailable && file.issueMatches) {
       if (!file.issueMatches.length) issueStatus.append(' · Kein passendes Event-Issue gefunden.');
       for (const {issue, confirmed} of file.issueMatches) {
         const link = document.createElement('a');
@@ -160,17 +282,28 @@ function renderPreview(preview: MediaImportPreview) {
     row.classList.toggle('skipped', Boolean(file.reason));
     return row;
   }));
-  notice.textContent = preview.files.length ? '' : 'Die Inbox enthält keine unterstützten Bilder.';
+  const stale = preview.files.some(file => file.target && file.reason && !file.conflict
+    && file.reason.includes('bereits vorhanden oder eingeplant'));
+  notice.textContent = stale
+    ? 'Die Konfliktvorschau fehlt. Starte den Dev-Server neu und aktualisiere die Vorschau.'
+    : preview.files.length ? '' : 'Die Inbox enthält keine unterstützten Bilder.';
 }
 
 async function refresh() {
-  ready = 0;
+  current = undefined;
+  conflicts.hidden = true;
+  groups.replaceChildren();
+  files.replaceChildren();
+  galleryPreview.hidden = true;
   notice.textContent = 'Inbox wird geprüft …';
   renderPreview(await request<MediaImportPreview>('preview'));
 }
 
 async function act(action: () => Promise<void>) {
   refreshButton.disabled = true;
+  eventSelect.disabled = true;
+  conflicts.inert = true;
+  files.setAttribute('inert', '');
   importButton.disabled = true;
   try {
     await action();
@@ -178,23 +311,49 @@ async function act(action: () => Promise<void>) {
     notice.textContent = error instanceof Error ? error.message : String(error);
   } finally {
     refreshButton.disabled = false;
-    importButton.disabled = ready === 0;
-    importButton.textContent = ready === 1 ? '1 Bild importieren' : `${ready || ''} Bilder importieren`.trim();
+    conflicts.inert = false;
+    files.removeAttribute('inert');
+    eventSelect.disabled = !current?.events.length;
+    updateButton();
   }
 }
 
+eventSelect.addEventListener('change', () => {
+  if (current) renderFiles(current);
+  updateButton();
+});
+files.addEventListener('change', updateButton);
 refreshButton.addEventListener('click', () => act(refresh));
 importButton.addEventListener('click', () => act(async () => {
+  const names = selection();
+  const date = eventSelect.value;
+  if (!names.length || !confirm(`${eventSelect.selectedOptions[0].text}\n\n${names.length} Bild(er) aus der Inbox nach src/content/gallery/${date.replaceAll('-', '/')}/ verschieben?`)) return;
+  await submitImport({ date, names });
+}));
+
+resolveButton.addEventListener('click', () => act(async () => {
+  const choices = decisions();
+  const summary = Array.from(order.children, item => item.textContent).join('\n');
+  if (!choices.length || !confirm([eventSelect.selectedOptions[0].text, summary, hint.textContent,
+    'Diese Änderungen jetzt ausführen und die ausgewählten Bilder aus der Inbox verschieben?'].join('\n\n'))) return;
+  await submitImport({ date: eventSelect.value, decisions: choices });
+}));
+
+async function submitImport(input: { date: string; names: string[] } | { date: string; decisions: Decision[] }) {
   notice.textContent = 'Bilder werden importiert …';
   let outcome;
   try {
-    outcome = await request<MediaImportResult>('import', { method: 'POST', headers: { 'X-Import-Revision': revision } });
+    outcome = await request<MediaImportResult>('import', {
+      method: 'POST', headers: { 'X-Import-Revision': revision, 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    });
   } catch (error) {
     await refresh();
     throw error;
   }
 
   const entries = [
+    ...(outcome.backup ? ['Sicherung: ' + outcome.backup] : []),
     ...outcome.imported.map(file => `${file.name} → ${file.target}`),
     ...outcome.skipped.map(file => `${file.name} bleibt in der Inbox: ${file.reason}`),
   ];
@@ -205,7 +364,7 @@ importButton.addEventListener('click', () => act(async () => {
   }));
   result.hidden = false;
   await refresh();
-  notice.textContent = `Importiert: ${outcome.imported.length}. In der Inbox verblieben: ${outcome.skipped.length}.`;
-}));
+  notice.textContent = `Importiert: ${outcome.imported.length}. In der Inbox verblieben: ${files.childElementCount}.`;
+}
 
 act(refresh);

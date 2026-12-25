@@ -1,0 +1,130 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { isEventDate } from '../../src/lib/event-date.ts';
+import { eventFilePath } from '../lib/event-files.ts';
+import { readEventRevision } from '../lib/write-event-revision.ts';
+import { importMedia, type MediaImportEntry } from '../event/media.ts';
+import { resolveConflicts, type Conflict, type Decision } from './media-resolution.ts';
+
+const sidecar = (file: string) => file.replace(/\.[^.]+$/, '.md');
+function fingerprint(file: string) {
+  const stat = fs.lstatSync(file, { throwIfNoEntry: false });
+  if (!stat) return;
+  if (!stat.isFile()) throw new Error('Kein reguläres Bild oder Dokument: ' + path.basename(file));
+  return createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+}
+
+export function inspectConflicts(plan: MediaImportEntry[], galleryRoot: string, eventsRoot: string) {
+  const groups = new Map<string, Conflict>();
+  const reserved = new Set(plan.map(entry => entry.target));
+  const hashes = new Map<string, string | undefined>();
+  for (const entry of plan) {
+    const { target, event: { date } } = entry;
+    if (!entry.reason || !target || !date || !isEventDate(date)) continue;
+    const file = path.join(galleryRoot, target);
+    let group = groups.get(target);
+    if (!group) {
+      const digest = fingerprint(file);
+      group = { existing: !!digest, slots: digest ? [target] : [] };
+      groups.set(target, group);
+      hashes.set(file, digest);
+      if (digest) {
+        hashes.set(sidecar(file), fingerprint(sidecar(file)));
+        const mdx = eventFilePath(eventsRoot, date);
+        if (!hashes.has(mdx)) hashes.set(mdx, fingerprint(mdx));
+      }
+    }
+    const last = group.slots.at(-1) ?? target;
+    const time = last.split('_').at(-1)!.split('.')[0].replaceAll('-', ':');
+    const next = new Date(date + 'T' + time + 'Z');
+    while (Number.isFinite(next.getTime())) {
+      next.setUTCSeconds(next.getUTCSeconds() + 1);
+      const iso = next.toISOString();
+      if (!iso.startsWith(date)) break;
+      const slot = target.replace(/_\d\d-\d\d-\d\d\./, '_' + iso.slice(11, 19).replaceAll(':', '-') + '.');
+      const dest = path.join(galleryRoot, slot);
+      if (reserved.has(slot) || fs.existsSync(dest) || fs.existsSync(sidecar(dest))) continue;
+      reserved.add(slot);
+      group.slots.push(slot);
+      break;
+    }
+  }
+  const files = plan.map(entry => ({
+    ...entry, conflict: entry.reason && entry.target ? groups.get(entry.target) : undefined,
+  }));
+  const revision = createHash('sha256').update(JSON.stringify([files, [...hashes]])).digest('hex');
+  return { files, revision, hashes, galleryRoot, eventsRoot };
+}
+
+export function applyResolutions(state: ReturnType<typeof inspectConflicts>, date: string,
+  decisions: Decision[], backupRoot: string) {
+  const { files, galleryRoot, eventsRoot, hashes } = state;
+  const candidates = files.filter(file => file.event.date === date);
+  const steps = resolveConflicts(candidates, decisions);
+  if (!steps.length) throw new Error('Keine Konflikte ausgewählt.');
+  const absolute = (target: string) => path.join(galleryRoot, target);
+  const document = eventFilePath(eventsRoot, date);
+  const mdx = hashes.get(document) ? readEventRevision(document) : undefined;
+  let updated = mdx?.original;
+  fs.mkdirSync(backupRoot, { recursive: true });
+  const backup = fs.mkdtempSync(path.join(backupRoot, 'import-'));
+  const undo: (() => void)[] = [];
+  function preserve(file: string) {
+    const saved = path.join(backup, path.basename(file));
+    fs.renameSync(file, saved);
+    undo.push(() => fs.linkSync(saved, file));
+    if (fingerprint(saved) !== hashes.get(file)) throw new Error('Bestand wurde geändert.');
+    return saved;
+  }
+  function track(file: string) {
+    const inode = fs.statSync(file).ino;
+    undo.push(() => {
+      if (fs.statSync(file).ino === inode) fs.unlinkSync(file);
+    });
+  }
+  try {
+    for (const step of steps) {
+      if (step.action !== 'keep' && step.action !== 'replace') continue;
+      if (step.action === 'keep' && step.target === step.original) continue;
+      const old = absolute(step.original);
+      const dest = absolute(step.target);
+      const saved = preserve(old);
+      if (step.action === 'keep') {
+        fs.copyFileSync(saved, dest, fs.constants.COPYFILE_EXCL);
+        track(dest);
+      }
+      if (old === dest) continue;
+      if (hashes.get(sidecar(old))) {
+        const previous = fs.readFileSync(preserve(sidecar(old)), 'utf8');
+        fs.writeFileSync(sidecar(dest), previous.replaceAll(path.basename(old), path.basename(dest)), { flag: 'wx' });
+        track(sidecar(dest));
+      }
+      updated = updated?.replaceAll('gallery/' + step.original, 'gallery/' + step.target);
+    }
+    const selected = steps.filter(step => step.action !== 'keep').map(step => {
+      const entry = candidates.find(file => file.name === step.name)!;
+      return { ...entry, target: step.target, targetFile: absolute(step.target), reason: undefined,
+        dateSource: entry.dateSource! };
+    });
+    const result = importMedia(selected);
+    for (const entry of result.imported) {
+      undo.push(() => {
+        fs.linkSync(entry.targetFile, entry.sourceFile);
+        fs.unlinkSync(entry.targetFile);
+      });
+    }
+    if (result.skipped.length) throw new Error(result.skipped[0].reason);
+    if (mdx && updated !== undefined && updated !== mdx.original) {
+      fs.writeFileSync(path.join(backup, path.basename(document)), mdx.original, { flag: 'wx' });
+      mdx.save(updated);
+    }
+    return { ...result, backup };
+  } catch (error) {
+    const failed = undo.reverse().filter(restore => {
+      try { restore(); return false; } catch { return true; }
+    });
+    if (failed.length) throw new Error('Wiederherstellung unvollständig. Sicherung prüfen: ' + backup);
+    throw error;
+  }
+}

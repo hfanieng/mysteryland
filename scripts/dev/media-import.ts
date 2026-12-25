@@ -1,9 +1,11 @@
 import { eventIssues } from '../lib/event-issues.ts';
 import { matchEventIssues, type EventIssue } from '../lib/match-event-issues.ts';
-import { createHash } from 'node:crypto';
+import { inspectConflicts, applyResolutions } from './media-conflicts.ts';
 import fs from 'node:fs';
 import path from 'node:path';
-import { isLocalRequest } from './local-request.ts';
+import { isEventDate } from '../../src/lib/event-date.ts';
+import { eventFilePath } from '../lib/event-files.ts';
+import { isLocalRequest, readBody } from './local-request.ts';
 import type { Plugin } from 'vite';
 import { importMedia, inboxImages, mediaImportPaths, planMediaImport, previewEventGalleries, type MediaImportEntry } from '../event/media.ts';
 import { readFrontmatter } from '../lib/frontmatter.ts';
@@ -15,10 +17,6 @@ const assets = new Map<string, [filename: string, type: string]>([
 
 function displayEntry({ name, target, dateSource, reason }: MediaImportEntry) {
   return { name, target, dateSource, reason };
-}
-
-function revisionFor(plan: MediaImportEntry[]) {
-  return createHash('sha256').update(JSON.stringify(plan)).digest('hex');
 }
 
 function ticketStartTime(entry: MediaImportEntry, eventsRoot: string) {
@@ -39,12 +37,30 @@ function ticketStartTime(entry: MediaImportEntry, eventsRoot: string) {
   return startTime;
 }
 
-function preview(plan: MediaImportEntry[], eventsRoot: string, issues: EventIssue[]) {
+export function selectedMedia(plan: MediaImportEntry[], input: unknown) {
+  if (!input || typeof input !== 'object' || !('date' in input) || !('names' in input)) return;
+  const { date, names } = input;
+  if (typeof date !== 'string' || !isEventDate(date) || !Array.isArray(names) || !names.length) return;
+  const requested = new Set(names);
+  const selected = plan.filter(entry =>
+    requested.has(entry.name) && entry.event.date === date && !entry.reason);
+  return selected.length === names.length ? selected : undefined;
+}
+
+function preview({ files: plan, revision, eventsRoot }: ReturnType<typeof inspectConflicts>, issues: EventIssue[]) {
   return {
-    revision: revisionFor(plan),
+    revision,
+    events: [...new Set(plan.map(entry => entry.event.date))]
+      .filter((date): date is string => !!date && isEventDate(date))
+      .sort().reverse().map(date => {
+        const file = eventFilePath(eventsRoot, date);
+        const data = fs.existsSync(file) ? readFrontmatter(file)?.data : undefined;
+        const title = data ? [data.displayTitle || data.title, data.city].filter(Boolean).join(' · ') : 'Ohne Eventseite';
+        return { date, title };
+      }),
     galleries: previewEventGalleries(plan),
     files: plan.map(entry => ({
-      ...displayEntry(entry), metadata: entry.metadata, camera: entry.camera, event: entry.event,
+      ...displayEntry(entry), conflict: entry.conflict, metadata: entry.metadata, camera: entry.camera, event: entry.event,
       credit: entry.credit, issueMatches: matchEventIssues(entry.event, issues),
       isTicket: entry.galleryImage?.kind === 'ticket',
       isPhoto: entry.galleryImage?.kind === 'photo',
@@ -53,8 +69,8 @@ function preview(plan: MediaImportEntry[], eventsRoot: string, issues: EventIssu
   };
 }
 
-export type MediaImportPreview = ReturnType<typeof preview>;
-export type MediaImportResult = { imported: ReturnType<typeof displayEntry>[]; skipped: ReturnType<typeof displayEntry>[] };
+export type MediaImportPreview = ReturnType<typeof preview> & { issuesUnavailable: boolean };
+export type MediaImportResult = { backup?: string; imported: ReturnType<typeof displayEntry>[]; skipped: ReturnType<typeof displayEntry>[] };
 
 export default function mediaImportDevPlugin(): Plugin {
   return {
@@ -98,16 +114,22 @@ export default function mediaImportDevPlugin(): Plugin {
           }
 
           const paths = mediaImportPaths(server.config.root);
+          const eventsRoot = path.resolve(server.config.root, process.env.EVENTS_ROOT || 'src/content/docs/events');
           if (req.method === 'GET' && requestPath === `${prefix}/preview`) {
-            const eventsRoot = path.resolve(server.config.root, process.env.EVENTS_ROOT || 'src/content/docs/events');
             const plan = planMediaImport(paths);
-            return json(preview(plan, eventsRoot, plan.length ? await eventIssues() : []));
+            const state = inspectConflicts(plan, paths.galleryRoot, eventsRoot);
+            const issues = plan.length ? await eventIssues().catch(() => undefined) : [];
+            return json({ ...preview(state, issues ?? []), issuesUnavailable: !issues });
           }
 
           if (req.method === 'GET' && requestPath === `${prefix}/image`) {
             const name = new URL(req.url || '/', 'http://localhost').searchParams.get('name');
-            const file = inboxImages(paths.inboxDir).find(candidate => path.basename(candidate) === name);
-            if (!file) return json({ error: 'Bild nicht gefunden.' }, 404);
+            const params = new URL(req.url || '/', 'http://localhost').searchParams;
+            const target = params.get('existing');
+            const file = target && /^\d{4}\/\d{2}\/\d{2}\/\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.(jpg|png|webp)$/.test(target)
+              ? path.join(paths.galleryRoot, target)
+              : inboxImages(paths.inboxDir).find(candidate => path.basename(candidate) === name);
+            if (!file || !fs.lstatSync(file, { throwIfNoEntry: false })?.isFile()) return json({ error: 'Bild nicht gefunden.' }, 404);
             const extension = path.extname(file).slice(1).toLowerCase();
             const bytes = fs.readFileSync(file);
             res.setHeader('Content-Type', `image/${extension === 'jpg' ? 'jpeg' : extension}`);
@@ -115,11 +137,31 @@ export default function mediaImportDevPlugin(): Plugin {
           }
 
           if (req.method === 'POST' && requestPath === `${prefix}/import`) {
-            const plan = planMediaImport(paths);
-            if (req.headers['x-import-revision'] !== revisionFor(plan)) {
-              return json({ error: 'Die Inbox hat sich geändert. Prüfe die aktualisierte Vorschau.' }, 409);
+            let input: unknown;
+            try {
+              input = JSON.parse((await readBody(req, 256 * 1024)).toString());
+            } catch {
+              return json({ error: 'Ungültige oder zu große Bildauswahl.' }, 400);
             }
-            const { imported, skipped } = importMedia(plan);
+            const plan = planMediaImport(paths);
+            const state = inspectConflicts(plan, paths.galleryRoot, eventsRoot);
+            if (req.headers['x-import-revision'] !== state.revision) {
+              return json({ error: 'Inbox oder Galerie hat sich geändert. Prüfe die aktualisierte Vorschau.' }, 409);
+            }
+            if (input && typeof input === 'object' && 'decisions' in input) {
+              if (!('date' in input) || typeof input.date !== 'string' || !isEventDate(input.date)
+                || !Array.isArray(input.decisions) || 'names' in input) return json({ error: 'Ungültige Auswahl.' }, 400);
+              try {
+                const { imported, backup } = applyResolutions(state, input.date, input.decisions,
+                  path.join(server.config.root, '.backups', 'media-import'));
+                return json({ imported: imported.map(displayEntry), skipped: [], backup });
+              } catch (error) {
+                return json({ error: error instanceof Error ? error.message : 'Konflikt nicht aufgelöst.' }, 409);
+              }
+            }
+            const selected = selectedMedia(plan, input);
+            if (!selected) return json({ error: 'Prüfe Event, Bildauswahl und Zielkonflikte.' }, 400);
+            const { imported, skipped } = importMedia(selected);
             return json({ imported: imported.map(displayEntry), skipped: skipped.map(displayEntry) });
           }
           return json({ error: 'Nicht gefunden.' }, 404);

@@ -1,3 +1,4 @@
+import { selectedMedia } from '../../scripts/dev/media-import.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -163,4 +164,31 @@ test('event gallery previews put the ticket before tagged photos and caption pho
     ['ISO', '100'],
     ['Belichtungskorrektur', '0 EV'],
   ]);
+});
+
+test('GUI imports only the confirmed subset for one date and rejects invalid batches before moving files', t => {
+  const galleryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'mysteryland-selection-'));
+  t.after(() => fs.rmSync(galleryRoot, { recursive: true, force: true }));
+  const inboxDir = path.join(galleryRoot, 'inbox');
+  const target = path.join(galleryRoot, '2026/12/25');
+  fs.mkdirSync(inboxDir);
+  fs.mkdirSync(target, { recursive: true });
+  const date = '2026-12-25';
+  const chosen = '2026-12-25_20-00-00.jpg';
+  const other = '2026-12-26_19-00-00.jpg';
+  const taken = '2026-12-25_19-00-00.jpg';
+  const ignored = '2026-12-25_21-00-00.jpg';
+  fs.writeFileSync(path.join(target, taken), 'Ticket');
+  for (const name of [chosen, other, taken, ignored]) fs.writeFileSync(path.join(inboxDir, name), name);
+  const plan = planMediaImport({ galleryRoot, inboxDir, exiftool: '' }, () => []);
+  for (const names of [[], [chosen, other], [chosen, taken], [chosen, chosen], ['../unknown.jpg']]) {
+    assert.equal(selectedMedia(plan, { date, names }), undefined);
+  }
+  assert.equal(selectedMedia(plan, {}), undefined);
+  const selected = selectedMedia(plan, { date, names: [chosen] });
+  assert.ok(selected);
+  assert.equal(importMedia(selected).imported.length, 1);
+  assert.deepEqual(fs.readdirSync(inboxDir).sort(), [other, taken, ignored].sort());
+  assert.equal(fs.readFileSync(path.join(target, taken), 'utf8'), 'Ticket');
+  assert.equal(fs.readFileSync(path.join(target, chosen), 'utf8'), chosen);
 });

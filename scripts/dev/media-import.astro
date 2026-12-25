@@ -1,4 +1,5 @@
 ---
+import SearchableSelectEnhancement from '@hfanieng/ui/searchable-select-enhancement';
 import InternalHeader from './InternalHeader.astro';
 ---
 <!doctype html>
@@ -14,16 +15,33 @@ import InternalHeader from './InternalHeader.astro';
     <InternalHeader title="Bildimport" />
     <main>
       <header>
-        <p>Lege JPG-, PNG- oder WebP-Dateien in <code>src/content/gallery/inbox/</code> ab. Prüfe die Zielpfade und verschiebe die Bilder anschließend in die datierten Galerieordner.</p>
+        <h2>1. Aus Apple Fotos exportieren</h2>
+        <p>Wähle die bearbeiteten Bilder in Fotos aus. Exportiere sie über „Ablage → Exportieren“ als JPEG oder PNG mit Titel, Schlagwörtern und Beschreibung nach <code>src/content/gallery/inbox/</code>. Aktualisiere danach die Vorschau.</p>
+        <h2><label for="event">2. Event und Bilder auswählen</label></h2>
+        <div class="ui-controls">
+          <SearchableSelectEnhancement />
+          <select id="event" aria-label="Event" disabled><option value="">Event wählen …</option></select>
+        </div>
+        <p>Das Zieldatum ergibt sich aus Dateiname, Metadaten oder Titel. Prüfe die Zielpfade. Nur markierte Bilder werden nach Bestätigung verschoben.</p>
         <div class="actions">
           <button type="button" id="refresh">Vorschau aktualisieren</button>
           <button type="button" id="import" class="primary" disabled>Bilder importieren</button>
         </div>
       </header>
+      <p id="issues-warning" hidden>GitHub-Issues sind gerade nicht verfügbar. Der lokale Import bleibt möglich.</p>
       <p id="notice" role="status">Inbox wird geprüft …</p>
       <section id="result" aria-labelledby="result-title" hidden>
         <h2 id="result-title">Letzter Import</h2>
         <ul id="changes"></ul>
+      </section>
+      <section id="conflicts" hidden aria-labelledby="conflict-title">
+        <h2 id="conflict-title">3. Zielkonflikte auflösen</h2>
+        <p>Vergleiche jedes Bild mit dem Bestand. Für zusätzliche Motive verschiebt sich nur die Sortierzeit im Dateinamen. Die EXIF-Daten bleiben unverändert.</p>
+        <div id="conflict-groups"></div>
+        <h3>Geplante Reihenfolge</h3>
+        <ol id="order"></ol>
+        <p id="resolution-hint" role="status"></p>
+        <button id="resolve" type="button" class="primary" disabled>Übernahme prüfen</button>
       </section>
       <section id="gallery-preview" aria-labelledby="gallery-title" hidden>
         <h2 id="gallery-title">Vorschau der Eventgalerie</h2>
@@ -75,7 +93,7 @@ import InternalHeader from './InternalHeader.astro';
         <li>
           <img loading="lazy" alt="" width="76" height="60">
           <div class="file-details">
-            <strong data-field="name"></strong>
+            <label><input type="checkbox" disabled> <strong data-field="name"></strong></label>
             <code data-field="target"></code>
             <span data-field="status"></span>
             <section class="event-preview" hidden>

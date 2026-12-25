@@ -384,7 +384,7 @@ export function planMediaImport(
     const target = `${eventDate.replaceAll('-', '/')}/${date.value}.${extension}`;
     const targetFile = path.join(galleryRoot, target);
     if (fs.existsSync(targetFile) || reservedTargets.has(targetFile)) {
-      return { ...entry, target, reason: 'Zieldatei bereits vorhanden oder eingeplant.' };
+      return { ...entry, target, dateSource: date.source, reason: 'Zieldatei bereits vorhanden oder eingeplant.' };
     }
 
     reservedTargets.add(targetFile);

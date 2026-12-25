@@ -195,7 +195,9 @@ Eine vollständige Beschreibung der einzelnen Schritte und der erwarteten Event-
 
 Exportierte JPG/JPEG-, PNG- oder WebP-Dateien werden in [`src/content/gallery/inbox/`](./src/content/gallery/inbox/) abgelegt. Für den Import muss `exiftool` verfügbar sein.
 
-Im laufenden lokalen Dev-Server öffnet der [Bildimport](http://localhost:4322/__media-import/) die Inbox mit Bildvorschauen, Zielpfaden und Hinweisen zu Konflikten. „Bilder importieren“ verschiebt alle Dateien, die in der Vorschau als bereit markiert sind. Der Bildimport ist nur auf localhost verfügbar.
+Im laufenden lokalen Dev-Server öffnet der [Bildimport](http://localhost:4322/__media-import/) die Inbox mit Bildvorschauen, Zielpfaden und Hinweisen zu Konflikten. Wähle das Event anhand des Zieldatums und markiere einzelne Bilder. Erst nach Bestätigung werden die ausgewählten, konfliktfreien Dateien verschoben. Datumsordner ohne bestehende Eventseite sind gesondert gekennzeichnet. Bei einem Wechsel des Events oder einer Aktualisierung wird die Auswahl zurückgesetzt. Der Bildimport ist nur auf localhost verfügbar.
+
+Bei belegten Zielen vergleiche die Vorschaubilder unter „Zielkonflikte auflösen“. Standardmäßig bleiben alle betroffenen Dateien in der Inbox. „Davor einfügen“ und „Danach einfügen“ verwenden freie Sekunden im Dateinamen, ohne EXIF-Daten zu ändern. „Bestand ersetzen“ ist nur für eine neue Version desselben Motivs gedacht. Prüfe die Reihenfolge und bestätige den Konfliktimport separat. Geänderte Originale werden unter `.backups/media-import/` gesichert. Beim Verschieben eines vorhandenen Motivs folgen dessen MDX-Pfad und die gleichnamige Markdown-Datei. Neue Galerieeinträge benötigen anschließend den Galerieabgleich.
 
 Alternativ im Repository-Hauptverzeichnis ausführen:
 

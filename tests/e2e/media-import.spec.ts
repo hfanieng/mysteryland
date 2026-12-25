@@ -1,0 +1,86 @@
+import { test, expect } from '@playwright/test';
+
+test('Bildimport bestätigt nur markierte Bilder des gewählten Events', async ({ page }) => {
+  const date = '2026-12-25';
+  const other = '2026-12-26';
+  const events = [{ date, title: 'Broilers' }, { date: other, title: 'Anderes Event' }];
+  const files = ['Konzert.jpg', 'Zugabe.jpg', 'Ticket.jpg', 'Anderes.jpg'].map((name, i) => ({
+    name, metadata: [], event: { date: i === 3 ? other : date },
+    reason: i === 2 ? 'Zieldatei bereits vorhanden.' : undefined,
+  }));
+  const sent: unknown[] = [];
+  await page.route('**/__media-import/image?*', route => route.fulfill({ status: 204 }));
+  await page.route('**/__media-import/preview', route => route.fulfill({
+    json: { events, revision: 'v1', files: sent.length ? files.slice(1) : files, galleries: [] },
+  }));
+  await page.route('**/__media-import/import', route => {
+    sent.push([route.request().headers()['x-import-revision'], route.request().postDataJSON()]);
+    return route.fulfill({ json: { imported: [{ name: files[0].name, target: '2026/12/25/test.jpg' }], skipped: [] } });
+  });
+  await page.goto('/__media-import/');
+  const event = page.getByRole('button', { name: 'Event', exact: true });
+  const search = page.getByRole('searchbox', { name: 'Auswahl filtern' });
+  async function chooseEvent(query: string) {
+    await event.click();
+    await expect(search).toBeFocused();
+    await search.fill(query);
+    await expect(page.getByRole('option')).toHaveCount(1);
+    await page.getByRole('option', { name: query }).click();
+    await expect(event).toContainText(query);
+  }
+  const submit = page.locator('#import');
+  const photo = page.getByLabel('Konzert.jpg');
+  await expect(photo).toBeDisabled();
+  await chooseEvent('Broilers');
+  await expect(page.getByLabel('Ticket.jpg')).toBeDisabled();
+  await expect(page.getByLabel('Anderes.jpg')).toBeDisabled();
+  await photo.check();
+  await chooseEvent('Anderes Event');
+  await expect(photo).not.toBeChecked();
+  await expect(submit).toBeDisabled();
+  await chooseEvent('25.12.2026');
+  await photo.check();
+  page.once('dialog', dialog => dialog.dismiss());
+  await submit.click();
+  await expect(submit).toBeEnabled();
+  expect(sent).toEqual([]);
+  page.once('dialog', dialog => dialog.accept());
+  await submit.click();
+  await expect(page.locator('#notice')).toContainText('Importiert: 1. In der Inbox verblieben: 3.');
+  expect(sent).toEqual([['v1', { date, names: ['Konzert.jpg'] }]]);
+  await expect(submit).toBeDisabled();
+});
+
+test('Konflikte vergleichen, Reihenfolge prüfen und ohne Import abbrechen', async ({ page }) => {
+  const date = '2026-12-25';
+  const slot = (time: string) => '2026/12/25/' + date + '_' + time + '.jpg';
+  const files = ['Plakat.jpeg', 'Ticket.jpeg', 'Einladung.jpeg'].map((name, i) => ({
+    name, metadata: [], event: { date }, reason: 'Belegt',
+    target: slot(i === 1 ? '19-00-00' : '00-00-00'),
+    conflict: { existing: true, slots: i === 1 ? [slot('19-00-00')] : [slot('00-00-00'), slot('00-00-01')] },
+  }));
+  let writes = 0;
+  await page.route('**/__media-import/import', route => { writes++; return route.abort(); });
+  await page.route('**/__media-import/image?*', route => route.fulfill({ status: 204 }));
+  await page.route('**/__media-import/preview', route => route.fulfill({
+    json: { events: [{ date, title: 'Broilers' }], revision: 'v1', files, galleries: [] },
+  }));
+  await page.goto('/__media-import/');
+  await page.getByRole('button', { name: 'Event', exact: true }).click();
+  await page.getByRole('option', { name: /Broilers/ }).click();
+  const resolve = page.locator('#resolve');
+  await expect(resolve).toBeDisabled();
+  const card = (name: string) => page.getByRole('group', { name });
+  await card('Einladung.jpeg').getByLabel('Bestand ersetzen').check();
+  await card('Plakat.jpeg').getByLabel('Bestand ersetzen').check();
+  await expect(resolve).toBeDisabled();
+  await card('Plakat.jpeg').getByLabel('Davor einfügen').check();
+  await card('Ticket.jpeg').getByLabel('Bestand ersetzen').check();
+  await expect(page.locator('#order li')).toContainText([
+    '00-00-00.jpg · Plakat.jpeg', '00-00-01.jpg · Einladung.jpeg', '19-00-00.jpg · Ticket.jpeg',
+  ]);
+  page.once('dialog', dialog => dialog.dismiss());
+  await resolve.click();
+  await expect(resolve).toBeEnabled();
+  expect(writes).toBe(0);
+});
