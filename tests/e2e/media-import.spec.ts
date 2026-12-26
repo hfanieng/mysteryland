@@ -192,6 +192,7 @@ test('Website erst nach Prüfung, passendem Deployment und manueller Sichtkontro
   const announcement = page.locator('#announcement-link');
   await expect(announcement).toBeHidden();
   await expect(page.locator('#recap-link')).toBeHidden();
+  await expect(page.locator('#recap-story-link')).toBeHidden();
   const live = page.locator('#website-live');
   const confirm = page.locator('#website-confirm');
   await page.locator('#website-verify').click();
@@ -234,7 +235,7 @@ test('Website erst nach Prüfung, passendem Deployment und manueller Sichtkontro
   await expect(social.locator('#images img')).toHaveCount(2);
 });
 
-test('Ankündigung zeigt den Kanalstand und öffnet einen vorhandenen Entwurf nur lesend', async ({ page }) => {
+test('Ankündigung und Rückblick zeigen getrennte Kanalstände und öffnen gespeicherte Entwürfe ohne Schreibzugriff', async ({ page }) => {
   const date = '2026-12-25';
   const post = { text: 'Mein Text', account: '', visibility: '', media: [] };
   const draft = { url: 'https://mysteryland.biz/events/2026/2026-12-25/', posts: {
@@ -250,7 +251,10 @@ test('Ankündigung zeigt den Kanalstand und öffnet einen vorhandenen Entwurf nu
     expect(route.request().method()).toBe('GET');
     const phase = new URL(route.request().url()).searchParams.get('phase');
     const saved = phase === 'before' ? draft : { ...draft, posts: { instagram: { ...post, text: 'Mein Rückblick' } } };
-    return route.fulfill({ json: { draft: saved, hashtags: [], lead: '', images: [], selected: [] } });
+    const story = phase === 'after' ? {
+      cards: [{ image: 'foto.jpg', text: 'Zugabe!', hashtags: ['#Live'] }], media: ['01.jpg'], revision: 'v1',
+    } : null;
+    return route.fulfill({ json: { draft: saved, story, hashtags: [], lead: '', images: ['foto.jpg'], selected: [] } });
   });
   await page.goto('/__media-import/?date=' + date);
   await expect(page.locator('#announcement-channels li')).toHaveText([
@@ -266,8 +270,13 @@ test('Ankündigung zeigt den Kanalstand und öffnet einen vorhandenen Entwurf nu
     'Instagram · Entwurf', 'Facebook · Noch kein Entwurf', 'WhatsApp-Status · Noch kein Entwurf',
   ]);
   const popup = page.waitForEvent('popup');
-  await page.locator('#recap-link').click();
+  await expect(page.locator('#recap-story-status')).toContainText('Lokal gespeichert');
+  await expect(page.locator('#recap-link')).toHaveAttribute('href', '/__social/?date=' + date + '&phase=after');
+  await page.locator('#recap-story-link').click();
   const recap = await popup;
+  await expect(recap.locator('#story')).toHaveAttribute('open', '');
+  await expect(recap.getByLabel('Story-Text')).toHaveValue('Zugabe!');
+  await expect(recap.locator('#recap-to-story')).toBeHidden();
   await expect(recap.locator('#posts textarea').first()).toHaveValue('Mein Rückblick');
   await expect(recap.locator('#generator')).toBeHidden();
 });
@@ -291,7 +300,7 @@ test('Rückblick schlägt nur erfolgreich importierte Fotos unter dem endgültig
     check: { status: 'passed' }, remote: { status: 'matching' }, confirmedAt: imported ? '2026-12-25T22:00:00Z' : undefined,
   } }));
   await page.context().route('**/__social/draft?*', route => route.fulfill({ json: {
-    images, draft: null, lead: '', hashtags: [], selected: [],
+    images, draft: null, story: null, lead: '', hashtags: [], selected: [],
   } }));
   await page.context().route('**/__media-import/gallery?*', route => route.fulfill({ json: {
     changed: false, items: images.map((filename, i) => ({ filename, alt: ['Plakat', 'Ticket', 'Konzertfoto'][i] })),
@@ -309,6 +318,19 @@ test('Rückblick schlägt nur erfolgreich importierte Fotos unter dem endgültig
   await expect(social.getByRole('button', { name: 'Phase', exact: true })).toContainText('Nach dem Event');
   await expect(social.locator('#event')).toHaveValue(date);
   await expect(social.locator('#images input:checked')).toHaveCount(1);
-  await expect(social.getByLabel(/Konzertfoto/)).toBeChecked();
+  await expect(social.getByRole('checkbox', { name: /Konzertfoto/ })).toBeChecked();
   await expect(social.locator('#lead')).toHaveValue('');
+  await expect(social.locator('#recap-count')).toContainText('1 von maximal 10');
+  await expect(social.locator('#story-cards select')).toHaveValue(images[2]);
+  await social.locator('#recap-clear').click();
+  await expect(social.locator('#generate')).toBeDisabled();
+  await social.locator('#recap-reset').click();
+  await expect(social.locator('#generate')).toBeEnabled();
+  await social.getByRole('checkbox', { name: /Ticket ·/ }).check();
+  await social.locator('#recap-to-story').click();
+  await expect(social.locator('#story-cards select')).toHaveCount(2);
+  await expect(social.locator('#story-cards select').first()).toHaveValue(images[1]);
+  await expect(social.locator('#story-cards select').last()).toHaveValue(images[2]);
+  await expect(social.getByLabel('Story-Text').first()).toHaveValue('');
+  await expect(social.locator('#recap-to-story')).toBeHidden();
 });

@@ -91,7 +91,9 @@ import InternalHeader from './InternalHeader.astro';
           <h2 id={id + '-title'}>Social-Media-{title}</h2>
           <p id={id + '-status'} role="status"></p>
           <ul id={id + '-channels'}></ul>
+          {id === 'recap' && <p id="recap-story-status" hidden></p>}
           <a id={id + '-link'} hidden target="_blank" rel="noopener">{title} in der Social-Werkstatt öffnen ↗</a>
+          {id === 'recap' && <a id="recap-story-link" hidden target="_blank" rel="noopener">Instagram-Story zum Rückblick öffnen ↗</a>}
         </section>
       ))}
       <EditDialog id="sync-review" title="Galerieabgleich prüfen" cancelHref="/__media-import/" triggerHref="#sync-review">

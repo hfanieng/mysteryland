@@ -147,3 +147,5 @@
 #website h3 { margin: 0; font-size: 1rem; }
 #website-error { color: var(--accent); }
 #website-error:empty { display: none; }
+
+#recap-story-link:not([hidden]) { display: block; margin-top: 0.75rem; }

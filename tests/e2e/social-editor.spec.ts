@@ -111,3 +111,30 @@ test('story keeps individual captions and tags when reordered and hides outdated
   await panel.getByLabel('Story-Text').first().fill('Neu');
   await expect(downloads).toHaveCount(0);
 });
+
+test('Rückblick verlangt eine bewusste Auswahl bei mehr als zehn Fotos und schützt begonnene Storys', async ({ page }) => {
+  const images = Array.from({ length: 11 }, (_, i) => 'foto-' + i + '.jpg');
+  await page.addInitScript(({ date, names }) => {
+    localStorage.setItem('mysteryland:recap:' + date, JSON.stringify([...names, 'entfernt.jpg']));
+  }, { date: first, names: images });
+  await page.route('**/__media-import/image?*', route => route.fulfill({ status: 204 }));
+  await page.route('**/__media-import/gallery?*', route => route.fulfill({ json: {
+    changed: false, items: images.map(filename => ({ filename, alt: 'Live' })),
+  } }));
+  await openEditor(page, async route => {
+    expect(route.request().method()).toBe('GET');
+    await route.fulfill({ json: { ...info, story: null, images } });
+  });
+  await page.goto('/__social/?date=' + first + '&phase=after&story=1');
+  await expect(page.locator('#recap-count')).toContainText('11 von maximal 10');
+  await expect(page.locator('#generate')).toBeDisabled();
+  await expect(page.locator('#recap-to-story')).toBeDisabled();
+  await page.getByRole('checkbox').first().uncheck();
+  await expect(page.locator('#generate')).toBeEnabled();
+  await expect(page.locator('#recap-to-story')).toBeEnabled();
+  await page.getByLabel('Story-Text').fill('Meine Zugabe');
+  await expect(page.locator('#recap-to-story')).toBeHidden();
+  await page.locator('#recap-clear').click();
+  await expect(page.getByLabel('Story-Text')).toHaveValue('Meine Zugabe');
+  await expect(page.locator('#generate')).toBeDisabled();
+});

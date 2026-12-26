@@ -27,7 +27,7 @@ async function run(action) {
     busy = false;
     $('story').inert = false;
     for (const id of ['event', 'phase', 'load']) $(id).disabled = false;
-    $('generate').disabled = !selection;
+    updateGenerate();
   }
 }
 function el(tag, text, parent) { const node = document.createElement(tag); if (tag === 'button') node.className = 'button'; if (text) node.textContent = text; parent?.append(node); return node; }
@@ -115,6 +115,7 @@ function setupThrowback(info) {
   $('layout').onchange = () => {
     panel.hidden = $('layout').value !== 'throwback';
     $('gallery').hidden = !panel.hidden;
+    updateGenerate();
   };
   $('layout').dispatchEvent(new Event('change'));
   if ($('format').hidden || draft) return;
@@ -146,29 +147,46 @@ function setupThrowback(info) {
     closing: [...panel.querySelectorAll('.closing')].map(input => input.value),
   });
 }
+function selectedPhotos() {
+  return [...$('images').querySelectorAll('input:checked')].map(input => input.value);
+}
+
+function updateGenerate() {
+  const count = selectedPhotos().length;
+  const recap = !$('recap-selection').hidden && !$('gallery').hidden;
+  $('generate').disabled = busy || !selection || (recap && (!count || count > 10));
+  $('recap-to-story').disabled = !count || count > 10;
+  $('recap-clear').disabled = !count;
+  $('recap-count').textContent = count + ' von maximal 10 Bildern ausgewählt.' +
+    (count > 10 ? ' Bitte reduziere die Auswahl.' : '');
+}
+
 let readThrowback;
 const params = new URLSearchParams(location.search);
 async function showImages(info, requested) {
   const { date, phase } = requested;
-  const guided = !info.draft && date === params.get('date') && phase === params.get('phase');
+  const guided = date === params.get('date') && phase === params.get('phase');
   const hint = $('preparation');
   hint.textContent = phase === 'before' ? 'Wähle passende Motive für die Ankündigung.' : 'Für einen Rückblick bitte eigene Eindrücke und passende Fotos auswählen.';
   const captions = new Map();
   const imported = new Set();
-  if (guided) {
+  if (guided && phase === 'after') {
+    try {
+      const names = JSON.parse(localStorage.getItem('mysteryland:recap:' + date) || '[]');
+      if (Array.isArray(names)) {
+        for (const name of names) if (info.images.includes(name)) imported.add(name);
+      }
+    } catch {
+      // Storage is optional. The gallery remains available for manual selection.
+    }
+  }
+  if (guided && !info.draft) {
     const gallery = await request('/__media-import/gallery?date=' + encodeURIComponent(date));
     if (gallery.changed) throw new Error('Galerie geändert. Bitte im Bildimport erneut prüfen.');
     for (const item of gallery.items) captions.set(item.filename, item.alt || '');
+    for (const name of imported) if (!captions.has(name)) imported.delete(name);
     hint.textContent = 'Prüfe die Bildauswahl und den öffentlichen Eventlink. ';
     if (phase === 'after') {
-      try {
-        const names = JSON.parse(localStorage.getItem('mysteryland:recap:' + date) || '[]');
-        if (Array.isArray(names)) {
-          for (const name of names) if (captions.has(name) && info.images.includes(name)) imported.add(name);
-        }
-      } catch {
-        // Storage is optional. The gallery remains available for manual selection.
-      }
       hint.textContent = imported.size
         ? 'Fotos aus dem letzten Import sind vorausgewählt. Prüfe die Auswahl und ergänze deine Eindrücke. '
         : 'Keine neuen Fotos aus dem letzten Import in diesem Browser gefunden. Wähle die Bilder für den Rückblick selbst aus. ';
@@ -180,6 +198,17 @@ async function showImages(info, requested) {
     link.rel = 'noreferrer';
   }
   $('images').replaceChildren();
+  $('recap-selection').hidden = phase !== 'after' || !!info.draft;
+  $('recap-reset').hidden = !imported.size;
+  $('images').onchange = updateGenerate;
+  function setSelection(restore) {
+    for (const input of $('images').querySelectorAll('input')) {
+      input.checked = restore && imported.has(input.value);
+    }
+    updateGenerate();
+  }
+  $('recap-reset').onclick = () => setSelection(true);
+  $('recap-clear').onclick = () => setSelection(false);
   for (const name of info.images) {
     const label = el('label', '', $('images'));
     const check = el('input', '', label);
@@ -196,6 +225,7 @@ async function showImages(info, requested) {
       image.src = '/__media-import/image?' + new URLSearchParams({ existing: date.replaceAll('-', '/') + '/' + name });
     }
     el('span', caption ? caption + ' · ' + name : name, label);
+    if (imported.has(name)) el('small', 'Letzter Import', label).className = 'state';
   }
   if (!info.images.length) el('p', 'Noch keine Galeriebilder vorhanden. Zuerst über event:media importieren.', $('images'));
 }
@@ -211,24 +241,40 @@ function setupStory(info, { date, phase }) {
   let saved = info.story;
   const editable = card => ({ ...card, hashtags: card.hashtags.join(' ') });
   const cards = saved?.cards.map(editable) || [];
-  const newCard = () => ({
-    image: info.images.find(name => !cards.some(card => card.image === name)) || info.images[0],
-    text: '', hashtags: '',
-  });
+  const blank = image => ({ image, text: '', hashtags: '' });
+  const newCard = () => {
+    const unused = name => !cards.some(card => card.image === name);
+    if (phase === 'after') return blank(selectedPhotos().find(unused) || '');
+    return blank(info.images.find(unused) || info.images[0]);
+  };
+  const transfer = $('recap-to-story');
+  transfer.hidden = !!saved || outdated;
+  transfer.onclick = () => {
+    const images = selectedPhotos();
+    if (transfer.hidden || !images.length || images.length > 10) return;
+    cards.splice(0, cards.length, ...images.map(blank));
+    changed();
+    draw();
+    panel.open = true;
+    panel.scrollIntoView({ block: 'start' });
+  };
   if (!cards.length && info.images.length) cards.push(newCard());
 
   function preview(photo, card, index) {
+    photo.hidden = !card.image;
     const file = saved?.media?.[index];
     const link = photo.nextElementSibling;
     link.hidden = !file;
     if (file) {
       photo.src = link.href = '/__social/media?file=' + encodeURIComponent(file);
       link.download = date + '-' + phase + '-story-' + String(index + 1).padStart(2, '0') + '.jpg';
-    } else {
+    } else if (card.image) {
       photo.src = '/__media-import/image?' + new URLSearchParams({ existing: date.replaceAll('-', '/') + '/' + card.image });
     }
   }
   function changed() {
+    // A transfer must never replace a saved story or work in progress.
+    transfer.hidden = true;
     if (saved?.media) {
       saved = { revision: saved.revision };
       list.querySelectorAll('img').forEach((photo, i) => preview(photo, cards[i], i));
@@ -251,6 +297,7 @@ function setupStory(info, { date, phase }) {
       preview(photo, card, i);
       const fields = el('div', '', body);
       const select = el('select', '', el('label', 'Motiv', fields));
+      if (phase === 'after') el('option', 'Konzertfoto auswählen', select).value = '';
       for (const name of info.images) el('option', name, select).value = name;
       select.value = card.image;
       select.onchange = () => {
@@ -297,6 +344,7 @@ function setupStory(info, { date, phase }) {
       });
       cards.splice(0, cards.length, ...saved.cards.map(editable));
       draw();
+      transfer.hidden = true;
       status.textContent = 'Lokal gespeichert · Vorschau prüfen und JPEGs in Reihenfolge herunterladen.';
     } catch (error) {
       status.textContent = error.message;
@@ -304,7 +352,10 @@ function setupStory(info, { date, phase }) {
     }
   });
   draw();
-  status.textContent = saved ? 'Lokal gespeicherte Story · 1080 × 1920' : 'Die Vorschau mit Text erscheint nach dem Speichern.';
+  status.textContent = saved ? 'Lokal gespeicherte Story · 1080 × 1920'
+    : phase === 'after' && !info.draft
+      ? 'Wähle die Motive einzeln oder übernimm unten die Bildauswahl des Rückblicks für eine neue Story.'
+      : 'Die Vorschau mit Text erscheint nach dem Speichern.';
 }
 
 async function load() {
@@ -328,7 +379,7 @@ $('load').onclick = () => run(load);
 for (const id of ['event', 'phase']) $(id).onchange = () => run(load);
 $('generate').onclick = () => run(async () => {
   const throwback = $('layout').value === 'throwback' ? readThrowback() : undefined;
-  const images = [...document.querySelectorAll(throwback ? '#cards select' : '#images input:checked')].map(input => input.value);
+  const images = throwback ? [...document.querySelectorAll('#cards select')].map(input => input.value) : selectedPhotos();
   draft = await request(endpoint(), { action: 'generate', throwback, images, lead: $('lead').value, hashtags: $('tags').value.split(',').map(s => s.trim()).filter(Boolean) }); render();
 });
 run(async () => {

@@ -1,3 +1,4 @@
+import type { Story } from '../social/story.ts';
 import type { Post } from '../social/post.ts';
 import type { WebsiteStatus } from './website-release.ts';
 
@@ -42,10 +43,18 @@ const phases = [
   channels: document.getElementById(step.id + '-channels')!,
   workspace: document.querySelector<HTMLAnchorElement>('#' + step.id + '-link')!,
 }));
+const recapStory = document.querySelector<HTMLAnchorElement>('#recap-story-link')!;
+const storyStatus = document.querySelector<HTMLElement>('#recap-story-status')!;
 let socialRequest = 0;
+
+function resetStory() {
+  storyStatus.hidden = recapStory.hidden = true;
+  recapStory.removeAttribute('href');
+}
 
 function showSocial() {
   if (!confirmed) return;
+  resetStory();
   const request = ++socialRequest;
   for (const step of phases) void showPhase(step, request);
 }
@@ -58,7 +67,11 @@ async function showPhase({ phase, title, hint, summary, channels, workspace }: t
   try {
     const response = await fetch('/__social/draft?' + query);
     if (!response.ok) throw new Error();
-    const { draft } = await response.json() as { draft: { posts: Record<string, Post> } | null };
+    const { draft, story, images } = await response.json() as {
+      draft: { posts: Record<string, Post> } | null;
+      story?: Story | null;
+      images?: string[];
+    };
     if (request !== socialRequest) return;
     summary.textContent = draft
       ? title + ' fortsetzen. Texte, Freigaben und Belege bleiben erhalten.'
@@ -72,6 +85,14 @@ async function showPhase({ phase, title, hint, summary, channels, workspace }: t
     }
     workspace.href = '/__social/?' + query;
     workspace.hidden = false;
+    if (phase === 'after' && (story || images?.length)) {
+      storyStatus.textContent = story
+        ? 'Instagram-Story · Lokal gespeichert · ' + story.cards.length + ' von 10 Bildern'
+        : 'Instagram-Story · Noch kein Entwurf. Wähle Konzertfotos und beschrifte jedes Bild einzeln.';
+      query.set('story', '1');
+      recapStory.href = '/__social/?' + query;
+      storyStatus.hidden = recapStory.hidden = false;
+    }
   } catch {
     if (request === socialRequest) summary.textContent = 'Social-Stand nicht verfügbar. Bitte Deployment erneut abrufen.';
   }
@@ -81,6 +102,7 @@ window.addEventListener('focus', showSocial);
 
 function resetRemote() {
   ++socialRequest;
+  resetStory();
   for (const { section, workspace, channels, summary, title } of phases) {
     section.hidden = !date;
     workspace.hidden = true;

@@ -4,7 +4,14 @@ Im vom Benutzer gestarteten Mysteryland-Dev-Server: <http://localhost:4322/__soc
 
 Im [Bildimport](http://localhost:4322/__media-import/) schaltet die bestätigte Live-Galerie die Ankündigung frei. Beim Wiedereinstieg „Deployment abrufen“ wählen, um die gespeicherte Bestätigung am aktuellen Stand zu prüfen. Der Link öffnet die Werkstatt für dasselbe Event in „Vor dem Event · Ankündigung“. Bei neuen Entwürfen haben vorhandene Bildvorgaben Vorrang. Sonst sind als Plakat oder Poster beschriftete Motive vorgeschlagen. Auswahl und öffentlichen Link vor dem Erzeugen prüfen. Gespeicherte Entwürfe öffnen direkt. Beim Zurückwechseln in den Bildimport aktualisiert sich der gespeicherte Stand je Kanal.
 
-Der Rückblick öffnet „Nach dem Event“ mit eigenen Texten, Freigaben und Belegen. Der Bildimport merkt sich pro Event im lokalen Browser die Zieldateinamen der mit „Foto“ markierten Bilder des letzten erfolgreichen Imports. Nur noch vorhandene Bilder werden vorgeschlagen. In einem anderen Browser oder ohne Vorschlag die Motive selbst auswählen. Ein gespeicherter Rückblick hat Vorrang.
+### Rückblick nach dem Konzert
+
+1. Im Bildimport die Galerie abgleichen, die Website prüfen und die Live-Galerie bestätigen. Unter **Social-Media-Rückblick** den Rückblick oder direkt die Instagram-Story öffnen. Die Werkstatt übernimmt Event und Phase „Nach dem Event“. Texte, Freigaben und Belege der Ankündigung bleiben getrennt.
+2. Eigene Eindrücke ergänzen und ein bis zehn Bilder auswählen. „Letzter Import“ kennzeichnet noch vorhandene Fotos mit dem Schlagwort „Foto“ aus dem letzten erfolgreichen Import für dieses Event. Der Browser merkt sich die endgültigen Dateinamen lokal. Ohne Vorschlag die Bilder selbst auswählen. „Importauswahl wiederherstellen“ setzt nur die Bildauswahl zurück.
+3. Für eine neue Instagram-Story vor dem Erzeugen der Beiträge **Auswahl für neue Story verwenden** wählen. Die Reihenfolge folgt der Galerie. Jedes Bild einzeln beschriften und die Story separat speichern. Sobald die Story bearbeitet wurde oder ein gespeicherter Story-Entwurf vorliegt, ist die Übernahme ausgeblendet.
+4. Beiträge erzeugen, je Kanal prüfen und separat freigeben. Beim Zurückwechseln zeigt der Bildimport den Stand der Beiträge und der lokalen Rückblick-Story. Ein vorhandener Entwurf hat Vorrang. Die Werkstatt veröffentlicht nichts automatisch.
+
+### Beiträge bearbeiten
 
 1. Event und Phase auswählen: Ankündigung vor dem Event oder Rückblick danach.
 2. Eigene Texte, bis zu fünf Hashtags und Galeriebilder auswählen. Vorhandene Social-Vorgaben dienen nur bei Ankündigungen als Ausgangspunkt; Rückblicke beginnen ohne übernommene Ankündigung.
