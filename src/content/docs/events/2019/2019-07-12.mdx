@@ -25,11 +25,68 @@ tags: ["2019", "DBE Köln", "Deutschland", "Dortmund", "Konzert", "Live 2019", "
 import { Card, LinkCard } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
+import Gallery from '@components/Gallery.astro';
+import img200000 from '../../../gallery/2019/07/12/2019-07-12_20-00-00.jpg';
+import img201526 from '../../../gallery/2019/07/12/2019-07-12_20-15-26.jpg';
+import img202446 from '../../../gallery/2019/07/12/2019-07-12_20-24-46.jpg';
+import img202616 from '../../../gallery/2019/07/12/2019-07-12_20-26-16.jpg';
+import img203316 from '../../../gallery/2019/07/12/2019-07-12_20-33-16.jpg';
+import img203721 from '../../../gallery/2019/07/12/2019-07-12_20-37-21.jpg';
+import img204816 from '../../../gallery/2019/07/12/2019-07-12_20-48-16.jpg';
+import img205923 from '../../../gallery/2019/07/12/2019-07-12_20-59-23.jpg';
+import img210834 from '../../../gallery/2019/07/12/2019-07-12_21-08-34.jpg';
+import img210957 from '../../../gallery/2019/07/12/2019-07-12_21-09-57.jpg';
+import img214018 from '../../../gallery/2019/07/12/2019-07-12_21-40-18.jpg';
+import img214301 from '../../../gallery/2019/07/12/2019-07-12_21-43-01.jpg';
+import img215846 from '../../../gallery/2019/07/12/2019-07-12_21-58-46.jpg';
+import img221123 from '../../../gallery/2019/07/12/2019-07-12_22-11-23.jpg';
+import img221943 from '../../../gallery/2019/07/12/2019-07-12_22-19-43.jpg';
+import img222221 from '../../../gallery/2019/07/12/2019-07-12_22-22-21.jpg';
+import img224703 from '../../../gallery/2019/07/12/2019-07-12_22-47-03.jpg';
+import img224954 from '../../../gallery/2019/07/12/2019-07-12_22-49-54.jpg';
 import albumB07JGQWQ2C from '../../../gallery/cover/B07JGQWQ2C.jpg';
+
+export const ticketCaption = [
+    { icon: 'lucide:ticket', label: 'Preis laut Ticket', value: '74,00 €' },
+    { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '20:00' },
+];
+
+export const photoCaption = (time, aperture, exposure, iso) => [
+    { icon: 'lucide:clock', label: 'Aufnahmezeit', value: time },
+    { icon: 'lucide:camera', label: 'Kamera', value: 'Apple iPhone 8 Plus' },
+    { icon: 'lucide:aperture', label: 'Blende', value: 'ƒ/' + aperture },
+    { icon: 'lucide:timer', label: 'Belichtungszeit', value: exposure },
+    { icon: 'lucide:gauge', label: 'ISO', value: iso },
+];
 
 <EventFacts />
 
 Um 20 Uhr warteten noch Fans an den Einlasskontrollen der ausverkauften **Westfalenhalle**. **Udo Lindenberg** und sein **Panikorchester** legten deshalb am Freitag zehn Minuten später los. Es war der erste von zwei Abenden in Dortmund. Am Samstag endete hier die Tour **Live 2019**.
+
+## Galerie
+
+<Gallery
+    images={[
+        { src: img200000, alt: 'Ticket für Udo Lindenberg am 12. Juli 2019 in der Westfalenhalle Dortmund', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
+        { src: img201526, alt: 'Udo Lindenberg live um 20:15 Uhr', title: '20:15', photoDetails: photoCaption('20:15', '1,8', '1/30 s', '40') },
+        { src: img202446, alt: 'Udo Lindenberg live um 20:24 Uhr', title: '20:24', photoDetails: photoCaption('20:24', '1,8', '1/120 s', '125') },
+        { src: img202616, alt: 'Udo Lindenberg live um 20:26 Uhr', title: '20:26', photoDetails: photoCaption('20:26', '2,8', '1/100 s', '200') },
+        { src: img203316, alt: 'Udo Lindenberg live um 20:33 Uhr', title: '20:33', photoDetails: photoCaption('20:33', '1,8', '1/60 s', '320') },
+        { src: img203721, alt: 'Udo Lindenberg live um 20:37 Uhr', title: '20:37', photoDetails: photoCaption('20:37', '1,8', '1/40 s', '320') },
+        { src: img204816, alt: 'Udo Lindenberg live um 20:48 Uhr', title: '20:48', photoDetails: photoCaption('20:48', '1,8', '1/60 s', '250') },
+        { src: img205923, alt: 'Udo Lindenberg live um 20:59 Uhr', title: '20:59', photoDetails: photoCaption('20:59', '1,8', '1/4 s', '200') },
+        { src: img210834, alt: 'Udo Lindenberg live um 21:08 Uhr', title: '21:08', photoDetails: photoCaption('21:08', '1,8', '1/40 s', '400') },
+        { src: img210957, alt: 'Udo Lindenberg live um 21:09 Uhr', title: '21:09', photoDetails: photoCaption('21:09', '1,8', '1/60 s', '250') },
+        { src: img214018, alt: 'Udo Lindenberg live um 21:40 Uhr', title: '21:40', photoDetails: photoCaption('21:40', '1,8', '1/17 s', '80') },
+        { src: img214301, alt: 'Udo Lindenberg live um 21:43 Uhr', title: '21:43', photoDetails: photoCaption('21:43', '1,8', '1/20 s', '40') },
+        { src: img215846, alt: 'Udo Lindenberg live um 21:58 Uhr', title: '21:58', photoDetails: photoCaption('21:58', '1,8', '1/40 s', '400') },
+        { src: img221123, alt: 'Udo Lindenberg live um 22:11 Uhr', title: '22:11', photoDetails: photoCaption('22:11', '1,8', '1/20 s', '40') },
+        { src: img221943, alt: 'Udo Lindenberg live um 22:19 Uhr', title: '22:19', photoDetails: photoCaption('22:19', '1,8', '1/60 s', '160') },
+        { src: img222221, alt: 'Udo Lindenberg live um 22:22 Uhr', title: '22:22', photoDetails: photoCaption('22:22', '1,8', '1/60 s', '320') },
+        { src: img224703, alt: 'Udo Lindenberg live um 22:47 Uhr', title: '22:47', photoDetails: photoCaption('22:47', '1,8', '1/30 s', '25') },
+        { src: img224954, alt: 'Udo Lindenberg live um 22:49 Uhr', title: '22:49', photoDetails: photoCaption('22:49', '1,8', '1/60 s', '160') },
+    ]}
+/>
 
 ## Setlist
 
