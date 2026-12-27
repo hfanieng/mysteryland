@@ -3,46 +3,87 @@ title: "Extrabreit live in Hagen, Stadthalle - 8. Dezember 2017"
 sidebar:
   label: "Extrabreit"
 displayTitle: "Extrabreit"
-subtitle: "Stadthalle · Hagen · 8. Dezember 2017"
-description: "Eventbericht über das Konzert von Extrabreit in der Stadthalle in Hagen am 8. Dezember 2017."
-tour: "TBA"
-artist: ["Extrabreit"]
-category: "Konzert"
-ticketCategory: "TBA"
-support: "TBA"
+description: "Extrabreit spielten am 8. Dezember 2017 auf ihrer Weihnachts-Blitztournee in der Stadthalle Hagen. Einlass war um 20 Uhr, Konzertbeginn um 21 Uhr."
+tour: "Weihnachts-Blitztournee 2017"
 status: "completed"
+category: "Konzert"
 pubDate: 2017-12-08
 startTime: "21:00"
 country: "Deutschland"
 city: "Hagen"
 venue: "Stadthalle"
+artist: ["Extrabreit"]
+organizer: "58//EVENT"
 price: 27.00
 ogImage: "/apple-touch-icon.png"
 canonicalUrl: "/events/2017/2017-12-08/"
-tags: ["2017", "58/Event", "Deutschland", "Extrabreit", "Hagen", "Konzert", "Stadthalle"]
+tags: ["2017", "58//EVENT", "Deutschland", "Extrabreit", "Hagen", "Konzert", "Stadthalle", "Weihnachts-Blitztournee 2017"]
 ---
-import { Card } from '@astrojs/starlight/components';
+
+import { Card, LinkCard } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
+import Gallery from '@components/Gallery.astro';
+import img210000 from '../../../gallery/2017/12/08/2017-12-08_21-00-00.jpg';
+import img210252 from '../../../gallery/2017/12/08/2017-12-08_21-02-52.jpg';
+import img211234 from '../../../gallery/2017/12/08/2017-12-08_21-12-34.jpg';
+import img211724 from '../../../gallery/2017/12/08/2017-12-08_21-17-24.jpg';
+import img212946 from '../../../gallery/2017/12/08/2017-12-08_21-29-46.jpg';
+import img214101 from '../../../gallery/2017/12/08/2017-12-08_21-41-01.jpg';
+import img214844 from '../../../gallery/2017/12/08/2017-12-08_21-48-44.jpg';
+import img221534 from '../../../gallery/2017/12/08/2017-12-08_22-15-34.jpg';
+import img223440 from '../../../gallery/2017/12/08/2017-12-08_22-34-40.jpg';
+import img231557 from '../../../gallery/2017/12/08/2017-12-08_23-15-57.jpg';
+import albumCover from '../../../gallery/cover/extrabreit-neues-von-hiob.jpg';
 
-<EventFacts hide={["Beginn"]} />
+export const ticketCaption = [
+    { icon: 'lucide:ticket', label: 'Preis laut Ticket', value: '27,00 €' },
+    { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '21:00' },
+];
 
-Am 8. Dezember 2017 spielten **Extrabreit** in der Stadthalle Hagen.
-Der Termin gehört zu den wiederkehrenden Hagener Extrabreit-Konzerten im Archiv.
+export const photoCaption = (time, aperture, exposure, iso) => [
+    { icon: 'lucide:clock', label: 'Aufnahmezeit', value: time },
+    { icon: 'lucide:camera', label: 'Kamera', value: 'Apple iPhone 8 Plus' },
+    { icon: 'lucide:aperture', label: 'Blende', value: 'ƒ/' + aperture },
+    { icon: 'lucide:timer', label: 'Belichtungszeit', value: exposure },
+    { icon: 'lucide:gauge', label: 'ISO', value: iso },
+];
+
+<EventFacts />
+
+Am Freitag vor dem zweiten Advent machten **Extrabreit** auf ihrer **Weihnachts-Blitztournee** in ihrer Heimatstadt Hagen Station. Die Stadthalle öffnete um 20 Uhr, eine Stunde vor Konzertbeginn. Auf meiner Eintrittskarte mit der Nummer 200 steht unter dem Bandnamen „Gegr. 1978“. Zum [Hagener Konzert 2019](/events/2019/2019-12-07/) hieß es dann schon „40 Jahre +“.
 
 ## Galerie
 
-TBA
-
-## Videos
-
-TBA
+<Gallery
+    images={[
+        { src: img210000, alt: 'Ticket für Extrabreit am 8. Dezember 2017 in der Stadthalle Hagen', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
+        { src: img210252, alt: 'Extrabreit live um 21:02 Uhr', title: '21:02', photoDetails: photoCaption('21:02', '1,8', '1/4 s', '100') },
+        { src: img211234, alt: 'Extrabreit live um 21:12 Uhr', title: '21:12', photoDetails: photoCaption('21:12', '1,8', '1/4 s', '100') },
+        { src: img211724, alt: 'Extrabreit live um 21:17 Uhr', title: '21:17', photoDetails: photoCaption('21:17', '1,8', '1/8 s', '100') },
+        { src: img212946, alt: 'Extrabreit live um 21:29 Uhr', title: '21:29', photoDetails: photoCaption('21:29', '1,8', '1/4 s', '100') },
+        { src: img214101, alt: 'Extrabreit live um 21:41 Uhr', title: '21:41', photoDetails: photoCaption('21:41', '1,8', '1/7 s', '80') },
+        { src: img214844, alt: 'Extrabreit live um 21:48 Uhr', title: '21:48', photoDetails: photoCaption('21:48', '1,8', '1/6 s', '100') },
+        { src: img221534, alt: 'Extrabreit live um 22:15 Uhr', title: '22:15', photoDetails: photoCaption('22:15', '1,8', '1/13 s', '100') },
+        { src: img223440, alt: 'Extrabreit live um 22:34 Uhr', title: '22:34', photoDetails: photoCaption('22:34', '1,8', '1/7 s', '80') },
+        { src: img231557, alt: 'Extrabreit live um 23:15 Uhr', title: '23:15', photoDetails: photoCaption('23:15', '1,8', '1/13 s', '100') },
+    ]}
+/>
 
 ## Setlist
 
-<Card title="Songs" icon="list-format">
-    TBA
-</Card>
+<LinkCard
+    title="Extrabreit in der Stadthalle Hagen auf setlist.fm"
+    description="Für den 8. Dezember 2017 sind dort bislang keine Songs eingetragen."
+    href="https://www.setlist.fm/setlist/extrabreit/2017/stadthalle-hagen-germany-23e138eb.html"
+/>
 
 ## Album
 
-TBA
+Als die Breiten im Dezember 2017 in Hagen spielten, war **Neues von Hiob** ihr jüngstes Studioalbum. Es erschien am 9. Mai 2008 bei Rodeostar.
+
+<Card title="Neues von Hiob" icon="seti:audio">
+    <a href="https://www.die-breiten.de/diskografie-alben.php" target="_blank" rel="noopener noreferrer">
+        <Image src={albumCover} alt="Extrabreit – Neues von Hiob" width={300} />
+    </a>
+</Card>
