@@ -3,59 +3,219 @@ title: "Rammstein live in Berlin, Olympiastadion - 22. Juni 2019"
 sidebar:
   label: "Rammstein"
 displayTitle: "Rammstein"
-subtitle: "Olympiastadion · Berlin · 22. Juni 2019"
-description: "Eventbericht über das Konzert von Rammstein auf der European Stadium Tour in Olympiastadion in Berlin am 22. Juni 2019."
+description: "Rammstein und Duo Játékok am 22. Juni 2019 im Berliner Olympiastadion. Beide Setlists, das Ticketmotiv und Presseberichte zur Europe Stadium Tour 2019."
+tour: "Europe Stadium Tour 2019"
 status: "completed"
 category: "Konzert"
 pubDate: 2019-06-22
+startTime: "19:00"
 country: "Deutschland"
 city: "Berlin"
 venue: "Olympiastadion"
 artist: ["Rammstein"]
-support: "Duo Jatekok"
-tour: "European Stadium Tour"
+support: "Duo Játékok"
+organizer: "MCT Konzertagentur"
+ticketCategory: "Stehplatz Innenraum"
 price: 97.38
 asin: "B07PY97TRN"
-ogImage: "/apple-touch-icon.png"
-tags:
-  - "2019"
-  - "Berlin"
-  - "Deutschland"
-  - "Europe Stadium Tour 2019"
-  - "MCT Konzertagentur"
-  - "Olympiastadion"
-  - "Rammstein"
-  - "European Stadium Tour"
-  - "Konzert"
+ogImage: "/og/events/2019/2019-06-22.jpg"
+canonicalUrl: "/events/2019/2019-06-22/"
+tags: ["2019", "Berlin", "Deutschland", "Duo Játékok", "Europe Stadium Tour 2019", "Konzert", "MCT Konzertagentur", "Olympiastadion", "Rammstein", "Ticket"]
 ---
+
+import { Card, LinkCard } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
 import ticketFront from '../../../gallery/2019/06/22/2019-06-22_00-00-00.jpg';
+import ticketBack from '../../../gallery/2019/06/22/2019-06-22_19-00-00.jpg';
+import img203621 from '../../../gallery/2019/06/22/2019-06-22_20-36-21.jpg';
+import img204213 from '../../../gallery/2019/06/22/2019-06-22_20-42-13.jpg';
+import img204701 from '../../../gallery/2019/06/22/2019-06-22_20-47-01.jpg';
+import img205355 from '../../../gallery/2019/06/22/2019-06-22_20-53-55.jpg';
+import img205544 from '../../../gallery/2019/06/22/2019-06-22_20-55-44.jpg';
+import img210236 from '../../../gallery/2019/06/22/2019-06-22_21-02-36.jpg';
+import img210637 from '../../../gallery/2019/06/22/2019-06-22_21-06-37.jpg';
+import img211533 from '../../../gallery/2019/06/22/2019-06-22_21-15-33.jpg';
+import img213030 from '../../../gallery/2019/06/22/2019-06-22_21-30-30.jpg';
+import img213031 from '../../../gallery/2019/06/22/2019-06-22_21-30-31.jpg';
+import img213345 from '../../../gallery/2019/06/22/2019-06-22_21-33-45.jpg';
+import img213823 from '../../../gallery/2019/06/22/2019-06-22_21-38-23.jpg';
+import img215730 from '../../../gallery/2019/06/22/2019-06-22_21-57-30.jpg';
+import img215734 from '../../../gallery/2019/06/22/2019-06-22_21-57-34.jpg';
+import img215743 from '../../../gallery/2019/06/22/2019-06-22_21-57-43.jpg';
+import img215829 from '../../../gallery/2019/06/22/2019-06-22_21-58-29.jpg';
+import img220540 from '../../../gallery/2019/06/22/2019-06-22_22-05-40.jpg';
+import img221820 from '../../../gallery/2019/06/22/2019-06-22_22-18-20.jpg';
+import img222249 from '../../../gallery/2019/06/22/2019-06-22_22-22-49.jpg';
+import img222435 from '../../../gallery/2019/06/22/2019-06-22_22-24-35.jpg';
+import img222910 from '../../../gallery/2019/06/22/2019-06-22_22-29-10.jpg';
+import img223144 from '../../../gallery/2019/06/22/2019-06-22_22-31-44.jpg';
+import img223338 from '../../../gallery/2019/06/22/2019-06-22_22-33-38.jpg';
+import img223753 from '../../../gallery/2019/06/22/2019-06-22_22-37-53.jpg';
+import img223857 from '../../../gallery/2019/06/22/2019-06-22_22-38-57.jpg';
+import img223943 from '../../../gallery/2019/06/22/2019-06-22_22-39-43.jpg';
+import img223952 from '../../../gallery/2019/06/22/2019-06-22_22-39-52.jpg';
+import img224004 from '../../../gallery/2019/06/22/2019-06-22_22-40-04.jpg';
+import img224523 from '../../../gallery/2019/06/22/2019-06-22_22-45-23.jpg';
+import img224530 from '../../../gallery/2019/06/22/2019-06-22_22-45-30.jpg';
+import img224613 from '../../../gallery/2019/06/22/2019-06-22_22-46-13.jpg';
+import img224928 from '../../../gallery/2019/06/22/2019-06-22_22-49-28.jpg';
+import img225030 from '../../../gallery/2019/06/22/2019-06-22_22-50-30.jpg';
+import img230325 from '../../../gallery/2019/06/22/2019-06-22_23-03-25.jpg';
+import albumB07PY97TRN from '../../../gallery/cover/B07PY97TRN.jpg';
 
-## Details
+export const ticketMotifCaption = [
+    { icon: 'lucide:ticket', label: 'Ticketmotiv', value: 'MCT Konzertagentur' },
+    { icon: 'lucide:calendar', label: 'Konzertdatum', value: '22.06.2019' },
+];
 
-<EventFacts hide={["Typ", "Tour", "Support"]} />
+export const ticketCaption = [
+    { icon: 'lucide:ticket', label: 'Preis laut Ticket', value: '97,38 €' },
+    { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '19:00' },
+];
 
-## Bilder
+export const photoCaption = (time, aperture, exposure, iso) => [
+    { icon: 'lucide:clock', label: 'Aufnahmezeit', value: time },
+    { icon: 'lucide:camera', label: 'Kamera', value: 'Apple iPhone 8 Plus' },
+    { icon: 'lucide:aperture', label: 'Blende', value: 'ƒ/' + aperture },
+    { icon: 'lucide:timer', label: 'Belichtungszeit', value: exposure },
+    { icon: 'lucide:gauge', label: 'ISO', value: iso },
+];
+
+<EventFacts />
+
+**Engel** war an diesem Abend im Berliner Olympiastadion zweimal zu hören. Zuerst spielte das **Duo Játékok** den Song an zwei Klavieren. Zur ersten Zugabe kamen die beiden Pianistinnen auf der kleinen Bühne im Innenraum noch einmal mit **Rammstein** zusammen.
+
+## Galerie
 
 <Gallery
     images={[
-        { src: ticketFront, alt: "Ticketvorderseite für Rammstein am 22. Juni 2019 im Berliner Olympiastadion", title: "Ticketvorderseite", fit: "contain" },
+        { src: ticketFront, alt: 'Ticketvorderseite für Rammstein im Berliner Olympiastadion – Europe Stadium Tour 2019', title: 'Ticketmotiv', fit: 'contain', captionParts: ticketMotifCaption },
+        { src: ticketBack, alt: 'Ticketrückseite für Rammstein im Berliner Olympiastadion – Stehplatz Innenraum', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
+        { src: img203621, alt: 'Rammstein live um 20:36 Uhr', title: '20:36', photoDetails: photoCaption('20:36', '1,8', '1/941 s', '20') },
+        { src: img204213, alt: 'Rammstein live um 20:42 Uhr', title: '20:42', photoDetails: photoCaption('20:42', '1,8', '1/1021 s', '20') },
+        { src: img204701, alt: 'Rammstein live um 20:47 Uhr', title: '20:47', photoDetails: photoCaption('20:47', '1,8', '1/750 s', '20') },
+        { src: img205355, alt: 'Rammstein live um 20:53 Uhr', title: '20:53', photoDetails: photoCaption('20:53', '2,8', '1/201 s', '25') },
+        { src: img205544, alt: 'Rammstein live um 20:55 Uhr', title: '20:55', photoDetails: photoCaption('20:55', '1,8', '1/640 s', '20') },
+        { src: img210236, alt: 'Rammstein live um 21:02 Uhr', title: '21:02', photoDetails: photoCaption('21:02', '1,8', '1/539 s', '20') },
+        { src: img210637, alt: 'Rammstein live um 21:06 Uhr', title: '21:06', photoDetails: photoCaption('21:06', '1,8', '1/294 s', '20') },
+        { src: img211533, alt: 'Rammstein live um 21:15 Uhr', title: '21:15', photoDetails: photoCaption('21:15', '1,8', '1/126 s', '25') },
+        { src: img213030, alt: 'Rammstein live um 21:30 Uhr', title: '21:30', photoDetails: photoCaption('21:30', '1,8', '1/120 s', '50') },
+        { src: img213031, alt: 'Rammstein live um 21:30 Uhr', title: '21:30', photoDetails: photoCaption('21:30', '1,8', '1/120 s', '50') },
+        { src: img213345, alt: 'Rammstein live um 21:33 Uhr', title: '21:33', photoDetails: photoCaption('21:33', '1,8', '1/82 s', '40') },
+        { src: img213823, alt: 'Rammstein live um 21:38 Uhr', title: '21:38', photoDetails: photoCaption('21:38', '1,8', '1/120 s', '64') },
+        { src: img215730, alt: 'Rammstein live um 21:57 Uhr', title: '21:57', photoDetails: photoCaption('21:57', '1,8', '1/40 s', '25') },
+        { src: img215734, alt: 'Rammstein live um 21:57 Uhr', title: '21:57', photoDetails: photoCaption('21:57', '1,8', '1/15 s', '50') },
+        { src: img215743, alt: 'Rammstein live um 21:57 Uhr', title: '21:57', photoDetails: photoCaption('21:57', '1,8', '1/60 s', '200') },
+        { src: img215829, alt: 'Rammstein live um 21:58 Uhr', title: '21:58', photoDetails: photoCaption('21:58', '1,8', '1/15 s', '50') },
+        { src: img220540, alt: 'Rammstein live um 22:05 Uhr', title: '22:05', photoDetails: photoCaption('22:05', '1,8', '1/15 s', '64') },
+        { src: img221820, alt: 'Rammstein live um 22:18 Uhr', title: '22:18', photoDetails: photoCaption('22:18', '1,8', '1/15 s', '100') },
+        { src: img222249, alt: 'Rammstein live um 22:22 Uhr', title: '22:22', photoDetails: photoCaption('22:22', '1,8', '1/8 s', '100') },
+        { src: img222435, alt: 'Rammstein live um 22:24 Uhr', title: '22:24', photoDetails: photoCaption('22:24', '1,8', '1/7 s', '100') },
+        { src: img222910, alt: 'Rammstein live um 22:29 Uhr', title: '22:29', photoDetails: photoCaption('22:29', '1,8', '1/40 s', '320') },
+        { src: img223144, alt: 'Rammstein live um 22:31 Uhr', title: '22:31', photoDetails: photoCaption('22:31', '1,8', '1/56 s', '400') },
+        { src: img223338, alt: 'Rammstein live um 22:33 Uhr', title: '22:33', photoDetails: photoCaption('22:33', '1,8', '1/59 s', '400') },
+        { src: img223753, alt: 'Rammstein live um 22:37 Uhr', title: '22:37', photoDetails: photoCaption('22:37', '1,8', '1/30 s', '320') },
+        { src: img223857, alt: 'Rammstein live um 22:38 Uhr', title: '22:38', photoDetails: photoCaption('22:38', '1,8', '1/120 s', '100') },
+        { src: img223943, alt: 'Rammstein live um 22:39 Uhr', title: '22:39', photoDetails: photoCaption('22:39', '1,8', '1/30 s', '40') },
+        { src: img223952, alt: 'Rammstein live um 22:39 Uhr', title: '22:39', photoDetails: photoCaption('22:39', '1,8', '1/120 s', '100') },
+        { src: img224004, alt: 'Rammstein live um 22:40 Uhr', title: '22:40', photoDetails: photoCaption('22:40', '1,8', '1/24 s', '40') },
+        { src: img224523, alt: 'Rammstein live um 22:45 Uhr', title: '22:45', photoDetails: photoCaption('22:45', '1,8', '1/60 s', '250') },
+        { src: img224530, alt: 'Rammstein live um 22:45 Uhr', title: '22:45', photoDetails: photoCaption('22:45', '1,8', '1/120 s', '40') },
+        { src: img224613, alt: 'Rammstein live um 22:46 Uhr', title: '22:46', photoDetails: photoCaption('22:46', '1,8', '1/16 s', '40') },
+        { src: img224928, alt: 'Rammstein live um 22:49 Uhr', title: '22:49', photoDetails: photoCaption('22:49', '1,8', '1/33 s', '320') },
+        { src: img225030, alt: 'Rammstein live um 22:50 Uhr', title: '22:50', photoDetails: photoCaption('22:50', '1,8', '1/9 s', '100') },
+        { src: img230325, alt: 'Rammstein live um 23:03 Uhr', title: '23:03', photoDetails: photoCaption('23:03', '1,8', '1/17 s', '64') },
     ]}
 />
 
-## Konzertbericht
+## Presseberichte
 
-Am 22. Juni 2019 spielten **Rammstein** auf der **European Stadium Tour** im Berliner Olympiastadion. Der Termin steht für die große Stadionphase der Band und bildet im Archiv den früheren Bezugspunkt vor dem späteren Konzert in Gelsenkirchen.
+<LinkCard
+    title="Der Tagesspiegel · Rammstein feiern Silvester im Sommer"
+    href="https://www.tagesspiegel.de/kultur/rammstein-feiern-silvester-im-sommer-8141293.html"
+/>
 
-Das Olympiastadion als Venue und die Produktion dieser Tour machen die Seite zu einem wichtigen Rammstein-Event im Archiv.
+<LinkCard
+    title="taz · Porno, Pyro und viel Piff-Paff"
+    href="https://taz.de/Rammstein-Konzert-in-Berlin/!5602295/"
+/>
 
-**Duo Jatekok** eröffnete den Abend mit Rammstein-Stücken in Klavierarrangements. Den Auftritt dokumentieren der [archivierte Rückblick des Olympiastadions](https://web.archive.org/web/20260518091642/https://olympiastadion.berlin/de/neuigkeiten/rasant-riesig-rammstein/) und die [Terminliste des Duos](https://duojatekok.com/concerts/).
+## Setlists
 
-**Duo Jatekok** eröffnete den Abend mit Rammstein-Stücken in Klavierarrangements. Den Auftritt dokumentieren der [Rückblick des Olympiastadions](https://olympiastadion.berlin/de/neuigkeiten/rasant-riesig-rammstein/) und die [Terminliste des Duos](https://duojatekok.com/concerts/).
+<Card title="Duo Játékok" icon="list-format">
+    <ol>
+        <li>Klavier</li>
+        <li>Mein Herz brennt</li>
+        <li>Engel</li>
+        <li>Du hast</li>
+        <li>Ohne dich</li>
+        <li>Frühling in Paris</li>
+        <li>Seemann</li>
+        <li>Sonne</li>
+    </ol>
 
-## Pressebericht
+    <a href="https://www.setlist.fm/setlist/duo-jatekok/2019/olympiastadion-berlin-germany-139129a5.html" target="_blank" rel="noopener noreferrer">Setlist auf setlist.fm</a>
+</Card>
+
+<Card title="Rammstein" icon="list-format">
+    <strong>Einspieler</strong>
+
+    Music for the Royal Fireworks (Georg Friedrich Händel)
+
+    <ol>
+        <li>Was ich liebe</li>
+        <li>Links 2 3 4</li>
+        <li>Tattoo</li>
+        <li>Sehnsucht</li>
+        <li>Zeig dich</li>
+        <li>Mein Herz brennt</li>
+        <li>Puppe</li>
+        <li>Heirate mich</li>
+        <li>Diamant</li>
+    </ol>
+
+    <strong>Einspieler</strong>
+
+    Deutschland (Remix von Richard Z. Kruspe)
+
+    <ol start="10">
+        <li>Deutschland</li>
+        <li>Radio</li>
+        <li>Mein Teil</li>
+        <li>Du hast</li>
+        <li>Sonne</li>
+        <li>Ohne dich</li>
+    </ol>
+
+    <strong>Erste Zugabe</strong>
+    <ol start="16">
+        <li>Engel <em>(Klavierversion mit Duo Játékok auf der B-Bühne)</em></li>
+        <li>Ausländer</li>
+        <li>Du riechst so gut</li>
+        <li>Pussy</li>
+    </ol>
+
+    <strong>Zweite Zugabe</strong>
+    <ol start="20">
+        <li>Rammstein</li>
+        <li>Ich will</li>
+    </ol>
+
+    <strong>Einspieler zum Ausklang</strong>
+
+    Sonne (Klavierversion) und Haifisch (Haiswing Remix von Olsen Involtini)
+
+    <a href="https://www.setlist.fm/setlist/rammstein/2019/olympiastadion-berlin-germany-13912935.html" target="_blank" rel="noopener noreferrer">Setlist auf setlist.fm</a>
+</Card>
 
 ## Album
 
-## Setlist
+Acht Songs des Abends stammten vom [siebten Studioalbum](https://www.rammstein.de/de/history/rammstein-albumnummer7/), das am 17. Mai 2019 ohne Titel erschien. Mit **Was ich liebe** eröffnete die Band ihr Berliner Konzert.
+
+<Card title="Rammstein – unbetiteltes Album (2019)" icon="seti:audio">
+    <a href="https://www.amazon.de/dp/B07PY97TRN?tag=mysteryland-21" target="_blank" rel="noopener noreferrer">
+        <Image src={albumB07PY97TRN} alt="Rammstein – unbetiteltes Studioalbum von 2019" width={300} height={300} />
+    </a>
+</Card>
