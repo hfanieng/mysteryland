@@ -48,6 +48,19 @@ import img225652 from '../../../gallery/2018/01/19/2018-01-19_22-56-52.jpg';
 import img225654 from '../../../gallery/2018/01/19/2018-01-19_22-56-54.jpg';
 import albumB01N9V6BB2 from '../../../gallery/cover/B01N9V6BB2.jpg';
 
+export const ticketCaption = [
+    { icon: 'lucide:ticket', label: 'Preis laut Ticket', value: '93,90 €' },
+    { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '19:30' },
+];
+
+export const photoCaption = (time, aperture, exposure, iso) => [
+    { icon: 'lucide:clock', label: 'Aufnahmezeit', value: time },
+    { icon: 'lucide:camera', label: 'Kamera', value: 'Apple iPhone 8 Plus' },
+    { icon: 'lucide:aperture', label: 'Blende', value: 'ƒ/' + aperture },
+    { icon: 'lucide:timer', label: 'Belichtungszeit', value: exposure },
+    { icon: 'lucide:gauge', label: 'ISO', value: iso },
+];
+
 <EventFacts />
 
 Nach dem Auftritt von [EMA](https://www.uber-arena.de/events/detail/depeche-mode-2/2018-01-19-1930) eröffneten **Depeche Mode** ihren zweiten Berliner Abend der **Global Spirit Tour** mit **Going Backwards** vom Album **Spirit**. Martin Gore sang **Sister of Night** in einer Akustikversion. Zum Auftakt der Zugabe folgte mit **Judas** ein zweiter akustischer Titel.
@@ -56,28 +69,28 @@ Nach dem Auftritt von [EMA](https://www.uber-arena.de/events/detail/depeche-mode
 
 <Gallery
     images={[
-        { src: img193000, alt: 'Ticket · Depeche Mode', title: 'Ticket' },
-        { src: img205027, alt: 'Depeche Mode live um 20:50 Uhr', title: '20:50' },
-        { src: img205701, alt: 'Depeche Mode live um 20:57 Uhr', title: '20:57' },
-        { src: img210722, alt: 'Depeche Mode live um 21:07 Uhr', title: '21:07' },
-        { src: img210942, alt: 'Depeche Mode live um 21:09 Uhr', title: '21:09' },
-        { src: img211650, alt: 'Depeche Mode live um 21:16 Uhr', title: '21:16' },
-        { src: img211911, alt: 'Depeche Mode live um 21:19 Uhr', title: '21:19' },
-        { src: img212402, alt: 'Depeche Mode live um 21:24 Uhr', title: '21:24' },
-        { src: img213024, alt: 'Depeche Mode live um 21:30 Uhr', title: '21:30' },
-        { src: img214407, alt: 'Depeche Mode live um 21:44 Uhr', title: '21:44' },
-        { src: img214717, alt: 'Depeche Mode live um 21:47 Uhr', title: '21:47' },
-        { src: img220145, alt: 'Depeche Mode live um 22:01 Uhr', title: '22:01' },
-        { src: img220424, alt: 'Depeche Mode live um 22:04 Uhr', title: '22:04' },
-        { src: img220715, alt: 'Depeche Mode live um 22:07 Uhr', title: '22:07' },
-        { src: img221537, alt: 'Depeche Mode live um 22:15 Uhr', title: '22:15' },
-        { src: img222309, alt: 'Depeche Mode live um 22:23 Uhr', title: '22:23' },
-        { src: img222455, alt: 'Depeche Mode live um 22:24 Uhr', title: '22:24' },
-        { src: img224153, alt: 'Depeche Mode live um 22:41 Uhr', title: '22:41' },
-        { src: img224244, alt: 'Depeche Mode live um 22:42 Uhr', title: '22:42' },
-        { src: img225635, alt: 'Depeche Mode live um 22:56 Uhr', title: '22:56' },
-        { src: img225652, alt: 'Depeche Mode live um 22:56 Uhr', title: '22:56' },
-        { src: img225654, alt: 'Depeche Mode live um 22:56 Uhr', title: '22:56' },
+        { src: img193000, alt: 'Ticket · Depeche Mode', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
+        { src: img205027, alt: 'Depeche Mode live um 20:50 Uhr', title: '20:50', photoDetails: photoCaption('20:50', '1,8', '1/34 s', '400') },
+        { src: img205701, alt: 'Depeche Mode live um 20:57 Uhr', title: '20:57', photoDetails: photoCaption('20:57', '1,8', '1/20 s', '640') },
+        { src: img210722, alt: 'Depeche Mode live um 21:07 Uhr', title: '21:07', photoDetails: photoCaption('21:07', '1,8', '1/45 s', '400') },
+        { src: img210942, alt: 'Depeche Mode live um 21:09 Uhr', title: '21:09', photoDetails: photoCaption('21:09', '1,8', '1/60 s', '200') },
+        { src: img211650, alt: 'Depeche Mode live um 21:16 Uhr', title: '21:16', photoDetails: photoCaption('21:16', '1,8', '1/40 s', '400') },
+        { src: img211911, alt: 'Depeche Mode live um 21:19 Uhr', title: '21:19', photoDetails: photoCaption('21:19', '1,8', '1/6 s', '100') },
+        { src: img212402, alt: 'Depeche Mode live um 21:24 Uhr', title: '21:24', photoDetails: photoCaption('21:24', '1,8', '1/60 s', '320') },
+        { src: img213024, alt: 'Depeche Mode live um 21:30 Uhr', title: '21:30', photoDetails: photoCaption('21:30', '2,8', '1/80 s', '320') },
+        { src: img214407, alt: 'Depeche Mode live um 21:44 Uhr', title: '21:44', photoDetails: photoCaption('21:44', '1,8', '1/33 s', '400') },
+        { src: img214717, alt: 'Depeche Mode live um 21:47 Uhr', title: '21:47', photoDetails: photoCaption('21:47', '1,8', '1/60 s', '400') },
+        { src: img220145, alt: 'Depeche Mode live um 22:01 Uhr', title: '22:01', photoDetails: photoCaption('22:01', '1,8', '1/30 s', '500') },
+        { src: img220424, alt: 'Depeche Mode live um 22:04 Uhr', title: '22:04', photoDetails: photoCaption('22:04', '1,8', '1/12 s', '100') },
+        { src: img220715, alt: 'Depeche Mode live um 22:07 Uhr', title: '22:07', photoDetails: photoCaption('22:07', '1,8', '1/60 s', '200') },
+        { src: img221537, alt: 'Depeche Mode live um 22:15 Uhr', title: '22:15', photoDetails: photoCaption('22:15', '1,8', '1/12 s', '100') },
+        { src: img222309, alt: 'Depeche Mode live um 22:23 Uhr', title: '22:23', photoDetails: photoCaption('22:23', '1,8', '1/33 s', '640') },
+        { src: img222455, alt: 'Depeche Mode live um 22:24 Uhr', title: '22:24', photoDetails: photoCaption('22:24', '1,8', '1/60 s', '320') },
+        { src: img224153, alt: 'Depeche Mode live um 22:41 Uhr', title: '22:41', photoDetails: photoCaption('22:41', '1,8', '1/50 s', '400') },
+        { src: img224244, alt: 'Depeche Mode live um 22:42 Uhr', title: '22:42', photoDetails: photoCaption('22:42', '1,8', '1/33 s', '400') },
+        { src: img225635, alt: 'Depeche Mode live um 22:56 Uhr', title: '22:56', photoDetails: photoCaption('22:56', '1,8', '1/80 s', '125') },
+        { src: img225652, alt: 'Depeche Mode live um 22:56 Uhr', title: '22:56', photoDetails: photoCaption('22:56', '1,8', '1/48 s', '400') },
+        { src: img225654, alt: 'Depeche Mode live um 22:56 Uhr', title: '22:56', photoDetails: photoCaption('22:56', '1,8', '1/40 s', '400') },
     ]}
 />
 
