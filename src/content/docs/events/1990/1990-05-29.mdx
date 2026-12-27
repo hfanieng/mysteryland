@@ -3,55 +3,66 @@ title: "Extrabreit live in Dortmund, Musikzirkus - 29. Mai 1990"
 sidebar:
   label: "Extrabreit"
 displayTitle: "Extrabreit"
-subtitle: "Musikzirkus · Dortmund · 29. Mai 1990"
-description: "Eventbericht über das Konzert von Extrabreit im Musikzirkus in Dortmund am 29. Mai 1990."
-tour: "TBA"
-artist: ["Extrabreit"]
-category: "Konzert"
-ticketCategory: "Stehplatz Innenraum"
-support: "TBA"
+description: "Extrabreit am 29. Mai 1990 im Dortmunder Musikzirkus. Die Eintrittskarte und ein Rückblick auf das Comeback der Hagener Band im Jahr 1990."
 status: "completed"
+category: "Konzert"
 pubDate: 1990-05-29
+startTime: "20:00"
 country: "Deutschland"
 city: "Dortmund"
 venue: "Musikzirkus"
+artist: ["Extrabreit"]
 organizer: "Top Sahne Concerts"
+ticketCategory: "Stehplatz Innenraum"
+# Historischer Archivwert in Euro. Die aufgedruckten DM-Preise stehen am Ticket.
 price: 6.50
 asin: "B0000084XR"
 ogImage: "/og/events/1990/1990-05-29.jpg"
 canonicalUrl: "/events/1990/1990-05-29/"
-tags: ["1990", "Deutschland", "Dortmund", "Extrabreit", "Konzert", "Musikzirkus"]
+tags: ["1990", "Deutschland", "Dortmund", "Extrabreit", "Konzert", "Musikzirkus", "Top Sahne Concerts", "Zurück aus der Zukunft"]
 ---
-import { Card } from '@astrojs/starlight/components';
+
+import { Card, LinkCard } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
 import img200000 from '../../../gallery/1990/05/29/1990-05-29_20-00-00.jpg';
 import albumB0000084XR from '../../../gallery/cover/B0000084XR.jpg';
 
-<EventFacts />
+export const ticketCaption = [
+    { icon: 'lucide:ticket', label: 'Vorverkauf', value: 'VVK 13 DM' },
+    { icon: 'lucide:ticket', label: 'Abendkasse', value: 'AK 17 DM' },
+    { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '20:00' },
+];
 
-Am 29. Mai 1990 spielten **Extrabreit** im Musikzirkus in Dortmund.
-Das Konzert gehört zu den frühen Stationen der Chronologie nach den großen Pop-Show-Jahren und führt die Verbindung zur Hagener Bandgeschichte weiter.
+<EventFacts hide={["Preis"]} />
+
+Gut zehn Jahre nach dem [Stadtteilfest in Hagen-Wehringhausen](/events/1979/1979-09-29/) sah ich **Extrabreit** am Dienstag, dem 29. Mai 1990, im Dortmunder Musikzirkus. Für ihr Comeback hatte die Band zunächst nur ein paar Konzerte zugesagt. Daraus wurde eine ganze Tournee.
+
+Auf meiner roten Eintrittskarte mit der Nummer **7141** stehen beide Preise. Im Vorverkauf kostete der Eintritt 13 DM, an der Abendkasse 17 DM.
 
 ## Galerie
 
 <Gallery
     images={[
-        { src: img200000, alt: "Ticket Extrabreit im Musikzirkus Dortmund 1990", title: "Ticket" },
+        { src: img200000, alt: 'Rote Eintrittskarte Nr. 7141 für Extrabreit am 29. Mai 1990 im Musikzirkus Dortmund', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
     ]}
 />
 
-## Setlist
-
-<Card title="Songs" icon="list-format">
-    TBA
-</Card>
-
 ## Album
+
+Rund zwei Wochen vor dem Dortmunder Konzert erschien **Zurück aus der Zukunft**. Die [Best-of-Zusammenstellung](https://www.die-breiten.de/diskografie-alben.php) vereint unter anderem „Hart wie Marmelade“, „Polizisten“ und „Flieger, grüß mir die Sonne“.
 
 <Card title="Zurück aus der Zukunft" icon="seti:audio">
     <a href="https://www.amazon.de/dp/B0000084XR?tag=mysteryland-21" target="_blank" rel="noopener noreferrer">
-        <Image src={albumB0000084XR} alt="Zurück aus der Zukunft" width={300} height={300} />
+        <Image src={albumB0000084XR} alt="Extrabreit – Zurück aus der Zukunft bei Amazon" width={300} height={300} />
     </a>
 </Card>
+
+## Presseberichte
+
+<LinkCard
+    title="Hagen Magazin · Extrabreit – Rockgeschichte aus Hagen"
+    description="Rückblick auf die Bandgeschichte und die Rückkehr auf die Bühne 1990."
+    href="https://www.hagenmagazin.de/2014/11/3285/"
+/>
