@@ -11,7 +11,8 @@ test('Bildimport bestätigt nur markierte Bilder des gewählten Events', async (
   const sent: unknown[] = [];
   await page.route('**/__media-import/image?*', route => route.fulfill({ status: 204 }));
   await page.route('**/__media-import/preview', route => route.fulfill({
-    json: { events, revision: 'v1', files: sent.length ? files.slice(1) : files, galleries: [] },
+    json: { events, revision: 'v1', files: sent.length ? files.slice(1) : files,
+      galleries: [{ date, images: [{ name: 'Konzert.jpg' }] }] },
   }));
   await page.route('**/__media-import/import', route => {
     sent.push([route.request().headers()['x-import-revision'], route.request().postDataJSON()]);
@@ -30,12 +31,26 @@ test('Bildimport bestätigt nur markierte Bilder des gewählten Events', async (
   }
   const submit = page.locator('#import');
   const photo = page.getByLabel('Konzert.jpg');
+  const all = page.getByRole('checkbox', { name: 'Alle importierbaren Bilder auswählen' });
+  await expect(all).toBeDisabled();
   await expect(photo).toBeDisabled();
   await chooseEvent('Broilers');
   await expect(page.getByLabel('Ticket.jpg')).toBeDisabled();
   await expect(page.getByLabel('Anderes.jpg')).toBeDisabled();
+  await expect(page.locator('header ~ #gallery-preview:has(~ #conflicts)')).toBeVisible();
+  await all.check();
+  await expect(photo).toBeChecked();
+  await expect(page.getByLabel('Zugabe.jpg')).toBeChecked();
+  await expect(page.getByLabel('Ticket.jpg')).not.toBeChecked();
+  await expect(page.getByLabel('Anderes.jpg')).not.toBeChecked();
+  await expect(submit).toHaveText('2 Bilder importieren');
+  await all.uncheck();
+  await expect(submit).toBeDisabled();
   await photo.check();
+  await expect(all).toHaveJSProperty('indeterminate', true);
   await chooseEvent('Anderes Event');
+  await expect(all).toHaveJSProperty('indeterminate', false);
+  await expect(all).not.toBeChecked();
   await expect(photo).not.toBeChecked();
   await expect(submit).toBeDisabled();
   await chooseEvent('25.12.2026');

@@ -4,6 +4,7 @@ import type { syncEventGallery } from '../event/gallery.ts';
 import type { MediaImportPreview, MediaImportResult } from './media-import.ts';
 
 const refreshButton = document.querySelector<HTMLButtonElement>('#refresh')!;
+const selectAll = document.querySelector<HTMLInputElement>('#select-all')!;
 const importButton = document.querySelector<HTMLButtonElement>('#import')!;
 const notice = document.querySelector('#notice')!;
 const files = document.querySelector('#files')!;
@@ -141,12 +142,20 @@ function renderConflicts(preview: MediaImportPreview, date: string) {
 
 groups.addEventListener('change', showOrder);
 
+function selectableBoxes() {
+  return files.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:enabled');
+}
+
 function selection() {
   return Array.from(files.querySelectorAll<HTMLInputElement>('input:checked:enabled'), box => box.value);
 }
 
 function updateButton() {
   const count = selection().length;
+  const total = selectableBoxes().length;
+  selectAll.disabled = total === 0;
+  selectAll.checked = total > 0 && count === total;
+  selectAll.indeterminate = count > 0 && count < total;
   importButton.disabled = count === 0;
   importButton.textContent = count === 1 ? '1 Bild importieren' : count ? `${count} Bilder importieren` : 'Bilder importieren';
 }
@@ -334,6 +343,7 @@ async function refresh() {
 
 async function act(action: () => Promise<void>) {
   refreshButton.disabled = true;
+  selectAll.disabled = true;
   eventSelect.disabled = true;
   syncSection.inert = true;
   conflicts.inert = true;
@@ -359,6 +369,10 @@ eventSelect.addEventListener('change', () => {
   else url.searchParams.delete('date');
   history.replaceState(history.state, '', url);
   if (current) renderFiles(current);
+  updateButton();
+});
+selectAll.addEventListener('change', () => {
+  for (const box of selectableBoxes()) box.checked = selectAll.checked;
   updateButton();
 });
 files.addEventListener('change', updateButton);

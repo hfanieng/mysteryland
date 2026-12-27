@@ -27,11 +27,16 @@ import InternalHeader from './InternalHeader.astro';
         <p>Das Zieldatum ergibt sich aus Dateiname, Metadaten oder Titel. Prüfe die Zielpfade. Nur markierte Bilder werden nach Bestätigung verschoben.</p>
         <div class="actions">
           <button type="button" id="refresh">Vorschau aktualisieren</button>
+          <label class="select-all"><input id="select-all" type="checkbox" aria-controls="files" disabled> Alle importierbaren Bilder auswählen</label>
           <button type="button" id="import" aria-haspopup="dialog" aria-controls="import-review" class="primary" disabled>Bilder importieren</button>
         </div>
       </header>
       <p id="issues-warning" hidden>GitHub-Issues sind gerade nicht verfügbar. Der lokale Import bleibt möglich.</p>
       <p id="notice" role="status">Inbox wird geprüft …</p>
+      <section id="gallery-preview" aria-labelledby="gallery-title" hidden>
+        <h3 id="gallery-title">Vorschau der Inbox</h3>
+        <div id="galleries"></div>
+      </section>
       <section id="result" aria-labelledby="result-title" hidden>
         <h2 id="result-title">Letzter Import</h2>
         <ul id="changes"></ul>
@@ -114,10 +119,6 @@ import InternalHeader from './InternalHeader.astro';
           <ActionButton id="sync-confirm">Galerie übernehmen</ActionButton>
         </div>
       </EditDialog>
-      <section id="gallery-preview" aria-labelledby="gallery-title" hidden>
-        <h2 id="gallery-title">Vorschau der Inbox</h2>
-        <div id="galleries"></div>
-      </section>
       <section aria-labelledby="inbox-title">
         <h2 id="inbox-title">Inbox</h2>
         <ul id="files" class="files" role="list"></ul>
