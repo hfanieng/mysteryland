@@ -3,42 +3,56 @@ title: "Abwärts live in Berlin, SO 36 - 15. November 2018"
 sidebar:
   label: "Abwärts"
 displayTitle: "Abwärts"
-subtitle: "SO 36 · Berlin · 15. November 2018"
-description: "Eventbericht über das Konzert von Abwärts in SO 36 in Berlin am 15. November 2018."
+description: "Abwärts auf der Smart Bomb Tour mit Shirley Holmes am 15. November 2018 im SO36 in Berlin-Kreuzberg."
+tour: "Smart Bomb Tour"
+status: "completed"
 category: "Konzert"
 pubDate: 2018-11-15
 country: "Deutschland"
 city: "Berlin"
 venue: "SO 36"
 artist: ["Abwärts"]
+support: "Shirley Holmes"
 price: 19.00
 asin: "B07G1THXQL"
 ogImage: "/apple-touch-icon.png"
-tags:
-  - "2018"
-  - "Abwärts"
-  - "Berlin"
-  - "Deutschland"
-  - "Rodrigo Gonzalez"
-  - "SO 36"
-  - "Konzert"
+canonicalUrl: "/events/2018/2018-11-15/"
+tags: ["2018", "Abwärts", "Berlin", "Deutschland", "Rodrigo González", "SO 36", "Konzert", "Shirley Holmes", "Smart Bomb", "Smart Bomb Tour"]
 ---
+
+import { Card, LinkCard } from '@astrojs/starlight/components';
 import EventFacts from '@components/EventFacts.astro';
+import { Image } from 'astro:assets';
+import albumB07G1THXQL from '../../../gallery/cover/B07G1THXQL.jpg';
 
-## Details
+<EventFacts />
 
-<EventFacts hide={["Typ"]} />
+Am 15. November 2018 spielten **Abwärts** im **SO36** in Berlin-Kreuzberg. Mit ihrem neuen Album **Smart Bomb** waren sie auf Tour. Als Support spielten [Shirley Holmes](https://shirleyholmes.de/live-daten/).
 
-## Bilder
+## Setlist
 
-## Konzertbericht
-
-Am 15. November 2018 spielten **Abwärts** im SO 36 in Berlin. Der Clubrahmen macht das Event zu einem Kontrast zu den vielen Hallen- und Stadionterminen im Archiv.
-
-Für die persönliche Konzertgeschichte ist der Abend auch durch die Verbindung zu **Rodrigo González** interessant. Die Seite hält diesen kleineren Berliner Konzerttermin als eigenständigen Punkt in der Chronologie fest.
-
-## Pressebericht
+<LinkCard
+    title="Abwärts · SO36 Berlin auf setlist.fm"
+    description="Für diesen Abend sind dort noch keine Songs eingetragen."
+    href="https://www.setlist.fm/setlist/abwarts/2018/so36-berlin-germany-3b97f4bc.html"
+/>
 
 ## Album
 
-## Setlist
+<Card title="Smart Bomb" icon="seti:audio">
+    <a href="https://www.amazon.de/dp/B07G1THXQL?tag=mysteryland-21" target="_blank" rel="noopener noreferrer">
+        <Image src={albumB07G1THXQL} alt="Abwärts – Smart Bomb" width={300} height={300} />
+    </a>
+</Card>
+
+## Presse und Interview
+
+<LinkCard
+    title="HandwrittenMag · Interview mit Frank Z. zu Smart Bomb und Tourtermine"
+    href="https://www.handwritten-mag.de/interview-eine-rueckbesinnung-wird-es-kaum-geben-es-sei-denn-der-iii-weltkrieg-bricht-aus-mit-frank-z-von-abwaerts/"
+/>
+
+<LinkCard
+    title="taz · Berliner Konzertkalender vom 15. November 2018"
+    href="https://taz.de/donnerstag-15-november-2018/%215549715/"
+/>
