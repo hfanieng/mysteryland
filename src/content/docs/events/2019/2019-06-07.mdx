@@ -12,7 +12,7 @@ city: "Hagen"
 venue: "Stadthalle"
 artist: ["Brings"]
 price: 31.40
-asin: "B09XRK9MJH"
+asin: ["B09XRK9MJH", "B00VDGO5LK"]
 ogImage: "/apple-touch-icon.png"
 tags:
   - "2019"
@@ -23,6 +23,8 @@ tags:
   - "Konzert"
 ---
 import EventFacts from '@components/EventFacts.astro';
+import { Image } from 'astro:assets';
+import albumB00VDGO5LK from '../../../gallery/cover/B00VDGO5LK.jpg';
 
 ## Details
 
@@ -39,5 +41,11 @@ Die Seite ergänzt die Chronologie um einen kölschen Live-Act außerhalb des Rh
 ## Pressebericht
 
 ## Album
+
+<Card title="Liebe Gewinnt" icon="seti:audio">
+    <a href="https://www.amazon.de/dp/B00VDGO5LK?tag=mysteryland-21" target="_blank" rel="noopener noreferrer">
+        <Image src={albumB00VDGO5LK} alt="Liebe Gewinnt" width={300} height={300} />
+    </a>
+</Card>
 
 ## Setlist
