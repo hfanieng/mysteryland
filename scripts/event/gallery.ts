@@ -65,16 +65,27 @@ export function syncEventGallery(eventDate: string, options: { galleryRoot?: str
 
   const { original, save } = readEventRevision(eventFile);
   const newline = original.includes('\r\n') ? '\r\n' : '\n';
-  const firstGallery = !/^import Gallery\b|<Gallery\b|^## Galerie\b/m.test(original)
-    && /^<EventFacts\s*\/>\r?$/m.test(original);
+  const firstGallery = !/<Gallery\b/.test(original);
   const component = "import Gallery from '@components/Gallery.astro';";
+  const headings = [...original.matchAll(/^## Galerie[ \t]*\r?$/gm)];
+  const needsImport = firstGallery && !/^import Gallery\b/m.test(original);
   let source = original;
   if (firstGallery) {
-    const section = ['## Galerie', '', '<Gallery', '    images={[', '    ]}', '/>', '', ''].join(newline);
-    source = original.replace(/^import EventFacts .+$/m, line => line + newline + component);
-    if (source === original) throw new Error('EventFacts-Import fehlt.');
-    const heading = source.search(/^## /m);
-    source = heading < 0 ? source + newline + newline + section : source.slice(0, heading) + section + source.slice(heading);
+    if (needsImport) {
+      source = original.replace(/^import EventFacts .+$/m, line => line + newline + component);
+      if (source === original) throw new Error('EventFacts-Import fehlt.');
+    }
+    if (headings.length > 1) throw new Error('Mehrere Galerieüberschriften gefunden. Bitte die Eventseite prüfen.');
+    const placeholder = ['<Gallery', '    images={[', '    ]}', '/>'].join(newline);
+    if (headings.length) {
+      source = source.replace(/^(## Galerie[ \t]*)(?:\r?\n|$)(?:[ \t]*\r?\n)*/m, (_, heading) =>
+        [heading, '', placeholder, '', ''].join(newline));
+    } else {
+      if (!/^<EventFacts\s*\/>\r?$/m.test(source)) throw new Error('EventFacts-Block fehlt.');
+      const section = ['## Galerie', '', placeholder, '', ''].join(newline);
+      const heading = source.search(/^## /m);
+      source = heading < 0 ? source + newline + newline + section : source.slice(0, heading) + section + source.slice(heading);
+    }
   }
   const block = source.match(/(<Gallery\s+images=\{\[\r?\n)([\s\S]*?)(^[ \t]*\]\}\s*\/>)/m);
   if (!block || block.index === undefined) throw new Error(`Gallery block not found: ${eventFile}`);
@@ -145,8 +156,9 @@ export function syncEventGallery(eventDate: string, options: { galleryRoot?: str
   const changed = updated !== original;
   if (changed && options.write !== false) save(updated);
   return { additions, changed, eventFile, imageCount: imageFiles.length, revision, items,
-    newImports: firstGallery ? [component, ...newImports] : newImports,
-    before: firstGallery ? '' : gallery, after: firstGallery ? '## Galerie' + newline + newline + after : after };
+    newImports: needsImport ? [component, ...newImports] : newImports,
+    before: firstGallery ? '' : gallery,
+    after: firstGallery && !headings.length ? '## Galerie' + newline + newline + after : after };
 }
 
 const isCli = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);

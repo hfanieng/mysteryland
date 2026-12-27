@@ -172,3 +172,27 @@ Links
   assert.match(result, /Bericht\n\n## Galerie[\s\S]*img200711[\s\S]*## Presseberichte\n\nLinks/);
   assert.equal(syncEventGallery(date, { ...paths, write: false }).changed, false);
 });
+
+test('vorhandene Galerieüberschrift und optionalen Import beim ersten Abgleich wiederverwenden', context => {
+  const paths = fixture(context);
+  const date = '2026-07-17';
+  for (const existingImport of [false, true]) {
+    const original = [
+      '---', 'title: "Berlin"', '---',
+      "import EventFacts from '@components/EventFacts.astro';",
+      ...(existingImport ? ["import Gallery from '@components/Gallery.astro';"] : []),
+      '', '<EventFacts />', '', '## Bericht', '', 'Text', '', '## Galerie', '', '', '', '## Setlist', '', 'Titel', '',
+    ].join('\n');
+    fs.writeFileSync(paths.eventFile, original);
+    const preview = syncEventGallery(date, { ...paths, write: false });
+    assert.equal(fs.readFileSync(paths.eventFile, 'utf8'), original);
+    assert.equal(preview.newImports.length, existingImport ? 2 : 3);
+    assert.match(preview.after, /^<Gallery/);
+    syncEventGallery(date, { ...paths, expectedRevision: preview.revision });
+    const result = fs.readFileSync(paths.eventFile, 'utf8');
+    assert.equal(result.match(/^## Galerie$/gm)?.length, 1);
+    assert.equal(result.match(/^import Gallery /gm)?.length, 1);
+    assert.match(result, /Text\n\n## Galerie\n\n<Gallery[\s\S]*img200711[\s\S]*\/>\n\n## Setlist\n\nTitel/);
+    assert.equal(syncEventGallery(date, { ...paths, write: false }).changed, false);
+  }
+});
