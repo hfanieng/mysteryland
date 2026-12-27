@@ -3,44 +3,69 @@ title: "Udo Lindenberg live in Dortmund, Westfalenhalle - 12. Juli 2019"
 sidebar:
   label: "Udo Lindenberg"
 displayTitle: "Udo Lindenberg"
-subtitle: "Westfalenhalle · Dortmund · 12. Juli 2019"
-description: "Eventbericht über das Konzert von Udo Lindenberg auf der Live 2019 in Westfalenhalle in Dortmund am 12. Juli 2019."
+description: "Udo Lindenberg und das Panikorchester am 12. Juli 2019 in der Dortmunder Westfalenhalle. Acht belegte Songs und zwei Presseberichte zum ersten der beiden Abende."
+tour: "Live 2019"
+status: "completed"
 category: "Konzert"
 pubDate: 2019-07-12
+startTime: "20:00"
 country: "Deutschland"
 city: "Dortmund"
 venue: "Westfalenhalle"
 artist: ["Udo Lindenberg"]
-tour: "Live 2019"
+organizer: ["Think Big Event- & Veranstaltungs GmbH", "Dirk Becker Entertainment GmbH"]
+ticketCategory: "Stehplatz Innenraum"
 price: 74.00
-asin: "B01LWPD7Z7"
+asin: "B07JGQWQ2C"
 ogImage: "/apple-touch-icon.png"
-tags:
-  - "2019"
-  - "DBE Köln"
-  - "Deutschland"
-  - "Dortmund"
-  - "Udo Lindenberg"
-  - "Westfalenhalle"
-  - "Live 2019"
-  - "Konzert"
+canonicalUrl: "/events/2019/2019-07-12/"
+tags: ["2019", "DBE Köln", "Deutschland", "Dortmund", "Konzert", "Live 2019", "Panikorchester", "Think Big", "Udo Lindenberg", "Westfalenhalle"]
 ---
+
+import { Card, LinkCard } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
+import albumB07JGQWQ2C from '../../../gallery/cover/B07JGQWQ2C.jpg';
 
-## Details
+<EventFacts />
 
-<EventFacts hide={["Typ", "Tour"]} />
+Um 20 Uhr warteten noch Fans an den Einlasskontrollen der ausverkauften **Westfalenhalle**. **Udo Lindenberg** und sein **Panikorchester** legten deshalb am Freitag zehn Minuten später los. Es war der erste von zwei Abenden in Dortmund. Am Samstag endete hier die Tour **Live 2019**.
 
-## Bilder
+## Presseberichte
 
-## Konzertbericht
+<LinkCard
+    title="RUHR24 · So feurig war seine Show in den Dortmunder Westfalenhallen"
+    href="https://www.udo-lindenberg.de/udo-lindenberg-so-feurig-war-seine-show-in-den-dortmunder-westfalenhallen.8310.htm"
+/>
 
-Am 12. Juli 2019 spielte **Udo Lindenberg** in der Dortmunder Westfalenhalle. Der Termin gehört zur **Live 2019**-Phase und ergänzt die lange Reihe großer Konzerte in dieser Venue.
+<LinkCard
+    title="Westfälische Nachrichten · Persönliche Musikgeschichte"
+    href="https://www.udo-lindenberg.de/persoenliche-musikgeschichte.9583.htm"
+/>
 
-Für das Archiv ist die Seite vor allem als Westfalenhallen-Termin relevant: Sie verbindet einen der prägenden deutschsprachigen Live-Künstler mit einer der wichtigsten Konzertlocations in Dortmund.
+## Setlist
 
-## Pressebericht
+<Card title="Udo Lindenberg & Panikorchester" icon="list-format">
+    Die beiden Konzertberichte nennen diese acht Songs. Die Auswahl ist alphabetisch sortiert.
+
+    <ul>
+        <li>Alles klar auf der Andrea Doria</li>
+        <li>Du heißt jetzt Jeremias</li>
+        <li>Honky Tonky Show</li>
+        <li>Lady Whisky</li>
+        <li>Mein Body und ich</li>
+        <li>Mein Ding</li>
+        <li>Reeperbahn</li>
+        <li>Wir ziehen in den Frieden</li>
+    </ul>
+
+    <a href="https://www.setlist.fm/setlist/udo-lindenberg/2019/westfalenhalle-dortmund-germany-4b9efb26.html" target="_blank" rel="noopener noreferrer">Konzert vom 12. Juli 2019 auf setlist.fm</a>
+</Card>
 
 ## Album
 
-## Setlist
+<Card title="MTV Unplugged 2 – Live vom Atlantik" icon="seti:audio">
+    <a href="https://www.amazon.de/dp/B07JGQWQ2C?tag=mysteryland-21" target="_blank" rel="noopener noreferrer">
+        <Image src={albumB07JGQWQ2C} alt="Udo Lindenberg – MTV Unplugged 2 – Live vom Atlantik" width={300} height={300} />
+    </a>
+</Card>
