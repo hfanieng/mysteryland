@@ -3,14 +3,14 @@ title: "Herbert Grönemeyer live in Dortmund, Westfalenhalle - 19. Mai 2023"
 sidebar:
   label: "Herbert Grönemeyer"
 displayTitle: "Herbert Grönemeyer"
-subtitle: "Westfalenhalle · Dortmund · 19. Mai 2023"
-description: "Eventbericht über das Konzert von Herbert Grönemeyer auf der Das ist los Tour in der Westfalenhalle in Dortmund am 19.05.2023."
-tour: "Das ist los Tour"
+description: "Herbert Grönemeyer und Schmyt am 19. Mai 2023 in der ausverkauften Westfalenhalle Dortmund. Fotos, 34 Songs und Konzertberichte zur Das ist los Tour."
+tour: "Das ist los Tour 2023"
 category: "Konzert"
 ticketCategory: "Stehplatz Innenraum"
 support: "Schmyt"
 status: "completed"
 pubDate: 2023-05-19
+startTime: "20:00"
 country: "Deutschland"
 city: "Dortmund"
 venue: "Westfalenhalle"
@@ -23,7 +23,7 @@ canonicalUrl: "/events/2023/2023-05-19/"
 tags: ["Deutschland", "Konzert", "Dortmund", "Herbert Grönemeyer", "2023", "Westfalenhalle", "Das ist los", "Schmyt"]
 ---
 
-import { Card } from '@astrojs/starlight/components';
+import { Card, LinkCard } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
@@ -34,37 +34,40 @@ import img205659 from '../../../gallery/2023/05/19/2023-05-19_20-56-59.jpg';
 import img211430 from '../../../gallery/2023/05/19/2023-05-19_21-14-30.jpg';
 import albumB0CNJS3MC9 from '../../../gallery/cover/B0CNJS3MC9.jpg';
 
-<EventFacts
-    artistLinks={{
-      "Schmyt": "https://schmyt.de/"
-    }}
-/>
+export const ticketCaption = [
+    { icon: 'lucide:ticket', label: 'Preis laut Ticket', value: '74,85 €' },
+    { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '20:00' },
+];
 
-Am 19. Mai 2023 spielte **Herbert Grönemeyer** im Rahmen der **Das ist los Tour** in der Westfalenhalle in Dortmund.
-Der Abend verband neue Songs mit den großen Klassikern, die seit Jahrzehnten fest zur deutschen Popgeschichte gehören.
+export const photoCaption = (time, exposure, iso) => [
+    { icon: 'lucide:clock', label: 'Aufnahmezeit', value: time },
+    { icon: 'lucide:camera', label: 'Kamera', value: 'Apple iPhone 13' },
+    { icon: 'lucide:aperture', label: 'Blende', value: 'ƒ/1,6' },
+    { icon: 'lucide:timer', label: 'Belichtungszeit', value: exposure },
+    { icon: 'lucide:gauge', label: 'ISO', value: iso },
+];
 
-Mit **Bochum**, **Männer**, **Der Weg**, **Mensch** und **Alkohol** traf Grönemeyer viele emotionale Punkte des Publikums.
-Die Westfalenhalle passte dazu als große, aber trotzdem direkte Konzertkulisse.
+<EventFacts artistLinks={{ Schmyt: 'https://schmyt.de/' }} />
+
+Am 19. Mai 2023 eröffnete **Schmyt** den Abend vor rund 12.000 Gästen in der ausverkauften **Westfalenhalle Dortmund**. **Herbert Grönemeyer** begann mit „Tau“ und dem Titelsong seines neuen Albums „Das ist los“.
+
+In Dortmund sang Grönemeyer vor „Bochum“ das „Steigerlied“. Für „Currywurst“ mussten die Fans bis zur zweiten Zugabe warten – zum ersten Mal auf dieser Tour stand der Song auf der Setlist. Nach 34 Liedern endete das Konzert mit „Immerfort“.
 
 ## Galerie
 
 <Gallery
     images={[
-        { src: img200000, alt: 'Ticket', title: 'Ticket' },
-        { src: img204716, alt: 'Herbert Grönemeyer auf der Bühne', title: '20:47' },
-        { src: img205135, alt: 'Herbert Grönemeyer auf der Bühne', title: '20:51' },
-        { src: img205659, alt: 'Herbert Grönemeyer auf der Bühne', title: '20:56' },
-        { src: img211430, alt: 'Herbert Grönemeyer auf der Bühne', title: '21:14' },
+        { src: img200000, alt: 'Stehplatzkarte für Herbert Grönemeyer am 19. Mai 2023 im Innenraum der Westfalenhalle Dortmund', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
+        { src: img204716, alt: 'Weiße Lichtstrahlen unter dem runden Beleuchtungsring über der Bühne', title: '20:47', photoDetails: photoCaption('20:47', '1/5 s', '320') },
+        { src: img205135, alt: 'Blaue Handzeichen auf der Videowand hinter der Band im goldenen Bühnenlicht', title: '20:51', photoDetails: photoCaption('20:51', '1/33 s', '500') },
+        { src: img205659, alt: 'Blaues und violettes Scheinwerferlicht über dem Publikum im Innenraum', title: '20:56', photoDetails: photoCaption('20:56', '1/43 s', '500') },
+        { src: img211430, alt: 'Blick über die Ränge auf die rot beleuchtete Bühne und den Sänger auf der Seitenleinwand', title: '21:14', photoDetails: photoCaption('21:14', '1/9 s', '1250') },
     ]}
 />
 
-## Videos
-
-TBA
-
 ## Setlist
 
-<Card title="Songs" icon="list-format">
+<Card title="Herbert Grönemeyer" icon="list-format">
     <ol>
         <li>Tau</li>
         <li>Das ist los</li>
@@ -89,24 +92,60 @@ TBA
         <li>Alkohol</li>
         <li>Angstfrei</li>
         <li>Bleibt alles anders</li>
+    </ol>
+
+    <strong>1. Zugabe</strong>
+    <ol start="24">
         <li>Turmhoch</li>
         <li>Flugzeuge im Bauch</li>
         <li>Zeit, dass sich was dreht</li>
+    </ol>
+
+    <strong>2. Zugabe</strong>
+    <ol start="27">
         <li>Urverlust</li>
         <li>Halt mich</li>
         <li>Demo (Letzter Tag)</li>
-        <li>Currywurst</li>
+        <li>Currywurst <em>(Tourpremiere)</em></li>
+    </ol>
+
+    <strong>3. Zugabe</strong>
+    <ol start="31">
         <li>Mein Lebensstrahlen</li>
         <li>Land unter</li>
         <li>Mambo</li>
         <li>Immerfort</li>
     </ol>
+
+    <a href="https://www.setlist.fm/setlist/herbert-gronemeyer/2023/westfalenhalle-dortmund-germany-1bb9c9ac.html" target="_blank" rel="noopener noreferrer">Setlist auf setlist.fm</a>
 </Card>
 
 ## Album
 
-<Card title="Album" icon="seti:audio">
-  <a href="https://www.amazon.de/dp/B0CNJS3MC9?tag=mysteryland-21" target="_blank" rel="noopener noreferrer">
-    <Image src={albumB0CNJS3MC9} alt="Herbert Grönemeyer - Das ist los" width={300} height={300} />
-  </a>
+**[Das ist los](https://www.groenemeyer.de/das-ist-los/)** erschien am 24. März 2023. Elf Stücke daraus spielte Grönemeyer in Dortmund. Die abgebildete [Deluxe Edition](https://www.groenemeyer.de/das-ist-los-deluxe-edition/) enthält auch den Mitschnitt des Tourabschlusses auf Schalke in Gelsenkirchen.
+
+<Card title="Das ist los – Deluxe Edition" icon="seti:audio">
+    <a href="https://www.amazon.de/dp/B0CNJS3MC9?tag=mysteryland-21" target="_blank" rel="noopener noreferrer">
+        <Image src={albumB0CNJS3MC9} alt="Herbert Grönemeyer – Das ist los, Deluxe Edition" width={300} />
+    </a>
 </Card>
+
+## Presseberichte
+
+<LinkCard
+    title="minutenmusik · Herbert Grönemeyer in der Westfalenhalle Dortmund"
+    description="Konzertbericht über Schmyts Auftritt, das Steigerlied und das Dortmunder Publikum."
+    href="https://minutenmusik.de/konzertbericht/herbert-groenemeyer-westfalenhalle-dortmund-19-05-2023"
+/>
+
+<LinkCard
+    title="RUHR24 · Herbert Grönemeyer vergisst den Text beim Steigerlied"
+    description="Wie Grönemeyer in Dortmund bei „Bochum“ auf das Unentschieden zwischen dem VfL Bochum und dem BVB anspielte."
+    href="https://www.ruhr24.de/promis/herbert-groenemeyer-tour-konzert-2023-westfalenhalle-dortmund-setlist-bochum-hymne-steigerlied-92290221.html"
+/>
+
+<LinkCard
+    title="Westfalenhalle Dortmund · Sold-Out-Award für Herbert Grönemeyer"
+    description="Die Westfalenhalle berichtet über die Auszeichnung für den ausverkauften Abend mit rund 12.000 Gästen."
+    href="https://www.westfalenhalle.de/news-media/pressemitteilungen/detail/sold-out-award-fuer-herbert-groenemeyer/"
+/>

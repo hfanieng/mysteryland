@@ -1,37 +1,29 @@
 ---
-title: "Campino live in Dortmund, Westfalenpark - 4. August 2021"
+title: "Campino liest aus Hope Street im Westfalenpark Dortmund - 4. August 2021"
 sidebar:
   label: "Campino"
 displayTitle: "Campino"
-subtitle: "Westfalenpark · Dortmund · 4. August 2021"
-description: "Eventbericht über Campino mit Hope Street im Westfalenpark in Dortmund am 04.08.2021."
+description: "Campino las am 4. August 2021 bei den Juicy Beats Park Sessions in Dortmund aus Hope Street. Kuddel begleitete ihn an der Gitarre. Fotos und Setlist mit zwölf Songs."
 tour: "Hope Street"
-category: "Lesung"
-ticketCategory: "Block 5"
-# Gast an der Gitarre laut https://fkw.de/images/archiv/HellwegInfo/2021/Hellweg_Info_4-2021.pdf#page=2
+artist: ["Campino"]
 guest: "Kuddel"
+status: "completed"
+category: "Lesung"
+ticketCategory: "Sitzplatz Block 5, Reihe 2, Platz 9"
 pubDate: 2021-08-04
+startTime: "20:00"
 country: "Deutschland"
 city: "Dortmund"
 venue: "Westfalenpark"
-organizer: ["KKT","Prime Entertainment GmbH"]
+organizer: ["KKT", "Prime Entertainment GmbH"]
 price: 39.75
-artist: ["Campino"]
 asin: "3492318452"
 ogImage: "/og/events/2021/2021-08-04.jpg"
-tags:
-  - "2021"
-  - "Campino"
-  - "Deutschland"
-  - "Dortmund"
-  - "Prime Entertainment"
-  - "Westfalenpark"
-  - "Hope Street"
-  - "Lesung"
-  - "Foto"
+canonicalUrl: "/events/2021/2021-08-04/"
+tags: ["2021", "Campino", "Deutschland", "Dortmund", "Hope Street", "Juicy Beats Park Sessions", "KKT", "Kuddel", "Lesung", "Prime Entertainment", "Westfalenpark"]
 ---
 
-import { Card } from '@astrojs/starlight/components';
+import { Card, LinkCard } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
@@ -45,35 +37,94 @@ import img210933 from '../../../gallery/2021/08/04/2021-08-04_21-09-33.jpg';
 import img212757 from '../../../gallery/2021/08/04/2021-08-04_21-27-57.jpg';
 import img214833 from '../../../gallery/2021/08/04/2021-08-04_21-48-33.jpg';
 import img222234 from '../../../gallery/2021/08/04/2021-08-04_22-22-34.jpg';
-import album3492318452 from '../../../gallery/cover/3492318452.jpg';
+import bookHopeStreet from '../../../gallery/cover/3492318452.jpg';
 
-<EventFacts />
+export const ticketCaption = [
+    { icon: 'lucide:ticket', label: 'Preis laut Ticket', value: '39,75 €' },
+    { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '20:00' },
+];
 
-**Campino** war am 04. August 2021 zur Lesung aus seinem Buch **Hope Street** im Westfalenpark in Dortmund zu Gast.
+export const photoCaption = (time, aperture, exposure, iso) => [
+    { icon: 'lucide:clock', label: 'Aufnahmezeit', value: time },
+    { icon: 'lucide:camera', label: 'Kamera', value: 'Apple iPhone 8 Plus' },
+    { icon: 'lucide:aperture', label: 'Blende', value: 'ƒ/' + aperture },
+    { icon: 'lucide:timer', label: 'Belichtungszeit', value: exposure },
+    { icon: 'lucide:gauge', label: 'ISO', value: iso },
+];
 
-Die Seite ist als Lesung ein Sonderfall im Konzertarchiv. Sie verbindet die persönliche Die-Toten-Hosen-Chronologie mit einem literarischen Abend, bei dem Fußball, Familiengeschichte und Musikbiografie im Mittelpunkt standen.
+<EventFacts tourLabel="Programm" />
+
+Am 4. August 2021 las **Campino** bei den **Juicy Beats Park Sessions** im Dortmunder Westfalenpark aus **Hope Street – Wie ich einmal englischer Meister wurde**. Auf dem Ticket war der Abend als „Gespräch · Lesung · Musik“ angekündigt. Ab 18:30 Uhr war Einlass, um 20 Uhr begann das Programm.
+
+Zwischen den Geschichten über seine Kindheit und den FC Liverpool sang Campino mit **Kuddel** an der Akustikgitarre. Auf „Fields of Anfield Road“ und „Poor Scouser Tommy“ folgten im Laufe des Abends auch Songs der Toten Hosen. Zum Schluss erklang „You’ll Never Walk Alone“.
 
 ## Galerie
 
 <Gallery
     images={[
-        { src: img183000, alt: 'Campino im Westfalenpark', title: '18:30' },
-        { src: img190140, alt: 'Campino im Westfalenpark', title: '19:01' },
-        { src: img200316, alt: 'Campino im Westfalenpark', title: '20:03' },
-        { src: img203021, alt: 'Campino im Westfalenpark', title: '20:30' },
-        { src: img204753, alt: 'Campino im Westfalenpark', title: '20:47' },
-        { src: img210048, alt: 'Campino im Westfalenpark', title: '21:00' },
-        { src: img210933, alt: 'Campino im Westfalenpark', title: '21:09' },
-        { src: img212757, alt: 'Campino im Westfalenpark', title: '21:27' },
-        { src: img214833, alt: 'Campino im Westfalenpark', title: '21:48' },
-        { src: img222234, alt: 'Campino im Westfalenpark', title: '22:22' },
+        { src: img183000, alt: 'Ticket für Campinos Lesung Hope Street am 4. August 2021 im Westfalenpark Dortmund', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
+        { src: img190140, alt: 'Die Bühne vor der Lesung mit englischer Flagge und rotem Campino-Banner', title: '19:01', photoDetails: photoCaption('19:01', '1,8', '1/269 s', '20') },
+        { src: img200316, alt: 'Blick auf die Bühne der Juicy Beats Park Sessions bei Tageslicht', title: '20:03', photoDetails: photoCaption('20:03', '2,8', '1/333 s', '20') },
+        { src: img203021, alt: 'Die Bühne im Westfalenpark mit Lesetisch und schwarzem Vorhang', title: '20:30', photoDetails: photoCaption('20:30', '2,8', '1/155 s', '20') },
+        { src: img204753, alt: 'Blick über die Sitzreihen auf die Bühne in der Abendsonne', title: '20:47', photoDetails: photoCaption('20:47', '2,8', '1/121 s', '32') },
+        { src: img210048, alt: 'Beleuchtete Bühne mit rotem Banner und Englandfahne', title: '21:00', photoDetails: photoCaption('21:00', '2,8', '1/120 s', '64') },
+        { src: img210933, alt: 'Campino und Kuddel mit Akustikgitarre im Scheinwerferlicht', title: '21:09', photoDetails: photoCaption('21:09', '2,8', '1/120 s', '160') },
+        { src: img212757, alt: 'Campino und Kuddel unter den rot und gelb leuchtenden Scheinwerfern', title: '21:27', photoDetails: photoCaption('21:27', '2,8', '1/60 s', '320') },
+        { src: img214833, alt: 'Der beleuchtete Florianturm neben der Bühne in der Dämmerung', title: '21:48', photoDetails: photoCaption('21:48', '1,8', '1/4 s', '100') },
+        { src: img222234, alt: 'Campino signiert nach der Lesung Bücher an einem roten Tisch', title: '22:22', photoDetails: photoCaption('22:22', '1,8', '1/4 s', '100') },
     ]}
 />
 
+## Setlist
+
+<Card title="Campino mit Kuddel" icon="list-format">
+    <ol>
+        <li>Long Way From Liverpool</li>
+        <li>No Hope Street <em>(bei Campino „Hope Street“)</em></li>
+        <li>Whole Wide World</li>
+        <li>Fields of Anfield Road</li>
+        <li>Poor Scouser Tommy</li>
+        <li>You're No Good</li>
+        <li>If We Never Meet Again</li>
+        <li>Alles wird vorübergehen</li>
+        <li>Liebeslied</li>
+        <li>Steh auf, wenn du am Boden bist</li>
+        <li>Tage wie diese</li>
+        <li>You'll Never Walk Alone</li>
+    </ol>
+
+    <a href="https://www.setlist.fm/setlist/campino/2021/westfalenpark-dortmund-germany-2b8ce4c6.html" target="_blank" rel="noopener noreferrer">Setlist auf setlist.fm</a>
+</Card>
+
 ## Buch
 
-<Card title="Hope Street" icon="open-book">
-  <a href="https://www.amazon.de/dp/3492318452?tag=mysteryland-21" target="_blank" rel="noopener noreferrer">
-    <Image src={album3492318452} alt="Campino - Hope Street" width={300} height={300} />
-  </a>
+<Card title="Hope Street – Wie ich einmal englischer Meister wurde" icon="open-book">
+    <a href="https://www.amazon.de/dp/3492318452?tag=mysteryland-21" target="_blank" rel="noopener noreferrer">
+        <Image src={bookHopeStreet} alt="Campino – Hope Street, Taschenbuch bei Piper" width={300} />
+    </a>
+
+    Campino erzählt, wie ihn seine englischen Wurzeln und die Begeisterung für den FC Liverpool bis zur Meisterschaft 2020 begleiteten.
+
+    Die hier abgebildete [Taschenbuchausgabe bei Piper](https://www.piper.de/buecher/hope-street-isbn-978-3-492-31845-7) erschien am 30. September 2021, knapp zwei Monate nach der Lesung.
+
+    ISBN 978-3-492-31845-7
 </Card>
+
+## Presseberichte
+
+<LinkCard
+    title="Ruhr Nachrichten · Campino im Westfalenpark"
+    description="Bericht vom 5. August 2021 über Campinos Kindheitserinnerungen und die Liverpool-Fangesänge bei den Juicy Beats Park Sessions."
+    href="https://www.ruhrnachrichten.de/dortmund/campino-im-westfalenpark-kindheits-erinnerungen-und-liverpool-fangesaenge-w500987-2000294739/"
+/>
+
+<LinkCard
+    title="Rolling Stone · Campino kündigt seine Open-Air-Lesungen an"
+    description="Vorschau auf die Lesereise mit Kuddel und den Termin im Dortmunder Westfalenpark."
+    href="https://www.rollingstone.de/hope-street-campino-kuendigt-termine-seiner-open-air-lesung-an-2264733/"
+/>
+
+## Quellen
+
+- [Die Toten Hosen · Hope Street Lesungen 2021](https://www.dth.de/tour/hope-street-lesung)
+- [Hellweg Info · Ankündigung der Juicy Beats Park Sessions mit Kuddel an der Gitarre](https://fkw.de/images/archiv/HellwegInfo/2021/Hellweg_Info_4-2021.pdf#page=2)

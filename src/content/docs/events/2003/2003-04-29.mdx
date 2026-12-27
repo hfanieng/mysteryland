@@ -3,66 +3,81 @@ title: "Guano Apes live in Oberhausen, Turbinenhalle - 29. April 2003"
 sidebar:
   label: "Guano Apes"
 displayTitle: "Guano Apes"
-subtitle: "Turbinenhalle · Oberhausen · 29. April 2003"
-description: "Eventbericht über das Konzert der Guano Apes auf der Walking on a Thin Line Tour mit Underwater Circus in der Turbinenhalle Oberhausen am 29. April 2003."
+description: "Guano Apes mit Underwater Circus am 29. April 2003 in der Turbinenhalle Oberhausen. Ticket, Touralbum Walking on a Thin Line und Interview mit Sandra Nasic."
 tour: "Walking on a Thin Line Tour"
 artist: ["Guano Apes"]
 category: "Konzert"
-ticketCategory: "Stehplatz Innenraum"
+ticketCategory: "Stehplatz"
 support: "Underwater Circus"
 status: "completed"
 pubDate: 2003-04-29
+startTime: "20:00"
 country: "Deutschland"
 city: "Oberhausen"
 venue: "Turbinenhalle"
 organizer: "Contra Promotion GmbH"
 price: 25.60
-asin: "B07NRTDSD1"
+asin: "B000084I39"
 ogImage: "/og/events/2003/2003-04-29.jpg"
 canonicalUrl: "/events/2003/2003-04-29/"
-tags: ["€25.60", "2003", "Contra Promotion GmbH", "Deutschland", "Guano Apes", "Oberhausen", "Turbinenhalle", "Underwater Circus", "Walking on a Thin Line Tour", "Walking on a Thin Line", "Konzert"]
+tags: ["2003", "Contra Promotion GmbH", "Deutschland", "Guano Apes", "Oberhausen", "Turbinenhalle", "Underwater Circus", "Walking on a Thin Line Tour", "Walking on a Thin Line", "Konzert"]
 ---
-import { Card } from '@astrojs/starlight/components';
+
+import { Card, LinkCard } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
-import albumB07NRTDSD1 from '../../../gallery/cover/B07NRTDSD1.jpg';
+import albumB000084I39 from '../../../gallery/cover/B000084I39.jpg';
 import img200000 from '../../../gallery/2003/04/29/2003-04-29_20-00-00.jpg';
+
+export const ticketCaption = [
+    { icon: 'lucide:ticket', label: 'Preis laut Ticket', value: '25,60 €' },
+    { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '20:00' },
+];
 
 <EventFacts
     artistLinks={{
-      "Underwater Circus": "http://www.underwatercircus.com/"
+        "Underwater Circus": "https://www.setlist.fm/setlist/underwater-circus/2003/turbinenhalle-oberhausen-germany-7387e2a9.html"
     }}
 />
 
-Am 29. April 2003 spielten die **Guano Apes** auf ihrer **Walking on a Thin Line Tour** in der Turbinenhalle Oberhausen. Als Support eröffnete die Berliner Alternative-Rock-Band **Underwater Circus** den Abend.
-
-Das Konzert fand wenige Monate nach der Veröffentlichung von **Walking on a Thin Line** statt.
+Am 29. April 2003 machten die **Guano Apes** mit ihrer **Walking on a Thin Line Tour** in der **Turbinenhalle Oberhausen** Station.
+**Underwater Circus** eröffneten den Abend. Einlass in die unbestuhlte Halle war um 19 Uhr, Konzertbeginn laut Ticket um 20 Uhr.
 
 ## Galerie
 
 <Gallery
     images={[
-        { src: img200000, alt: "Ticket für Guano Apes mit Underwater Circus in der Turbinenhalle Oberhausen", title: "Ticket" },
+        { src: img200000, alt: 'Ticket für die Guano Apes am 29. April 2003 in der Turbinenhalle Oberhausen', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
     ]}
 />
 
-## Videos
-
-<Card title="Videos" icon="youtube">
-    TBA
-</Card>
-
-## Setlist
-
-<Card title="Songs" icon="list-format">
-    TBA
-</Card>
-
 ## Album
 
-<Card title="Live" icon="seti:audio">
-    <a href="https://www.amazon.de/dp/B07NRTDSD1?tag=mysteryland-21" target="_blank" rel="noopener noreferrer">
-        <Image src={albumB07NRTDSD1} alt="Guano Apes - Live" width={300} height={300} />
+Am 3. Februar 2003 erschien **Walking on a Thin Line**, das dritte Studioalbum der Guano Apes. Zu den Singles gehörten „You Can’t Stop Me“, „Pretty in Scarlet“ und „Quietly“.
+
+<Card title="Walking on a Thin Line" icon="seti:audio">
+    <a href="https://www.amazon.de/dp/B000084I39?tag=mysteryland-21" target="_blank" rel="noopener noreferrer">
+        <Image src={albumB000084I39} alt="Guano Apes – Walking on a Thin Line" width={300} />
     </a>
 </Card>
+
+## Presse zur Tour und zum Album
+
+<LinkCard
+    title="AVIVA-Berlin · Rock on, cutie"
+    description="Interview mit Sandra Nasic zum Berliner Tourstopp am 27. April 2003, zwei Tage vor dem Konzert in Oberhausen."
+    href="https://aviva-berlin.de/aviva/content_Music.php?id=3542"
+/>
+
+<LinkCard
+    title="VISIONS · Walking On A Thin Line"
+    description="Rezension des dritten Studioalbums der Guano Apes."
+    href="https://www.visions.de/review/guano-apes-walking-on-a-thin-line/"
+/>
+
+## Quellen
+
+- [Guano Apes in der Turbinenhalle Oberhausen · setlist.fm](https://www.setlist.fm/setlist/guano-apes/2003/turbinenhalle-oberhausen-germany-6b87e2aa.html)
+- [Underwater Circus in der Turbinenhalle Oberhausen · setlist.fm](https://www.setlist.fm/setlist/underwater-circus/2003/turbinenhalle-oberhausen-germany-7387e2a9.html)
+- [Walking on a Thin Line · MusicBrainz](https://musicbrainz.org/release/769a46de-52e2-4322-9db0-cbd6b789e3f8)

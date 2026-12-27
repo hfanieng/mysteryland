@@ -3,27 +3,26 @@ title: "Extrabreit live in Hagen, Stadthalle - 10. Dezember 2022"
 sidebar:
   label: "Extrabreit"
 displayTitle: "Extrabreit"
-subtitle: "Stadthalle · Hagen · 10. Dezember 2022"
-description: "Eventbericht über das Konzert von Extrabreit auf der WBT 2022 Tour in der Stadthalle in Hagen am 10. Dezember 2022."
-tour: "WBT 2022"
-category: "Konzert"
-ticketCategory: "Stehplatz Innenraum"
-support: "TBA"
+description: "Extrabreit am 10. Dezember 2022 in der Stadthalle Hagen. Ticket, Fotos und die 24 Songs der Weihnachts-Blitztournee beim Heimspiel in Hagen."
+tour: "Weihnachts-Blitztournee 2022"
+artist: ["Extrabreit"]
 status: "completed"
+category: "Konzert"
+ticketCategory: "Stehplatz"
 pubDate: 2022-12-10
+startTime: "20:30"
 country: "Deutschland"
 city: "Hagen"
 venue: "Stadthalle"
 organizer: "58//EVENT"
 price: 35.04
-artist: ["Extrabreit"]
 asin: "B08HQ8MT53"
 ogImage: "/og/events/2022/2022-12-10.jpg"
 canonicalUrl: "/events/2022/2022-12-10/"
-tags: ["Extrabreit", "Deutschland", "WBT 2022", "Konzert", "Stadthalle", "Hagen", "2022"]
+tags: ["2022", "58//EVENT", "Auf Ex!", "Deutschland", "Extrabreit", "Hagen", "Konzert", "Stadthalle", "WBT 2022", "Weihnachts-Blitztournee 2022"]
 ---
 
-import { Card } from '@astrojs/starlight/components';
+import { Card, LinkCard } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
@@ -45,42 +44,109 @@ import img221513 from '../../../gallery/2022/12/10/2022-12-10_22-15-13.jpg';
 import img221640 from '../../../gallery/2022/12/10/2022-12-10_22-16-40.jpg';
 import albumB08HQ8MT53 from '../../../gallery/cover/B08HQ8MT53.jpg';
 
+export const ticketCaption = [
+    { icon: 'lucide:ticket', label: 'Preis laut Ticket', value: '35,04 €' },
+    { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '20:30' },
+];
+
+export const posterCaption = [
+    { icon: 'lucide:ticket', label: 'Konzertdatum', value: '10.12.2022' },
+];
+
+export const photoCaption = (time, exposure, iso) => [
+    { icon: 'lucide:clock', label: 'Aufnahmezeit', value: time },
+    { icon: 'lucide:camera', label: 'Kamera', value: 'Apple iPhone 13' },
+    { icon: 'lucide:aperture', label: 'Blende', value: 'ƒ/1,6' },
+    { icon: 'lucide:timer', label: 'Belichtungszeit', value: exposure },
+    { icon: 'lucide:gauge', label: 'ISO', value: iso },
+];
+
 <EventFacts />
 
-**Extrabreit** spielten am 10. Dezember 2022 auf der **WBT 2022** Tour in der Stadthalle Hagen.
-42 Jahre und die Legende lebt und wie!
+„42 Jahre – die Legende lebt und wie!“ stand auf der Eintrittskarte für das Heimspiel von **Extrabreit** am 10. Dezember 2022 in der **Stadthalle Hagen**. Das Plakat im Foyer kündigte für die **Weihnachts-Blitztournee** den Einlass um 19 Uhr an, auf dem Ticket stand 20:30 Uhr als Beginn.
+
+Nach „Flieger, grüß mir die Sonne“ kehrten die Breiten für vier Zugaben zurück. Den Anfang machte „Hurra, hurra, die Schule brennt“, den Abschluss „Sturzflug“.
 
 ## Galerie
 
 <Gallery
     images={[
-        { src: img203000, alt: 'Ticket Vorderseite', title: 'Ticket Vorderseite' },
-        { src: img203001, alt: 'Plakat', title: 'Plakat' },
-        { src: img204016, alt: 'Extrabreit auf der Bühne', title: '20:40' },
-        { src: img204635, alt: 'Extrabreit auf der Bühne', title: '20:46' },
-        { src: img205315, alt: 'Extrabreit auf der Bühne', title: '20:53' },
-        { src: img211838, alt: 'Extrabreit auf der Bühne', title: '21:18' },
-        { src: img212316, alt: 'Extrabreit auf der Bühne', title: '21:23' },
-        { src: img212321, alt: 'Extrabreit auf der Bühne', title: '21:23' },
-        { src: img213432, alt: 'Extrabreit auf der Bühne', title: '21:34' },
-        { src: img213438, alt: 'Extrabreit auf der Bühne', title: '21:34' },
-        { src: img214808, alt: 'Extrabreit auf der Bühne', title: '21:48' },
-        { src: img214811, alt: 'Extrabreit auf der Bühne', title: '21:48' },
-        { src: img215005, alt: 'Extrabreit auf der Bühne', title: '21:50' },
-        { src: img215628, alt: 'Extrabreit auf der Bühne', title: '21:56' },
-        { src: img221513, alt: 'Extrabreit auf der Bühne', title: '22:15' },
-        { src: img221640, alt: 'Extrabreit auf der Bühne', title: '22:16' },
+        { src: img203000, alt: 'Stehplatzkarte für Extrabreit am 10. Dezember 2022 in der Stadthalle Hagen', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
+        { src: img203001, alt: 'Aufsteller zur Weihnachts-Blitztournee 2022 im Foyer der Stadthalle Hagen', title: 'Plakat', fit: 'contain', posterPromoter: '58//EVENT', captionParts: posterCaption, photoDetails: photoCaption('20:30', '1/33 s', '400') },
+        { src: img204016, alt: 'Blick über das Publikum auf die rot und blau beleuchtete Bühne', title: '20:40', photoDetails: photoCaption('20:40', '1/33 s', '400') },
+        { src: img204635, alt: 'Extrabreit unter blauen Lichtkegeln vor dem runden Bandlogo', title: '20:46', photoDetails: photoCaption('20:46', '1/50 s', '400') },
+        { src: img205315, alt: 'Die Band vor blauem Hintergrund mit dem Schlagzeug in der Mitte', title: '20:53', photoDetails: photoCaption('20:53', '1/50 s', '400') },
+        { src: img211838, alt: 'Grünes Bühnenlicht über den Köpfen des Publikums', title: '21:18', photoDetails: photoCaption('21:18', '1/25 s', '640') },
+        { src: img212316, alt: 'Gitarristen und Sänger unter weißen Scheinwerfern', title: '21:23', photoDetails: photoCaption('21:23', '1/33 s', '400') },
+        { src: img212321, alt: 'Die Band vor rotem Hintergrund mit zwei weißen Lichtkegeln', title: '21:23', photoDetails: photoCaption('21:23', '1/33 s', '640') },
+        { src: img213432, alt: 'Gesang und Gitarren vor der rot beleuchteten Bühnenrückwand', title: '21:34', photoDetails: photoCaption('21:34', '1/25 s', '500') },
+        { src: img213438, alt: 'Hochgereckte Hände vor der in warmes Licht getauchten Bühne', title: '21:34', photoDetails: photoCaption('21:34', '1/50 s', '200') },
+        { src: img214808, alt: 'Pinker Lichtkegel auf dem Bandlogo über dem Schlagzeug', title: '21:48', photoDetails: photoCaption('21:48', '1/40 s', '640') },
+        { src: img214811, alt: 'Extrabreit und das Publikum im roten Licht', title: '21:48', photoDetails: photoCaption('21:48', '1/43 s', '500') },
+        { src: img215005, alt: 'Der Sänger streckt vor dem Schlagzeug einen Arm zur Seite aus', title: '21:50', photoDetails: photoCaption('21:50', '1/33 s', '500') },
+        { src: img215628, alt: 'Der Sänger hebt am Bühnenrand eine Hand über das Publikum', title: '21:56', photoDetails: photoCaption('21:56', '1/33 s', '640') },
+        { src: img221513, alt: 'Blick über das Publikum auf die Band im blauen Licht', title: '22:15', photoDetails: photoCaption('22:15', '1/33 s', '640') },
+        { src: img221640, alt: 'Die Band am vorderen Bühnenrand unter roten Scheinwerfern', title: '22:16', photoDetails: photoCaption('22:16', '1/25 s', '640') },
     ]}
 />
 
 ## Setlist
 
-TBA
+<Card title="Extrabreit" icon="list-format">
+    <ol>
+        <li>Extrabreit</li>
+        <li>Her mit den Abenteuern</li>
+        <li>Geisterbahn fahrn</li>
+        <li>Glück und Geld</li>
+        <li>Kleptomanie</li>
+        <li>War das schon alles</li>
+        <li>Winter</li>
+        <li>Polizisten</li>
+        <li>110</li>
+        <li>Billiges Benzin <em>(Stefan Kleinkrieg)</em></li>
+        <li>Der Präsident ist tot</li>
+        <li>Der letzte Schliff</li>
+        <li>Gib mir mehr davon</li>
+        <li>Vorwärts durch die Zeit</li>
+        <li>Für mich soll's rote Rosen regnen <em>(Hildegard Knef)</em></li>
+        <li>Mary Jane</li>
+        <li>Lottokönig</li>
+        <li>3-D</li>
+        <li>Hart wie Marmelade</li>
+        <li>Flieger, grüß mir die Sonne <em>(Hans Albers)</em></li>
+    </ol>
+
+    <strong>Zugabe</strong>
+    <ol start="21">
+        <li>Hurra, hurra, die Schule brennt</li>
+        <li>Bus Baby</li>
+        <li>Junge, wir können so heiß sein <em>(Lou Reed)</em></li>
+        <li>Sturzflug</li>
+    </ol>
+
+    <a href="https://www.setlist.fm/setlist/extrabreit/2022/stadthalle-hagen-germany-5bbc9fb0.html" target="_blank" rel="noopener noreferrer">Setlist auf setlist.fm</a>
+</Card>
 
 ## Album
+
+**[Auf Ex!](https://www.die-breiten.de/diskografie-alben.php)** erschien am 13. November 2020. In Hagen spielten Extrabreit fünf Stücke daraus – „War das schon alles“, „Winter“, „Gib mir mehr davon“, „Vorwärts durch die Zeit“ und „Mary Jane“.
 
 <Card title="Auf Ex!" icon="seti:audio">
   <a href="https://www.amazon.de/dp/B08HQ8MT53?tag=mysteryland-21" target="_blank" rel="noopener noreferrer">
     <Image src={albumB08HQ8MT53} alt="Extrabreit - Auf Ex!" width={300} height={300} />
   </a>
 </Card>
+
+## Presse zur Tour und zum Album
+
+<LinkCard
+    title="be subjective! · Kurz, lang, immer breit – Extrabreit live"
+    description="Tourvorschau mit dem Termin am 10. Dezember 2022 in der Stadthalle Hagen."
+    href="https://www.be-subjective.de/events/vorberichte/extrabreit-dates-2022/"
+/>
+
+<LinkCard
+    title="CLASSIC ROCK · Auf Ex!"
+    description="Rezension des Studioalbums von 2020 und ein Rückblick auf die Anfänge der Hagener Band."
+    href="https://classicrock.net/review-extrabreit-auf-ex/"
+/>

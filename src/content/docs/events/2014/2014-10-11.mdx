@@ -3,25 +3,27 @@ title: "Farin Urlaub Racing Team live in Klagenfurt, Wörtherseehalle - 11. Okto
 sidebar:
   label: "Farin Urlaub Racing Team"
 displayTitle: "Farin Urlaub Racing Team"
-subtitle: "Wörtherseehalle · Klagenfurt · 11. Oktober 2014"
-description: "Eventbericht über das Konzert von Farin Urlaub Racing Team in Wörtherseehalle in Klagenfurt am 11.10.2014."
-tour: "FURT-Tour"
+description: "Das Farin Urlaub Racing Team beendete die FURTour am 11. Oktober 2014 in der Wörtherseehalle Klagenfurt. Fotos, Ticket und Setlist mit zwei Zugabenblöcken."
+tour: "FURTour 2014"
 artist: ["Farin Urlaub Racing Team"]
 status: "completed"
 category: "Konzert"
 ticketCategory: "Stehplatz Innenraum"
 support: []
 pubDate: 2014-10-11
+startTime: "20:00"
 country: "Österreich"
 city: "Klagenfurt"
 venue: "Wörtherseehalle"
 price: 34.00
-organizer: ["Skalar Entertainment GmbH","KKT"]
+organizer: ["Skalar Entertainment GmbH", "KKT"]
 asin: "B00MU78CTM"
 ogImage: "/og/events/2014/2014-10-11.jpg"
-tags: ["Ticket", "Österreich", "€34.00", "Farin Urlaub Racing Team", "Konzert", "Skalar Entertainment GmbH", "Wörtherseehalle", "Klagenfurt", "2014", "FURT-Tour"]
+canonicalUrl: "/events/2014/2014-10-11/"
+tags: ["2014", "Farin Urlaub Racing Team", "Faszination Weltraum", "FURTour 2014", "KKT", "Klagenfurt", "Konzert", "Skalar Entertainment GmbH", "Wörtherseehalle", "Österreich"]
 ---
-import { Card } from '@astrojs/starlight/components';
+
+import { Card, LinkCard } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
@@ -38,8 +40,12 @@ import img214745 from '../../../gallery/2014/10/11/2014-10-11_21-47-45.jpg';
 import img221113 from '../../../gallery/2014/10/11/2014-10-11_22-11-13.jpg';
 import albumB00MU78CTM from '../../../gallery/cover/B00MU78CTM.jpg';
 
+export const ticketMotifCaption = [
+    { icon: 'lucide:ticket', label: 'Ticketmotiv', value: 'Skalar Entertainment GmbH' },
+    { icon: 'lucide:calendar', label: 'Konzertdatum', value: '11.10.2014' },
+];
+
 export const ticketCaption = [
-    { icon: 'lucide:calendar', label: 'Datum', value: '11.10.2014' },
     { icon: 'lucide:ticket', label: 'Preis laut Ticket', value: '34,00 €' },
     { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '20:00' },
 ];
@@ -52,37 +58,38 @@ export const photoCaption = (time, aperture, exposure) => [
     { icon: 'lucide:gauge', label: 'ISO', value: '250' },
 ];
 
-<EventFacts hide={["Typ"]} />
+<EventFacts />
 
-Am 11. Oktober 2014 spielte das **Farin Urlaub Racing Team** in der Wörtherseehalle in Klagenfurt. Der Termin gehört zur **FURT-Tour** rund um **Faszination Weltraum** und ist im Archiv einer der wenigen dokumentierten Konzertabende außerhalb Deutschlands.
+Auf der **FURTour 2014** spielte das **Farin Urlaub Racing Team** sechs Konzerte in Städten, deren Namen auf „furt“ enden. Nach Steinfurt, Frankfurt an der Oder, Frankfurt am Main, Erfurt und Schweinfurt folgte am 11. Oktober das Finale in **Klagenfurt**. Das Ticket zeigt das Ortsschild von Klagenfurt am Wörthersee.
 
-Die Setlist zeigt die typische Mischung aus Farin-Urlaub-Solo-Material und Racing-Team-Energie: **Glücklich**, **Porzellan**, **Sonne**, **OK** und **Abschiedslied** stehen neben Songs aus der damaligen Albumphase. Durch Ticket und Konzertfotos ist die Seite ein gut belegter Tourstopp in Österreich.
+Für das Konzert in der Wörtherseehalle (Messehalle 4) war ab 19 Uhr Einlass. Als Beginn war auf dem Ticket 20 Uhr angegeben. Farin Urlaub sang „Herz? Verloren“ im österreichischen Dialekt. In der zweiten Zugabe widmete die Band das „Abschiedslied“ der Sängerin und Perkussionistin Celina Bostic. Es war ihr letzter Auftritt mit dem Racing Team.
 
 ## Galerie
 
 <Gallery
     images={[
-        { src: img190001, alt: "Ticketvorderseite", title: "Ticket", fit: "contain", captionParts: ticketCaption },
-        { src: img190002, alt: "Ticketrückseite", title: "Ticketrückseite", fit: "contain", caption: "Ticketrückseite" },
-        { src: img201458, alt: "Bühne", title: "20:14", photoDetails: photoCaption("20:14", "ƒ/4,0", "1/4 s") },
-        { src: img201537, alt: "Bühne", title: "20:15", photoDetails: photoCaption("20:15", "ƒ/4,5", "1/8 s") },
-        { src: img202600, alt: "Bühne", title: "20:26", photoDetails: photoCaption("20:26", "ƒ/3,4", "0,3 s") },
-        { src: img203245, alt: "Bühne", title: "20:32", photoDetails: photoCaption("20:32", "ƒ/4,0", "1/4 s") },
-        { src: img203641, alt: "Bühne", title: "20:36", photoDetails: photoCaption("20:36", "ƒ/4,5", "1/4 s") },
-        { src: img205909, alt: "Bühne", title: "20:59", photoDetails: photoCaption("20:59", "ƒ/4,0", "1/4 s") },
-        { src: img210125, alt: "Bühne", title: "21:01", photoDetails: photoCaption("21:01", "ƒ/4,5", "1/4 s") },
-        { src: img214745, alt: "Bühne", title: "21:47", photoDetails: photoCaption("21:47", "ƒ/4,5", "1/2 s") },
-        { src: img221113, alt: "Bühne", title: "22:11", photoDetails: photoCaption("22:11", "ƒ/5,0", "1/4 s") },
+        { src: img190001, alt: 'Ticketmotiv im Stil des Ortsschilds von Klagenfurt am Wörthersee', title: 'Ticketmotiv', fit: 'contain', captionParts: ticketMotifCaption },
+        { src: img190002, alt: 'Rückseite der Eintrittskarte Nr. 100 für die FURTour am 11. Oktober 2014 in der Wörtherseehalle', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
+        { src: img201458, alt: "Das Racing Team im blauen Licht über den Köpfen des Publikums", title: "20:14", photoDetails: photoCaption("20:14", "ƒ/4,0", "1/4 s") },
+        { src: img201537, alt: "Gitarrist am vorderen Bühnenrand vor den Sängerinnen", title: "20:15", photoDetails: photoCaption("20:15", "ƒ/4,5", "1/8 s") },
+        { src: img202600, alt: "Blaue Lichtkegel über der Band und dem Schlagzeug", title: "20:26", photoDetails: photoCaption("20:26", "ƒ/3,4", "0,3 s") },
+        { src: img203245, alt: "Rote und weiße Scheinwerfer über den erhobenen Händen im Publikum", title: "20:32", photoDetails: photoCaption("20:32", "ƒ/4,0", "1/4 s") },
+        { src: img203641, alt: "Farin Urlaub am Mikrofon vor dem Schlagzeug", title: "20:36", photoDetails: photoCaption("20:36", "ƒ/4,5", "1/4 s") },
+        { src: img205909, alt: "Bläser und Gitarren im Licht weißer Scheinwerfer", title: "20:59", photoDetails: photoCaption("20:59", "ƒ/4,0", "1/4 s") },
+        { src: img210125, alt: "Zwei Musiker am Bühnenrand im roten Gegenlicht", title: "21:01", photoDetails: photoCaption("21:01", "ƒ/4,5", "1/4 s") },
+        { src: img214745, alt: "Weiße Lichtstrahlen kreuzen sich vor dem roten Bühnenhintergrund", title: "21:47", photoDetails: photoCaption("21:47", "ƒ/4,5", "1/2 s") },
+        { src: img221113, alt: "Das Racing Team steht zum Abschied nebeneinander am Bühnenrand", title: "22:11", photoDetails: photoCaption("22:11", "ƒ/5,0", "1/4 s") },
     ]}
 />
 
-## Videos
-
-TBA
-
 ## Setlist
 
-<Card title="Songs" icon="list-format">
+<Card title="Farin Urlaub Racing Team" icon="list-format">
+    <strong>Einspieler</strong>
+    <ul>
+        <li>Intro</li>
+    </ul>
+
     <ol>
         <li>Mehr</li>
         <li>Glücklich</li>
@@ -92,7 +99,7 @@ TBA
         <li>Porzellan</li>
         <li>Petze</li>
         <li>Krieg</li>
-        <li>Herz? Verloren (Farin U. Österreich Dialekt Special Version)</li>
+        <li>Herz? Verloren <em>(im österreichischen Dialekt)</em></li>
         <li>Augenblick</li>
         <li>Die perfekte Diktatur</li>
         <li>Wunderbar</li>
@@ -101,18 +108,26 @@ TBA
         <li>Sonne</li>
         <li>OK</li>
         <li>Niemals</li>
-        <li>Die Leiche (acapella/electric)</li>
+        <li>Die Leiche <em>(a cappella und elektrisch)</em></li>
         <li>Zehn</li>
         <li>Pudelsong</li>
         <li>Worte fehlen</li>
         <li>Alle dasselbe</li>
         <li>Gobi Todic</li>
         <li>Trotzdem</li>
+    </ol>
+
+    <strong>1. Zugabe</strong>
+    <ol start="25">
         <li>Bewegungslos</li>
         <li>Unter Wasser</li>
         <li>Karten</li>
+    </ol>
+
+    <strong>2. Zugabe</strong>
+    <ol start="28">
         <li>Wo ist das Problem?</li>
-        <li>Abschiedslied (Celina gewidmet)</li>
+        <li>Abschiedslied <em>(Celina gewidmet)</em></li>
         <li>Zehn²</li>
     </ol>
 
@@ -121,9 +136,28 @@ TBA
 
 ## Album
 
+**[Faszination Weltraum](https://www.farin-urlaub.de/musik/faszination-weltraum)** erschien am 17. Oktober 2014, sechs Tage nach dem Konzert. Die erste Single „Herz? Verloren“ war der einzige Titel des Albums auf der Klagenfurter Setlist.
 
 <Card title="Faszination Weltraum" icon="seti:audio">
     <a href="https://www.amazon.de/dp/B00MU78CTM?tag=mysteryland-21" target="_blank" rel="noopener noreferrer">
         <Image src={albumB00MU78CTM} alt="Faszination Weltraum" width={300} height={300} />
     </a>
 </Card>
+
+## Presse zur Tour und zum Album
+
+<LinkCard
+    title="Musikexpress · Sechs Konzerte in „-furt“-Städten"
+    description="Die Tourankündigung mit allen sechs Stationen vom Auftakt in Steinfurt bis zum Finale in Klagenfurt."
+    href="https://www.musikexpress.de/furt-tour-das-farin-urlaub-racing-team-spielt-im-oktober-2014-sechs-konzerte-in-furt-staedten-145842/"
+/>
+
+<LinkCard
+    title="laut.de · Faszination Weltraum"
+    description="Die Albumkritik über den Wechsel zwischen Rock, Pop, Metal und Ska auf Farin Urlaubs viertem Soloalbum."
+    href="https://laut.de/Farin-Urlaub-Racing-Team/Alben/Faszination-Weltraum-94537"
+/>
+
+## Quellen
+
+- [Ärztepedia · FURTour am 11. Oktober 2014 in der Wörtherseehalle (Messehalle 4)](https://www.die-aerzte-archiv.de/farin-urlaub-racing-team/tourdaten/tour/live/11-10-2014-klagenfurt-woerthersee-halle-messehalle-4.html)

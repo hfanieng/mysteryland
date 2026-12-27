@@ -3,64 +3,81 @@ title: "Die Brautprinzessin: Lesung mit Bela B und Jochen Malmsheimer in Witten 
 sidebar:
   label: "Die Brautprinzessin"
 displayTitle: "Die Brautprinzessin"
-subtitle: "Bela B Felsenheimer & Jochen Malmsheimer · Werkstadt · Witten · 12. Oktober 2003"
-description: "Eventbericht über die Lesung Die Brautprinzessin von William Goldman mit Bela B Felsenheimer und Jochen Malmsheimer in der Werkstadt Witten am 12. Oktober 2003."
+description: "Bela B Felsenheimer und Jochen Malmsheimer lasen am 12. Oktober 2003 in der Werkstadt Witten aus William Goldmans Die Brautprinzessin. Fotos vom Abend und Rezensionen zum Hörbuch."
 tour: "Die Brautprinzessin"
 artist: ["Bela B Felsenheimer", "Jochen Malmsheimer"]
 category: "Lesung"
 ticketCategory: "Sitzplatz"
-support: ""
 status: "completed"
 pubDate: 2003-10-12
 country: "Deutschland"
 city: "Witten"
 venue: "Werkstadt"
 price: 0.00
+asin: "3936186073"
 ogImage: "/og/events/2003/2003-10-12.jpg"
 canonicalUrl: "/events/2003/2003-10-12/"
-tags: ["€0.00", "2003", "Bela B Felsenheimer", "Deutschland", "Die Brautprinzessin", "Hörbuch", "Jochen Malmsheimer", "Lesung", "Werkstadt", "William Goldman", "Witten"]
+tags: ["2003", "Bela B", "Bela B Felsenheimer", "Deutschland", "Die Brautprinzessin", "Hörbuch", "Jochen Malmsheimer", "Lesung", "Werkstadt", "William Goldman", "Witten"]
 ---
-import { Card } from '@astrojs/starlight/components';
+
+import { Card, LinkCard } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
 import img200000 from '../../../gallery/2003/10/12/2003-10-12_20-00-00.jpg';
 import img213859 from '../../../gallery/2003/10/12/2003-10-12_21-38-59.jpg';
 import img214128 from '../../../gallery/2003/10/12/2003-10-12_21-41-28.jpg';
 import img214758 from '../../../gallery/2003/10/12/2003-10-12_21-47-58.jpg';
+import audiobook from '../../../gallery/cover/3936186073.jpg';
 
-<EventFacts
-    tourLabel="Programm"
-/>
+export const photoCaption = (time, exposure) => [
+    { icon: 'lucide:clock', label: 'Aufnahmezeit', value: time },
+    { icon: 'lucide:camera', label: 'Kamera', value: 'Canon DIGITAL IXUS v2' },
+    { icon: 'lucide:aperture', label: 'Blende', value: 'ƒ/2,8' },
+    { icon: 'lucide:timer', label: 'Belichtungszeit', value: exposure },
+];
 
-Am 12. Oktober 2003 lasen **Bela B Felsenheimer** und **Jochen Malmsheimer** in der Werkstadt Witten aus **Die Brautprinzessin** von William Goldman.
+<EventFacts tourLabel="Programm" />
 
-Die beiden Sprecher hatten den Roman bereits 2002 als ungekürztes Hörbuch aufgenommen. Bela B übernahm Goldmans Kommentare und Einleitungen, während Jochen Malmsheimer die eigentliche Erzählung und ihre Figuren sprach.
+Am 12. Oktober 2003 lasen **Bela B Felsenheimer** und **Jochen Malmsheimer** in der **Werkstadt Witten** aus William Goldmans Roman **Die Brautprinzessin**.
+
+Eines der Fotos vom Abend zeigt die Autogramme direkt neben einem Tattoo auf dem Rücken eines Besuchers.
 
 ## Galerie
 
 <Gallery
     images={[
-        { src: img200000, alt: "Pressebild zur Lesung Die Brautprinzessin mit Bela B und Jochen Malmsheimer", title: "Die Brautprinzessin" },
-        { src: img213859, alt: "Bela B nach der Lesung Die Brautprinzessin in der Werkstadt Witten", title: "21:38:59 Uhr" },
-        { src: img214128, alt: "Tattoo und Autogramm bei der Lesung Die Brautprinzessin in Witten", title: "21:41:28 Uhr" },
-        { src: img214758, alt: "Bela B und Jochen Malmsheimer nach der Lesung in der Werkstadt Witten", title: "21:47:58 Uhr" },
+        { src: img200000, alt: 'Porträt von Bela B Felsenheimer und Jochen Malmsheimer zur Lesung Die Brautprinzessin', title: 'Pressebild', fit: 'contain', captionParts: [{ icon: 'lucide:file-image', label: 'Bildtyp', value: 'Pressebild' }] },
+        { src: img213859, alt: 'Bela B vor einer roten Wand mit gerahmten Bildern nach der Lesung in Witten', title: '21:38', photoDetails: photoCaption('21:38', '1/8 s') },
+        { src: img214128, alt: 'Autogramme neben einem Tattoo auf dem Rücken eines Besuchers', title: '21:41', photoDetails: photoCaption('21:41', '1/10 s') },
+        { src: img214758, alt: 'Jochen Malmsheimer und Bela B nach der Lesung in der Werkstadt Witten', title: '21:47', photoDetails: photoCaption('21:47', '1/10 s') },
     ]}
 />
-
-## Videos
-
-<Card title="Videos" icon="youtube">
-    TBA
-</Card>
 
 ## Hörbuch
 
 <Card title="Die Brautprinzessin" icon="open-book">
-    <ul>
-        <li><strong>Autor:</strong> William Goldman</li>
-        <li><strong>Sprecher:</strong> Bela B Felsenheimer und Jochen Malmsheimer</li>
-        <li><strong>Verlag:</strong> tacheles! / ROOF Music</li>
-        <li><strong>Erscheinungsjahr:</strong> 2002</li>
-        <li><strong>ISBN:</strong> 978-3-936186-07-9</li>
-    </ul>
+    <a href="https://www.amazon.de/dp/3936186073?tag=mysteryland-21" target="_blank" rel="noopener noreferrer">
+        <Image src={audiobook} alt="Die Brautprinzessin von William Goldman – Hörbuch mit Jochen Malmsheimer und Bela B auf neun CDs bei Amazon" width={300} />
+    </a>
+
+    Jochen Malmsheimer erzählt die Geschichte von Butterblume und Westley und gibt den Figuren ihre Stimmen. Bela B liest die Kommentare, mit denen William Goldman die Erzählung immer wieder unterbricht.
+
+    Ungekürzte Lesung · 9 CDs · [tacheles! / ROOF Music](https://tacheles-hoerbuch.de/project/die-brautprinzessin/) · November 2002
+
+    ISBN 978-3-936186-07-9
 </Card>
+
+## Rezensionen zum Hörbuch
+
+<LinkCard
+    title="AVIVA-Berlin · Die Brautprinzessin, gelesen von Bela B. und Jochen Malmsheimer"
+    description="Die Rezension vom 18. Oktober 2003 beschreibt, wie Jochen Malmsheimer zwischen den Stimmen der Figuren wechselt."
+    href="https://www.aviva-berlin.de/aviva/content_Literatur.php?id=3599"
+/>
+
+<LinkCard
+    title="BÜCHER magazin · Die Brautprinzessin"
+    description="Wie Goldmans trockene Kommentare das Märchen unterbrechen und wie die beiden Sprecher diese Rollen aufteilen."
+    href="https://www.buecher-magazin.de/rezensionen/hoerbuecher/klassiker/die-brautprinzessin"
+/>

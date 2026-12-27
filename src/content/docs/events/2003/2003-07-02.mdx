@@ -3,26 +3,27 @@ title: "Dave Gahan live in Hamburg, Stadtpark - 2. Juli 2003"
 sidebar:
   label: "Dave Gahan"
 displayTitle: "Dave Gahan"
-subtitle: "Stadtpark · Hamburg · 2. Juli 2003"
-description: "Eventbericht über das Konzert von Dave Gahan auf der Paper Monsters Tour mit Kashmir im Stadtpark Hamburg am 2. Juli 2003."
+description: "Dave Gahan mit Kashmir am 2. Juli 2003 auf der Freilichtbühne im Hamburger Stadtpark. Sieben Fotos, Ticket, Video und Setlist der Paper Monsters Tour."
 tour: "Paper Monsters Tour"
 artist: ["Dave Gahan"]
 category: "Konzert"
-ticketCategory: "Stehplatz Innenraum"
-support: "Kashmir"
+ticketCategory: "Unbestuhlt"
+support: ["Kashmir"]
 status: "completed"
 pubDate: 2003-07-02
+startTime: "19:00"
 country: "Deutschland"
 city: "Hamburg"
 venue: "Stadtpark"
-organizer: "Marek Lieberberg"
+organizer: ["Marek Lieberberg", "Scorpio Konzertproduktionen"]
 price: 37.81
 asin: "B00EJ39B5E"
 ogImage: "/og/events/2003/2003-07-02.jpg"
 canonicalUrl: "/events/2003/2003-07-02/"
-tags: ["€37.81", "2003", "Dave Gahan", "Deutschland", "Hamburg", "Kashmir", "Marek Lieberberg", "Paper Monsters", "Paper Monsters Tour", "Stadtpark", "Konzert"]
+tags: ["2003", "Dave Gahan", "Deutschland", "Hamburg", "Kashmir", "Marek Lieberberg", "Paper Monsters", "Paper Monsters Tour", "Scorpio Konzertproduktionen", "Stadtpark", "Konzert"]
 ---
-import { Card } from '@astrojs/starlight/components';
+
+import { Card, LinkCard } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
@@ -37,28 +38,40 @@ import img205249 from '../../../gallery/2003/07/02/2003-07-02_20-52-49.jpg';
 import img205311 from '../../../gallery/2003/07/02/2003-07-02_20-53-11.jpg';
 import albumB00EJ39B5E from '../../../gallery/cover/B00EJ39B5E.jpg';
 
+export const ticketCaption = [
+    { icon: 'lucide:ticket', label: 'Preis laut Ticket', value: '37,81 €' },
+    { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '19:00' },
+];
+
+export const photoCaption = (time, aperture, exposure) => [
+    { icon: 'lucide:clock', label: 'Aufnahmezeit', value: time },
+    { icon: 'lucide:camera', label: 'Kamera', value: 'Canon DIGITAL IXUS v2' },
+    { icon: 'lucide:aperture', label: 'Blende', value: aperture },
+    { icon: 'lucide:timer', label: 'Belichtungszeit', value: exposure },
+];
+
 <EventFacts
     artistLinks={{
       "Kashmir": "https://www.kashmir.dk/"
     }}
 />
 
-Am 2. Juli 2003 spielte **Dave Gahan** auf seiner ersten Solotour im Hamburger Stadtpark. Die **Paper Monsters Tour** folgte auf sein wenige Wochen zuvor veröffentlichtes Soloalbum **Paper Monsters**.
+Am 2. Juli 2003 spielte **Dave Gahan** auf seiner ersten Solotour auf der Freilichtbühne im **Hamburger Stadtpark**. Ab 17:30 Uhr war Einlass. Den Abend eröffnete die dänische Band **Kashmir**.
 
-Als Support trat die dänische Alternative-Rock-Band **Kashmir** auf. Neben den Solostücken spielte Dave Gahan mehrere Songs von Depeche Mode, darunter **Walking in My Shoes**, **Personal Jesus**, **Never Let Me Down Again** und **Enjoy the Silence**.
+Gahan spielte alle zehn Songs seines Solodebüts **Paper Monsters**. Schon nach den ersten drei Stücken wechselte er mit „A Question of Time“ zu Depeche Mode. Beide Zugabenblöcke bestanden ausschließlich aus Songs der Band.
 
 ## Galerie
 
 <Gallery
     images={[
-        { src: img190000, alt: "Ticket für Dave Gahan mit Kashmir auf der Paper Monsters Tour im Stadtpark Hamburg", title: "Ticket" },
-        { src: img194028, alt: "Dave Gahan auf der Bühne der Freilichtbühne im Hamburger Stadtpark", title: "19:40:28 Uhr" },
-        { src: img194630, alt: "Dave Gahan live auf der Paper Monsters Tour in Hamburg", title: "19:46:30 Uhr" },
-        { src: img201145, alt: "Dave Gahan und Band vor dem Publikum im Hamburger Stadtpark", title: "20:11:45 Uhr" },
-        { src: img204140, alt: "Blick über das Publikum auf Dave Gahans Stadtpark-Konzert", title: "20:41:40 Uhr" },
-        { src: img204346, alt: "Publikum bei Dave Gahan auf der Paper Monsters Tour 2003", title: "20:43:46 Uhr" },
-        { src: img205249, alt: "Dave Gahan im Scheinwerferlicht der Stadtpark-Freilichtbühne", title: "20:52:49 Uhr" },
-        { src: img205311, alt: "Dave Gahan beim Finale seines Konzerts im Hamburger Stadtpark", title: "20:53:11 Uhr" },
+        { src: img190000, alt: 'Eintrittskarte für Dave Gahans Paper Monsters Tour am 2. Juli 2003 auf der Stadtpark-Freilichtbühne in Hamburg', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
+        { src: img194028, alt: 'Blick über das Publikum auf die überdachte Freilichtbühne bei Tageslicht', title: '19:40', photoDetails: photoCaption('19:40', 'ƒ/4,0', '1/100 s') },
+        { src: img194630, alt: 'Dave Gahan und seine Band vor der hellen Bühnenleinwand', title: '19:46', photoDetails: photoCaption('19:46', 'ƒ/4,0', '1/100 s') },
+        { src: img201145, alt: 'Violette Scheinwerfer über der Band und erhobene Hände vor der Bühne', title: '20:11', photoDetails: photoCaption('20:11', 'ƒ/4,0', '1/200 s') },
+        { src: img204140, alt: 'Blick von der Stadtparkwiese auf die rot und gelb beleuchtete Bühne', title: '20:41', photoDetails: photoCaption('20:41', 'ƒ/2,8', '1/200 s') },
+        { src: img204346, alt: 'Im Gegenlicht der Scheinwerfer streckt das Publikum die Arme in die Höhe', title: '20:43', photoDetails: photoCaption('20:43', 'ƒ/2,8', '1/125 s') },
+        { src: img205249, alt: 'Zwei helle Scheinwerfer über der Band auf der dunklen Bühne', title: '20:52', photoDetails: photoCaption('20:52', 'ƒ/4,0', '1/200 s') },
+        { src: img205311, alt: 'Dave Gahan links auf der abgedunkelten Bühne vor den Händen der Fans', title: '20:53', photoDetails: photoCaption('20:53', 'ƒ/4,0', '1/200 s') },
     ]}
 />
 
@@ -72,7 +85,7 @@ Als Support trat die dänische Alternative-Rock-Band **Kashmir** auf. Neben den 
 
 ## Setlist
 
-<Card title="Songs" icon="list-format">
+<Card title="Dave Gahan" icon="list-format">
     <ol>
         <li>Hidden Houses</li>
         <li>Hold On</li>
@@ -87,8 +100,16 @@ Als Support trat die dänische Alternative-Rock-Band **Kashmir** auf. Neben den 
         <li>Bottle Living</li>
         <li>Personal Jesus</li>
         <li>Goodbye</li>
+    </ol>
+
+    <strong>1. Zugabe</strong>
+    <ol start="14">
         <li>I Feel You</li>
         <li>Never Let Me Down Again</li>
+    </ol>
+
+    <strong>2. Zugabe</strong>
+    <ol start="16">
         <li>Policy of Truth</li>
         <li>Enjoy the Silence</li>
     </ol>
@@ -103,3 +124,22 @@ Als Support trat die dänische Alternative-Rock-Band **Kashmir** auf. Neben den 
         <Image src={albumB00EJ39B5E} alt="Dave Gahan - Paper Monsters" width={300} height={300} />
     </a>
 </Card>
+
+## Presse zum Konzert und zum Album
+
+<LinkCard
+    title="taz · Music for the masses"
+    description="Volker Peschel berichtet am 4. Juli 2003 über Dave Gahans Auftritt im Hamburger Stadtpark und die Nähe zum Publikum."
+    href="https://taz.de/Music-for-the-masses/%21747776/"
+/>
+
+<LinkCard
+    title="laut.de · Paper Monsters"
+    description="Die Kritik zu Dave Gahans Solodebüt und seiner Zusammenarbeit mit Gitarrist Knox Chandler und Produzent Ken Thomas."
+    href="https://laut.de/Dave-Gahan/Alben/Paper-Monsters-4291"
+/>
+
+## Quellen
+
+- [Depeche Mode Live Wiki · Kashmir als Vorband und Setlist vom 2. Juli 2003](https://dmlive.wiki/wiki/2003-07-02_Stadt_Park,_Hamburg,_Germany)
+- [101DM · Hamburger Setlist und Verteilung der Songs auf die Alben](https://101dm.pl/mode-on-the-road/dg-paper-monsters-tour/2003-07-02-hamburg-niemcy/)

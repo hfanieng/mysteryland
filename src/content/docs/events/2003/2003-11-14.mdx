@@ -3,26 +3,27 @@ title: "Dave Gahan live in Düsseldorf, Philipshalle - 14. November 2003"
 sidebar:
   label: "Dave Gahan"
 displayTitle: "Dave Gahan"
-subtitle: "Philipshalle · Düsseldorf · 14. November 2003"
-description: "Eventbericht über das Konzert von Dave Gahan auf der Paper Monsters Tour mit The Whyte Seeds in der Philipshalle Düsseldorf am 14. November 2003."
+description: "Dave Gahan und The Whyte Seeds am 14. November 2003 in der Düsseldorfer Philipshalle. Ticket, fünf Fotos, Video und Setlist mit akustischer Zugabe."
 tour: "Paper Monsters Tour"
 artist: ["Dave Gahan"]
 category: "Konzert"
-ticketCategory: "Stehplatz Innenraum"
-support: "The Whyte Seeds"
+ticketCategory: "Freie Platzwahl"
+support: ["The Whyte Seeds"]
 status: "completed"
 pubDate: 2003-11-14
+startTime: "20:00"
 country: "Deutschland"
 city: "Düsseldorf"
 venue: "Philipshalle"
-organizer: ["Marek Lieberberg","Dirk Becker Entertainment GmbH"]
+organizer: ["Marek Lieberberg", "Dirk Becker Entertainment GmbH"]
 price: 42.90
 asin: "B00EJ39B5E"
 ogImage: "/og/events/2003/2003-11-14.jpg"
 canonicalUrl: "/events/2003/2003-11-14/"
-tags: ["€42.90", "2003", "Dave Gahan", "DBE Köln", "Deutschland", "Düsseldorf", "Marek Lieberberg", "Paper Monsters", "Paper Monsters Tour", "Philipshalle", "The Whyte Seeds", "Konzert"]
+tags: ["2003", "Dave Gahan", "Dirk Becker Entertainment GmbH", "Deutschland", "Düsseldorf", "Marek Lieberberg", "Paper Monsters", "Paper Monsters Tour", "Philipshalle", "The Whyte Seeds", "Konzert"]
 ---
-import { Card } from '@astrojs/starlight/components';
+
+import { Card, LinkCard } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
@@ -35,26 +36,38 @@ import img224935 from '../../../gallery/2003/11/14/2003-11-14_22-49-35.jpg';
 import img224952 from '../../../gallery/2003/11/14/2003-11-14_22-49-52.jpg';
 import albumB00EJ39B5E from '../../../gallery/cover/B00EJ39B5E.jpg';
 
+export const ticketCaption = [
+    { icon: 'lucide:ticket', label: 'Preis laut Ticket', value: '42,90 €' },
+    { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '20:00' },
+];
+
+export const photoCaption = (time, aperture, exposure) => [
+    { icon: 'lucide:clock', label: 'Aufnahmezeit', value: time },
+    { icon: 'lucide:camera', label: 'Kamera', value: 'Canon DIGITAL IXUS v2' },
+    { icon: 'lucide:aperture', label: 'Blende', value: aperture },
+    { icon: 'lucide:timer', label: 'Belichtungszeit', value: exposure },
+];
+
 <EventFacts
     artistLinks={{
-      "The Whyte Seeds": "http://www.whyteseeds.com/"
+      "The Whyte Seeds": "https://laut.de/The-Whyte-Seeds"
     }}
 />
 
-Am 14. November 2003 spielte **Dave Gahan** auf der dritten Etappe seiner **Paper Monsters Tour** in der Philipshalle Düsseldorf. Als Support trat die schwedische Alternative-Rock-Band **The Whyte Seeds** auf.
+Am 14. November 2003 kam **Dave Gahan** mit seiner **Paper Monsters Tour** in die Düsseldorfer Philipshalle. Ab 18 Uhr war Einlass, die Plätze waren frei wählbar. Den Abend eröffnete die schwedische Band **The Whyte Seeds**.
 
-Neben Songs seines Soloalbums **Paper Monsters** umfasste das Konzert zahlreiche Stücke von Depeche Mode. Die abschließenden akustischen Versionen von **Dream On**, **Policy of Truth** sowie **Enjoy the Silence / Just Can't Get Enough** unterschieden diesen Tourabschnitt vom Hamburger Konzert im Juli.
+Als Gahan die Bühne betrat, spielte seine Band bereits die ersten Takte von „Dirty Sticky Floors“. Für die zweite Zugabe wechselten die Musiker zu akustischen Versionen von „Dream On“ und „Policy of Truth“. Zum Abschluss ging „Enjoy the Silence“ in „Just Can’t Get Enough“ über.
 
 ## Galerie
 
 <Gallery
     images={[
-        { src: img200000, alt: "Ticket für Dave Gahan mit The Whyte Seeds auf der Paper Monsters Tour in Düsseldorf", title: "Ticket" },
-        { src: img221528, alt: "Dave Gahan auf der Bühne der Philipshalle Düsseldorf", title: "22:15:28 Uhr" },
-        { src: img223110, alt: "Dave Gahan und Band auf der Paper Monsters Tour in Düsseldorf", title: "22:31:10 Uhr" },
-        { src: img224236, alt: "Dave Gahan live vor dem Publikum der Philipshalle", title: "22:42:36 Uhr" },
-        { src: img224935, alt: "Publikum beim Finale von Dave Gahans Düsseldorfer Konzert", title: "22:49:35 Uhr" },
-        { src: img224952, alt: "Dave Gahan beim Abschluss seines Konzerts in der Philipshalle", title: "22:49:52 Uhr" },
+        { src: img200000, alt: 'Eintrittskarte mit freier Platzwahl für Dave Gahan am 14. November 2003 in der Düsseldorfer Philipshalle', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
+        { src: img221528, alt: 'Dave Gahan im blauen Bühnenlicht zwischen Keyboard und Schlagzeug', title: '22:15', photoDetails: photoCaption('22:15', 'ƒ/4,0', '1/15 s') },
+        { src: img223110, alt: 'Die Band winkt im weißen Scheinwerferlicht dem Publikum zu', title: '22:31', photoDetails: photoCaption('22:31', 'ƒ/3,5', '1/40 s') },
+        { src: img224236, alt: 'Dave Gahan mit ausgestreckten Armen vor den sitzenden Musikern', title: '22:42', photoDetails: photoCaption('22:42', 'ƒ/4,0', '1/15 s') },
+        { src: img224935, alt: 'Blick über die erhobenen Hände des Publikums auf die Band und die Lichttraversen der Philipshalle', title: '22:49', photoDetails: photoCaption('22:49', 'ƒ/2,8', '1/40 s') },
+        { src: img224952, alt: 'Dave Gahan hebt im Gegenlicht einen Arm, im Vordergrund winken die Fans', title: '22:49', photoDetails: photoCaption('22:49', 'ƒ/2,8', '1/40 s') },
     ]}
 />
 
@@ -68,7 +81,7 @@ Neben Songs seines Soloalbums **Paper Monsters** umfasste das Konzert zahlreiche
 
 ## Setlist
 
-<Card title="Songs" icon="list-format">
+<Card title="Dave Gahan" icon="list-format">
     <ol>
         <li>Dirty Sticky Floors</li>
         <li>Hidden Houses</li>
@@ -82,12 +95,20 @@ Neben Songs seines Soloalbums **Paper Monsters** umfasste das Konzert zahlreiche
         <li>Bottle Living</li>
         <li>Personal Jesus</li>
         <li>Goodbye</li>
+    </ol>
+
+    <strong>1. Zugabe</strong>
+    <ol start="13">
         <li>Hold On</li>
         <li>I Feel You</li>
         <li>Never Let Me Down Again</li>
-        <li>Dream On (acoustic)</li>
-        <li>Policy of Truth (acoustic)</li>
-        <li>Enjoy the Silence / Just Can't Get Enough (acoustic)</li>
+    </ol>
+
+    <strong>2. Zugabe · Akustisch</strong>
+    <ol start="16">
+        <li>Dream On</li>
+        <li>Policy of Truth</li>
+        <li>Enjoy the Silence / Just Can't Get Enough</li>
     </ol>
 
     <a href="https://www.setlist.fm/setlist/dave-gahan/2003/philipshalle-dusseldorf-germany-7bd38ad0.html" target="_blank" rel="noopener noreferrer">Setlist auf setlist.fm</a>
@@ -100,3 +121,21 @@ Neben Songs seines Soloalbums **Paper Monsters** umfasste das Konzert zahlreiche
         <Image src={albumB00EJ39B5E} alt="Dave Gahan - Paper Monsters" width={300} height={300} />
     </a>
 </Card>
+
+## Presse zum Konzert und zum Album
+
+<LinkCard
+    title="Gaesteliste.de · Dave Gahan in der Philipshalle"
+    description="Der Konzertbericht vom 14. November 2003 über The Whyte Seeds, Gahans Bühnenauftritt und die Reaktionen der Düsseldorfer Fans."
+    href="https://gaesteliste.de/2003/11/14/gig/dave-gahan-14-11-2003-dusseldorf-philipshalle/"
+/>
+
+<LinkCard
+    title="laut.de · Paper Monsters"
+    description="Die Kritik zu Dave Gahans Solodebüt und seiner Zusammenarbeit mit Gitarrist Knox Chandler und Produzent Ken Thomas."
+    href="https://laut.de/Dave-Gahan/Alben/Paper-Monsters-4291"
+/>
+
+## Quellen
+
+- [Depeche Mode Live Wiki · The Whyte Seeds und die Düsseldorfer Setlist vom 14. November 2003](https://dmlive.wiki/wiki/2003-11-14_Philipshalle,_Dusseldorf,_Germany)
