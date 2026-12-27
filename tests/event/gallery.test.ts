@@ -144,3 +144,31 @@ test('Plakat wird anhand der Metadaten erkannt und vor dem Ticket einsortiert', 
   assert.equal(preview.items[0].credit, undefined);
   assert.equal(preview.items[1].alt, 'Ticket');
 });
+
+test('erste Galerie erst nach Bestätigung vor den Presseberichten einfügen', context => {
+  const paths = fixture(context);
+  const date = '2026-07-17';
+  const original = `---
+title: "Berlin"
+---
+import EventFacts from '@components/EventFacts.astro';
+
+<EventFacts />
+
+Bericht
+
+## Presseberichte
+
+Links
+`;
+  fs.writeFileSync(paths.eventFile, original);
+  const preview = syncEventGallery(date, { ...paths, write: false });
+  assert.equal(fs.readFileSync(paths.eventFile, 'utf8'), original);
+  assert.equal(preview.before, '');
+  assert.match(preview.after, /^## Galerie/);
+  syncEventGallery(date, { ...paths, expectedRevision: preview.revision });
+  const result = fs.readFileSync(paths.eventFile, 'utf8');
+  assert.match(result, /import Gallery .*\nimport img1730/);
+  assert.match(result, /Bericht\n\n## Galerie[\s\S]*img200711[\s\S]*## Presseberichte\n\nLinks/);
+  assert.equal(syncEventGallery(date, { ...paths, write: false }).changed, false);
+});

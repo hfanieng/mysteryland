@@ -4,7 +4,7 @@ import { inspectConflicts, applyResolutions } from './media-conflicts.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { isEventDate } from '../../src/lib/event-date.ts';
-import { eventFilePath } from '../lib/event-files.ts';
+import { eventFilePath, galleryDirectory } from '../lib/event-files.ts';
 import { isLocalRequest, readBody } from './local-request.ts';
 import type { Plugin } from 'vite';
 import { importMedia, inboxImages, mediaImportPaths, planMediaImport, previewEventGalleries, type MediaImportEntry } from '../event/media.ts';
@@ -49,7 +49,7 @@ export function selectedMedia(plan: MediaImportEntry[], input: unknown) {
   return selected.length === names.length ? selected : undefined;
 }
 
-function preview({ files: plan, revision, eventsRoot }: ReturnType<typeof inspectConflicts>, issues: EventIssue[]) {
+function preview({ files: plan, revision, eventsRoot, galleryRoot }: ReturnType<typeof inspectConflicts>, issues: EventIssue[]) {
   return {
     revision,
     events: [...new Set([
@@ -61,7 +61,7 @@ function preview({ files: plan, revision, eventsRoot }: ReturnType<typeof inspec
         const file = eventFilePath(eventsRoot, date);
         const data = fs.existsSync(file) ? readFrontmatter(file)?.data : undefined;
         const title = data ? [data.displayTitle || data.title, data.city].filter(Boolean).join(' · ') : 'Ohne Eventseite';
-        return { date, title, hasPage: !!data };
+        return { date, title, hasPage: !!data, missingDirectory: !!data && !fs.existsSync(galleryDirectory(galleryRoot, date)) };
       }),
     galleries: previewEventGalleries(plan),
     files: plan.map(entry => ({
@@ -135,6 +135,15 @@ export default function mediaImportDevPlugin(): Plugin {
           }
           const paths = mediaImportPaths(server.config.root);
           const eventsRoot = path.resolve(server.config.root, process.env.EVENTS_ROOT || 'src/content/docs/events');
+          if (req.method === 'POST' && requestPath === `${prefix}/gallery-directory`) {
+            const date = new URL(req.url!, 'http://localhost').searchParams.get('date') ?? '';
+            if (!isEventDate(date)) return json({ error: 'Ungültiges Eventdatum.' }, 400);
+            if (!fs.lstatSync(eventFilePath(eventsRoot, date), { throwIfNoEntry: false })?.isFile()) {
+              return json({ error: 'Eventseite nicht gefunden.' }, 404);
+            }
+            fs.mkdirSync(galleryDirectory(paths.galleryRoot, date), { recursive: true });
+            return json({ date });
+          }
           if (requestPath === `${prefix}/gallery` && (req.method === 'GET' || req.method === 'POST')) {
             const date = new URL(req.url!, 'http://localhost').searchParams.get('date') ?? '';
             if (!isEventDate(date)) return json({ error: 'Ungültiges Eventdatum.' }, 400);

@@ -151,7 +151,7 @@ function updateButton() {
   importButton.textContent = count === 1 ? '1 Bild importieren' : count ? `${count} Bilder importieren` : 'Bilder importieren';
 }
 
-async function request<T>(action: 'preview' | 'import' | `gallery?date=${string}`, options?: RequestInit): Promise<T> {
+async function request<T>(action: 'preview' | 'import' | `gallery-directory?date=${string}` | `gallery?date=${string}`, options?: RequestInit): Promise<T> {
   const response = await fetch(`/__media-import/${action}`, options);
   const data = await response.json();
   if (!response.ok) throw new Error(data.error);
@@ -470,6 +470,7 @@ async function submitImport(input: ImportInput) {
 
 const syncSection = document.querySelector<HTMLElement>('#gallery-sync')!;
 const syncDialog = document.querySelector<HTMLDialogElement>('#sync-review')!;
+const syncPreview = document.querySelector<HTMLButtonElement>('#sync-preview')!;
 const syncStatus = document.querySelector('#sync-status')!;
 const syncConfirm = document.querySelector<HTMLButtonElement>('#sync-confirm')!;
 const syncCancel = document.querySelector<HTMLButtonElement>('#sync-cancel')!;
@@ -479,10 +480,15 @@ type GalleryPreview = ReturnType<typeof syncEventGallery>;
 function showGalleryStep(preview: MediaImportPreview, date: string) {
   const event = preview.events.find(item => item.date === date);
   syncSection.hidden = !event || event.hasPage === false;
-  showWebsite(event?.hasPage ? date : '', eventSelect.selectedOptions[0]?.text ?? '');
+  showWebsite(event?.hasPage && !event.missingDirectory ? date : '', eventSelect.selectedOptions[0]?.text ?? '');
   const outdated = event && event.hasPage === undefined;
-  document.querySelector<HTMLButtonElement>('#sync-preview')!.disabled = !!outdated;
+  syncPreview.disabled = !!outdated;
+  syncPreview.textContent = event?.missingDirectory ? 'Galerieordner anlegen' : 'Galerieabgleich prüfen';
+  syncPreview.setAttribute('aria-haspopup', event?.missingDirectory ? 'false' : 'dialog');
   syncStatus.textContent = outdated ? 'Für den Galerieabgleich bitte den Dev-Server neu starten und die Vorschau aktualisieren.' : '';
+  if (event?.missingDirectory) {
+    syncStatus.textContent = 'Galerieordner fehlt: src/content/gallery/' + date.replaceAll('-', '/') + '/';
+  }
   localEvent.href = `/events/${date.slice(0, 4)}/${date}/`;
 }
 
@@ -539,10 +545,19 @@ function showGalleryReview(date: string, preview: GalleryPreview) {
 }
 
 syncCancel.addEventListener('click', () => syncDialog.close());
-document.querySelector('#sync-preview')!.addEventListener('click', () => act(async () => {
+syncPreview.addEventListener('click', () => act(async () => {
   const date = eventSelect.value;
   syncStatus.textContent = 'Galerie wird geprüft …';
   try {
+    const event = current?.events.find(item => item.date === date);
+    if (current && event?.missingDirectory) {
+      syncStatus.textContent = 'Galerieordner wird angelegt …';
+      await request(`gallery-directory?date=${date}`, { method: 'POST' });
+      event.missingDirectory = false;
+      showGalleryStep(current, date);
+      syncStatus.textContent = 'Galerieordner angelegt. Importiere jetzt die Bilder aus der Inbox.';
+      return;
+    }
     const preview = await request<GalleryPreview>(`gallery?date=${date}`);
     syncStatus.textContent = '';
     syncSection.inert = false;

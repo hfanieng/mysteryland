@@ -59,6 +59,14 @@ import img231040 from '../../../gallery/2026/12/25/2026-12-25_23-10-40.jpg';
 import img231207 from '../../../gallery/2026/12/25/2026-12-25_23-12-07.jpg';
 import albumB0CY31TLQY from '../../../gallery/cover/B0CY31TLQY.jpg';
 
+export const photoCaption = (time, exposure, iso) => [
+    { icon: 'lucide:clock', label: 'Aufnahmezeit', value: time },
+    { icon: 'lucide:camera', label: 'Kamera', value: 'Apple iPhone 13' },
+    { icon: 'lucide:aperture', label: 'Blende', value: 'ƒ/1,6' },
+    { icon: 'lucide:timer', label: 'Belichtungszeit', value: exposure },
+    { icon: 'lucide:gauge', label: 'ISO', value: iso },
+];
+
 <EventFacts />
 
 Die **Broilers** setzen ihre Weihnachtstradition mit dem **Santa's Action-Club 2026** in Düsseldorf fort. Der Termin am 25. Dezember führt zurück in die Mitsubishi Electric Halle.
@@ -70,15 +78,15 @@ Die **Broilers** setzen ihre Weihnachtstradition mit dem **Santa's Action-Club 2
         { src: img000000, alt: 'Plakat · Broilers', title: 'Plakat' },
         { src: img0000, alt: 'Einladung', title: 'Einladung' },
         { src: img1900, alt: 'Ticket', title: 'Ticket' },
-        { src: img210717, alt: 'Broilers live um 21:07 Uhr', title: '21:07' },
-        { src: img220443, alt: 'Broilers live um 22:04 Uhr', title: '22:04' },
-        { src: img222430, alt: 'Broilers live um 22:24 Uhr', title: '22:24' },
-        { src: img223619, alt: 'Broilers live um 22:36 Uhr', title: '22:36' },
-        { src: img224529, alt: 'Broilers live um 22:45 Uhr', title: '22:45' },
-        { src: img225338, alt: 'Broilers live um 22:53 Uhr', title: '22:53' },
-        { src: img230636, alt: 'Broilers live um 23:06 Uhr', title: '23:06' },
-        { src: img231040, alt: 'Broilers live um 23:10 Uhr', title: '23:10' },
-        { src: img231207, alt: 'Broilers live um 23:12 Uhr', title: '23:12' },
+        { src: img210717, alt: 'Broilers live um 21:07 Uhr', title: '21:07', photoDetails: photoCaption('21:07', '1/55 s', '500') },
+        { src: img220443, alt: 'Broilers live um 22:04 Uhr', title: '22:04', photoDetails: photoCaption('22:04', '1/60 s', '500') },
+        { src: img222430, alt: 'Broilers live um 22:24 Uhr', title: '22:24', photoDetails: photoCaption('22:24', '1/122 s', '80') },
+        { src: img223619, alt: 'Broilers live um 22:36 Uhr', title: '22:36', photoDetails: photoCaption('22:36', '1/52 s', '80') },
+        { src: img224529, alt: 'Broilers live um 22:45 Uhr', title: '22:45', photoDetails: photoCaption('22:45', '1/100 s', '125') },
+        { src: img225338, alt: 'Broilers live um 22:53 Uhr', title: '22:53', photoDetails: photoCaption('22:53', '1/120 s', '125') },
+        { src: img230636, alt: 'Broilers live um 23:06 Uhr', title: '23:06', photoDetails: photoCaption('23:06', '1/62 s', '125') },
+        { src: img231040, alt: 'Broilers live um 23:10 Uhr', title: '23:10', photoDetails: photoCaption('23:10', '1/57 s', '500') },
+        { src: img231207, alt: 'Broilers live um 23:12 Uhr', title: '23:12', photoDetails: photoCaption('23:12', '1/60 s', '200') },
     ]}
 />
 
@@ -90,6 +98,13 @@ Die **Broilers** setzen ihre Weihnachtstradition mit dem **Santa's Action-Club 2
         { id: 'qR6Q9merd7g', title: 'Broilers – 33 rpm' },
         { id: 'w1bZ2XR8lUM', title: 'Broilers – Ist da jemand?' },
     ]}
+/>
+
+## Pressebericht
+
+<LinkCard
+    title="Westdeutsche Zeitung · Broilers lassen Weihnachtstradition aufleben"
+    href="https://www.wz.de/nrw/broilers-lassen-weihnachtstradition-aufleben_aid-160597429"
 />
 
 ## Setlists

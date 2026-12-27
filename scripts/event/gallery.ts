@@ -57,15 +57,26 @@ export function syncEventGallery(eventDate: string, options: { galleryRoot?: str
   const galleryDir = galleryDirectory(galleryRoot, eventDate);
   const eventFile = eventFilePath(eventsRoot, eventDate);
 
-  if (!fs.existsSync(galleryDir)) throw new Error(`Gallery directory not found: ${galleryDir}`);
+  if (!fs.existsSync(galleryDir)) throw new Error('Bitte zuerst im Bildimport den Galerieordner anlegen.');
   if (!fs.existsSync(eventFile)) throw new Error(`Event MDX not found: ${eventFile}`);
 
   const imageFiles = galleryFiles(galleryDir);
-  if (!imageFiles.length) throw new Error(`No images found in ${galleryDir}`);
+  if (!imageFiles.length) throw new Error('Der Galerieordner ist leer. Importiere zuerst Bilder aus der Inbox.');
 
   const { original, save } = readEventRevision(eventFile);
   const newline = original.includes('\r\n') ? '\r\n' : '\n';
-  const block = original.match(/(<Gallery\s+images=\{\[\r?\n)([\s\S]*?)(^[ \t]*\]\}\s*\/>)/m);
+  const firstGallery = !/^import Gallery\b|<Gallery\b|^## Galerie\b/m.test(original)
+    && /^<EventFacts\s*\/>\r?$/m.test(original);
+  const component = "import Gallery from '@components/Gallery.astro';";
+  let source = original;
+  if (firstGallery) {
+    const section = ['## Galerie', '', '<Gallery', '    images={[', '    ]}', '/>', '', ''].join(newline);
+    source = original.replace(/^import EventFacts .+$/m, line => line + newline + component);
+    if (source === original) throw new Error('EventFacts-Import fehlt.');
+    const heading = source.search(/^## /m);
+    source = heading < 0 ? source + newline + newline + section : source.slice(0, heading) + section + source.slice(heading);
+  }
+  const block = source.match(/(<Gallery\s+images=\{\[\r?\n)([\s\S]*?)(^[ \t]*\]\}\s*\/>)/m);
   if (!block || block.index === undefined) throw new Error(`Gallery block not found: ${eventFile}`);
   const [gallery, opening, body, closing] = block;
 
@@ -74,7 +85,7 @@ export function syncEventGallery(eventDate: string, options: { galleryRoot?: str
   const usedNames = new Set<string>();
   let insertAt: number | undefined;
   const imports = /^import[ \t]+([A-Za-z_$][\w$]*)[ \t]+from[ \t]+(['"])(.*?)\2[^\r\n]*\r?\n/gm;
-  for (const match of original.slice(0, block.index).matchAll(imports)) {
+  for (const match of source.slice(0, block.index).matchAll(imports)) {
     const [line, variable, , source] = match;
     usedNames.add(variable);
     const eventImage = source.startsWith(directory) && imagePattern.test(source);
@@ -119,7 +130,7 @@ export function syncEventGallery(eventDate: string, options: { galleryRoot?: str
   }
 
   const after = opening + itemLines.join(newline) + newline + closing;
-  let updated = original.replace(gallery, () => after);
+  let updated = source.replace(gallery, () => after);
   if (newImports.length) {
     if (insertAt === undefined) {
       throw new Error(`Gallery import location not found: ${eventFile}`);
@@ -133,7 +144,9 @@ export function syncEventGallery(eventDate: string, options: { galleryRoot?: str
   }
   const changed = updated !== original;
   if (changed && options.write !== false) save(updated);
-  return { additions, changed, eventFile, imageCount: imageFiles.length, revision, items, newImports, before: gallery, after };
+  return { additions, changed, eventFile, imageCount: imageFiles.length, revision, items,
+    newImports: firstGallery ? [component, ...newImports] : newImports,
+    before: firstGallery ? '' : gallery, after: firstGallery ? '## Galerie' + newline + newline + after : after };
 }
 
 const isCli = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);

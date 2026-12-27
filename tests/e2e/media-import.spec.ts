@@ -334,3 +334,23 @@ test('Rückblick schlägt nur erfolgreich importierte Fotos unter dem endgültig
   await expect(social.getByLabel('Story-Text').first()).toHaveValue('');
   await expect(social.locator('#recap-to-story')).toBeHidden();
 });
+
+test('Galerieordner nur auf Klick für das ausgewählte Event anlegen', async ({ page }) => {
+  const date = '2018-01-19';
+  const writes: string[] = [];
+  await page.route('**/__media-import/preview', route => route.fulfill({
+    json: { events: [{ date, title: 'Depeche Mode', hasPage: true, missingDirectory: true }], files: [], galleries: [] },
+  }));
+  await page.route('**/__media-import/gallery-directory?*', route => {
+    writes.push(route.request().method() + ' ' + new URL(route.request().url()).search);
+    return route.fulfill({ json: { date } });
+  });
+  await page.goto('/__media-import/?date=' + date);
+  await expect(page.locator('#sync-status')).toContainText('2018/01/19/');
+  await expect(page.locator('#website')).toBeHidden();
+  expect(writes).toEqual([]);
+  await page.getByRole('button', { name: 'Galerieordner anlegen' }).click();
+  await expect(page.locator('#sync-status')).toContainText('angelegt');
+  await expect(page.locator('#sync-preview')).toHaveText('Galerieabgleich prüfen');
+  expect(writes).toEqual(['POST ?date=' + date]);
+});

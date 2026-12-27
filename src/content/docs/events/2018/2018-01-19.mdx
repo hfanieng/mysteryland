@@ -3,8 +3,7 @@ title: "Depeche Mode live in Berlin, Mercedes-Benz Arena - 19. Januar 2018"
 sidebar:
   label: "Depeche Mode"
 displayTitle: "Depeche Mode"
-subtitle: "Mercedes-Benz Arena · Berlin · 19. Januar 2018"
-description: "Eventbericht über das Konzert von Depeche Mode in Mercedes-Benz Arena in Berlin am 19. Januar 2018."
+description: "Depeche Mode mit EMA am 19. Januar 2018 in der Mercedes-Benz Arena in Berlin. Setlist und Konzertberichte zum zweiten Berliner Abend der Global Spirit Tour."
 tour: "Global Spirit Tour"
 status: "completed"
 category: "Konzert"
@@ -17,33 +16,79 @@ support: "EMA"
 price: 93.90
 asin: "B01N9V6BB2"
 ogImage: "/apple-touch-icon.png"
-tags:
-  - "2018"
-  - "Berlin"
-  - "Depeche Mode"
-  - "Deutschland"
-  - "Live Nation"
-  - "Mercedes-Benz-Arena"
-  - "Konzert"
+canonicalUrl: "/events/2018/2018-01-19/"
+tags: ["2018", "Berlin", "Depeche Mode", "Deutschland", "Live Nation", "Mercedes-Benz Arena", "Konzert", "Global Spirit Tour", "EMA", "Spirit"]
 ---
+
+import { Card, LinkCard } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
+import albumB01N9V6BB2 from '../../../gallery/cover/B01N9V6BB2.jpg';
 
-## Details
+<EventFacts />
 
-<EventFacts hide={["Typ", "Tour", "Support"]} />
+Nach dem Auftritt von [EMA](https://www.uber-arena.de/events/detail/depeche-mode-2/2018-01-19-1930) eröffneten **Depeche Mode** ihren zweiten Berliner Abend der **Global Spirit Tour** mit **Going Backwards** vom Album **Spirit**. Martin Gore sang **Sister of Night** in einer Akustikversion. Zum Auftakt der Zugabe folgte mit **Judas** ein zweiter akustischer Titel.
 
-## Bilder
+## Presseberichte
 
-## Konzertbericht
+<LinkCard
+    title="Mothergrid · Lichtdesign und Sound in der Mercedes-Benz Arena"
+    href="https://www.mothergrid.de/story/depeche-mode-live-in-berlin-19-01-2018/"
+/>
 
-Am 19. Januar 2018 spielten **Depeche Mode** in der Mercedes-Benz Arena in Berlin. Das Konzert gehört zur späteren Phase der **Global Spirit Tour** und steht im Archiv als Berliner Arena-Termin der Band.
+<LinkCard
+    title="Black-Cat-Net · Depeche Mode live in Berlin am 19. Januar 2018"
+    href="https://www.black-cat-net.de/galerie/musiklive/konzerte/2950-live-depeche-mode-berlin-19-01-2018"
+/>
 
-Auch ohne eigene Galerie ist die Seite durch Ticketpreis, Venue, Albumbezug und den Link zum ursprünglichen Beitrag ein relevanter Knoten in der persönlichen Depeche-Mode-Chronologie.
+<LinkCard
+    title="depechemode.de · Zweiter Berliner Abend mit Setlist und Fanberichten"
+    href="https://www.depechemode.de/tour/konzerte/global-spirit-tour-2017-2018/berlin-mercedes-benz-arena-2/"
+/>
 
-**EMA** eröffnete den Abend laut dem [offiziellen Tourarchiv von Depeche Mode](https://www.archives.depechemode.com/past_tours/globalspirittour/dates.html).
+## Setlist
 
-## Pressebericht
+<Card title="Depeche Mode" icon="list-format">
+    <strong>Einspieler</strong>
+    <ul>
+        <li>Revolution <em>(The Beatles)</em></li>
+        <li>Cover Me (Alt Out)</li>
+    </ul>
+
+    <ol>
+        <li>Going Backwards</li>
+        <li>It's No Good</li>
+        <li>Barrel of a Gun</li>
+        <li>A Pain That I'm Used To <em>(Jacques Lu Cont Remix)</em></li>
+        <li>Useless</li>
+        <li>Precious</li>
+        <li>World in My Eyes</li>
+        <li>Cover Me</li>
+        <li>Sister of Night <em>(akustisch, Martin Gore)</em></li>
+        <li>Home</li>
+        <li>In Your Room</li>
+        <li>Policy of Truth</li>
+        <li>Everything Counts</li>
+        <li>Stripped</li>
+        <li>Enjoy the Silence</li>
+        <li>Never Let Me Down Again</li>
+    </ol>
+
+    <strong>Zugabe</strong>
+    <ol start="17">
+        <li>Judas <em>(akustisch)</em></li>
+        <li>Walking in My Shoes</li>
+        <li>I Feel You</li>
+        <li>Personal Jesus</li>
+    </ol>
+
+    <a href="https://www.setlist.fm/setlist/depeche-mode/2018/mercedes-benz-arena-berlin-germany-3be164f4.html" target="_blank" rel="noopener noreferrer">Setlist auf setlist.fm</a>
+</Card>
 
 ## Album
 
-## Setlist
+<Card title="Spirit" icon="seti:audio">
+    <a href="https://www.amazon.de/dp/B01N9V6BB2?tag=mysteryland-21" target="_blank" rel="noopener noreferrer">
+        <Image src={albumB01N9V6BB2} alt="Depeche Mode – Spirit" width={300} height={300} />
+    </a>
+</Card>

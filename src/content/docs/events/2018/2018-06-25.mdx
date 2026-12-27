@@ -4,7 +4,8 @@ sidebar:
   label: "Lenny Kravitz"
 displayTitle: "Lenny Kravitz"
 subtitle: "Lanxess-Arena · Köln · 25. Juni 2018"
-description: "Eventbericht über das Konzert von Lenny Kravitz in Lanxess-Arena in Köln am 25. Juni 2018."
+description: "Lenny Kravitz auf der Raise Vibration Tour am 25. Juni 2018 in der Lanxess-Arena in Köln mit Setlist und Konzertberichten."
+tour: "Raise Vibration Tour"
 status: "completed"
 category: "Konzert"
 pubDate: 2018-06-25
@@ -15,30 +16,67 @@ artist: ["Lenny Kravitz"]
 price: 71.30
 asin: "B07CXDB7K6"
 ogImage: "/apple-touch-icon.png"
-tags:
-  - "2018"
-  - "Deutschland"
-  - "Köln"
-  - "Lanxess-Arena"
-  - "Lenny Kravitz"
-  - "Konzert"
+canonicalUrl: "/events/2018/2018-06-25/"
+tags: ["2018", "Deutschland", "Köln", "Lanxess-Arena", "Lenny Kravitz", "Konzert", "Raise Vibration", "Raise Vibration Tour"]
 ---
+
+import { Card, LinkCard } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
+import albumB07CXDB7K6 from '../../../gallery/cover/B07CXDB7K6.jpg';
 
-## Details
+<EventFacts />
 
-<EventFacts hide={["Typ"]} />
+Mit **Fly Away** eröffnete **Lenny Kravitz** am 25. Juni 2018 das Kölner Konzert seiner **Raise Vibration Tour**. Die beiden neuen Songs **It’s Enough** und **Low** spielte er direkt hintereinander. Nach rund zwei Stunden endete der Abend in der Lanxess-Arena mit **Are You Gonna Go My Way**.
 
-## Bilder
+## Presseberichte
 
-## Konzertbericht
+<LinkCard
+    title="Monkeypress · Lenny Kravitz in der Kölner Lanxess-Arena"
+    href="https://monkeypress.de/2018/07/live/konzertberichte/lenny-kravitz-koeln-lanxess-arena-25-06-2018/"
+/>
 
-Am 25. Juni 2018 spielte **Lenny Kravitz** in der Lanxess-Arena in Köln. Der Abend gehört in die Phase rund um **Raise Vibration** und ergänzt die späteren Lenny-Kravitz-Termine im Archiv.
+<LinkCard
+    title="Reflections of Darkness · Live Review – Lenny Kravitz, Cologne 2018 (englisch)"
+    href="https://www.reflectionsofdarkness.com/artists-k-o/18405-live-review-lenny-kravitz-cologne-2018"
+/>
 
-Die Seite hält die wichtigsten Eckdaten des Arena-Konzerts fest: Köln, Lanxess-Arena, Ticketpreis und Albumbezug. Sie bildet damit einen klaren Bezugspunkt für die weitere Künstler- und Venue-Chronologie.
+## Setlist
 
-## Pressebericht
+<Card title="Lenny Kravitz" icon="list-format">
+    <ol>
+        <li>Fly Away</li>
+        <li>Dig In</li>
+        <li>Bring It On</li>
+        <li>American Woman <em>(The Guess Who)</em></li>
+        <li>Get Up, Stand Up <em>(The Wailers)</em></li>
+        <li>It's Enough</li>
+        <li>Low</li>
+        <li>It Ain't Over 'Til It's Over</li>
+        <li>Can't Get You Off My Mind</li>
+        <li>Believe</li>
+        <li>I Belong to You</li>
+        <li>Always on the Run</li>
+        <li>Where Are We Runnin'?</li>
+        <li>Tunnel Vision</li>
+        <li>The Chamber</li>
+        <li>Again</li>
+    </ol>
+
+    <strong>Zugabe</strong>
+    <ol start="17">
+        <li>I'll Be Waiting</li>
+        <li>Let Love Rule</li>
+        <li>Are You Gonna Go My Way</li>
+    </ol>
+
+    <a href="https://www.setlist.fm/setlist/lenny-kravitz/2018/lanxess-arena-cologne-germany-bea314e.html" target="_blank" rel="noopener noreferrer">Setlist auf setlist.fm</a>
+</Card>
 
 ## Album
 
-## Setlist
+<Card title="Raise Vibration" icon="seti:audio">
+    <a href="https://www.amazon.de/dp/B07CXDB7K6?tag=mysteryland-21" target="_blank" rel="noopener noreferrer">
+        <Image src={albumB07CXDB7K6} alt="Lenny Kravitz - Raise Vibration" width={300} height={300} />
+    </a>
+</Card>
