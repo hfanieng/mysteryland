@@ -1,55 +1,87 @@
 ---
-title: "Bela B Felsenheimer live in Essen, Zeche Carl - 29. März 2019"
+title: "Bela B Felsenheimer liest aus Scharnow in Essen, Zeche Carl - 29. März 2019"
 sidebar:
   label: "Bela B Felsenheimer"
 displayTitle: "Bela B Felsenheimer"
-subtitle: "Zeche Carl · Essen · 29. März 2019"
-description: "Eventbericht über Bela B Felsenheimer mit Scharnow ist überall in der Zeche Carl in Essen am 29.03.2019."
-tour: "Scharnow ist überall"
+description: "Bela B Felsenheimer las am 29. März 2019 in der Zeche Carl in Essen aus seinem Debütroman Scharnow. Die ausverkaufte Zusatzlesung begann um 21:30 Uhr."
+tour: "Scharnow ist über(all)"
+status: "completed"
 category: "Lesung"
 pubDate: 2019-03-29
+startTime: "21:30"
 country: "Deutschland"
 city: "Essen"
 venue: "Zeche Carl"
-price: 23.00
 artist: ["Bela B Felsenheimer"]
+organizer: "Auf Carl gGmbH"
+ticketCategory: "Sitzplatz (freie Platzwahl)"
+price: 23.00
 asin: "345327136X"
 ogImage: "/apple-touch-icon.png"
-tags:
-  - "2019"
-  - "Bela B"
-  - "Deutschland"
-  - "Essen"
-  - "Zeche Carl"
-  - "Scharnow"
-  - "Lesung"
+canonicalUrl: "/events/2019/2019-03-29/"
+tags: ["2019", "Auf Carl gGmbH", "Bela B", "Bela B Felsenheimer", "Deutschland", "Essen", "Lesung", "Scharnow", "Scharnow ist über(all)", "Zeche Carl"]
 ---
 
-import { Card } from '@astrojs/starlight/components';
-import EventFacts from '@components/EventFacts.astro';
+import { Card, LinkCard } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
-import album345327136X from '../../../gallery/cover/345327136X.jpg';
+import EventFacts from '@components/EventFacts.astro';
+import Gallery from '@components/Gallery.astro';
+import img213000 from '../../../gallery/2019/03/29/2019-03-29_21-30-00.jpg';
+import img230730 from '../../../gallery/2019/03/29/2019-03-29_23-07-30.jpg';
+import img235032 from '../../../gallery/2019/03/29/2019-03-29_23-50-32.jpg';
+import img235505 from '../../../gallery/2019/03/29/2019-03-29_23-55-05.jpg';
+import bookScharnow from '../../../gallery/cover/345327136X.jpg';
+
+export const ticketCaption = [
+    { icon: 'lucide:ticket', label: 'Preis laut Ticket', value: '23,00 €' },
+    { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '21:30' },
+];
+
+export const photoCaption = (time, aperture, exposure, iso) => [
+    { icon: 'lucide:clock', label: 'Aufnahmezeit', value: time },
+    { icon: 'lucide:camera', label: 'Kamera', value: 'Apple iPhone 8 Plus' },
+    { icon: 'lucide:aperture', label: 'Blende', value: 'ƒ/' + aperture },
+    { icon: 'lucide:timer', label: 'Belichtungszeit', value: exposure },
+    { icon: 'lucide:gauge', label: 'ISO', value: iso },
+];
 
 <EventFacts />
 
-**Bela B Felsenheimer** war am 29. März 2019 zu einer Lesung aus seinem 1. Buch **Scharnow ist überall** in der Zeche Carl in Essen zu Gast.
+Am 29. März 2019 las **Bela B Felsenheimer** in der Essener Zeche Carl gleich zweimal aus seinem Debütroman **Scharnow**. Beide Lesungen waren ausverkauft. Meine Karte galt für die Zusatzlesung um 21:30 Uhr. Ab 21 Uhr war Einlass, die Plätze waren frei wählbar.
 
 ## Galerie
 
-TBA
-
-## Videos
-
-TBA
-
-## Pressebericht
-
-TBA
+<Gallery
+    images={[
+        { src: img213000, alt: 'Ticket für die Zusatzlesung von Bela B Felsenheimer am 29. März 2019 in der Zeche Carl', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
+        { src: img230730, alt: 'Bela B Felsenheimer auf der Bühne vor der Scharnow-Projektion', title: '23:07', photoDetails: photoCaption('23:07', '1,8', '1/5 s', '80') },
+        { src: img235032, alt: 'Besucher am Signiertisch von Bela B Felsenheimer nach der Lesung', title: '23:50', photoDetails: photoCaption('23:50', '1,8', '1/4 s', '100') },
+        { src: img235505, alt: 'Bela B Felsenheimer und ein Besucher posieren für ein gemeinsames Foto', title: '23:55', photoDetails: photoCaption('23:55', '1,8', '1/14 s', '100') },
+    ]}
+/>
 
 ## Buch
 
 <Card title="Scharnow" icon="open-book">
-  <a href="https://www.amazon.de/dp/345327136X?tag=mysteryland-21" target="_blank" rel="noopener noreferrer">
-    <Image src={album345327136X} alt="Buchcover von Scharnow" width={300} height={450} />
-  </a>
+    <a href="https://www.amazon.de/dp/345327136X?tag=mysteryland-21" target="_blank" rel="noopener noreferrer">
+        <Image src={bookScharnow} alt="Scharnow von Bela B Felsenheimer – gebundene Ausgabe bei Amazon" width={300} />
+    </a>
+
+    Der Roman erschien am 25. Februar 2019 bei Heyne Hardcore. Schauplatz ist ein Dorf nördlich von Berlin, in dem selbst Bücher gefährlich werden.
+
+    ISBN 978-3-453-27136-4 · Gebundene Ausgabe
 </Card>
+
+## Presseberichte
+
+<LinkCard
+    title="Musikexpress · Bela B veröffentlicht 2019 seinen Debütroman „Scharnow“"
+    description="Ankündigung der Lesereise mit beiden ausverkauften Terminen in der Zeche Carl."
+    href="https://www.musikexpress.de/bela-b-veroeffentlicht-2019-seinen-debuetroman-scharnow-1149243/"
+/>
+
+<LinkCard
+    title="Deutschlandfunk Kultur · Der etwas andere Heimatroman"
+    description="Buchkritik von Gerrit Bartels vom 27. Februar 2019."
+    href="https://www.deutschlandfunkkultur.de/bela-felsenheimer-scharnow-der-etwas-andere-heimatroman-100.html"
+/>
