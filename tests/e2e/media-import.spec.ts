@@ -369,3 +369,50 @@ test('Galerieordner nur auf Klick für das ausgewählte Event anlegen', async ({
   await expect(page.locator('#sync-preview')).toHaveText('Galerieabgleich prüfen');
   expect(writes).toEqual(['POST ?date=' + date]);
 });
+
+test('Nach Mitternacht: Zuordnung, Reihenfolge und Bestätigung im Bildimport', async ({ page }) => {
+  const date = '2018-11-24';
+  const next = '2018-11-25';
+  const events = [{ date, title: 'Mind2Mode', hasPage: true }, { date: next, title: 'Sonntag', hasPage: true }];
+  const sent: string[] = [];
+  await page.route('**/__media-import/image?*', route => route.fulfill({ status: 204 }));
+  await page.route('**/__media-import/preview*', route => {
+    const params = new URL(route.request().url()).searchParams;
+    const night = params.get('overnight') === date && params.get('until') === '00:59';
+    const files = ['Zugabe.jpg', 'Abend.jpg'].map((name, i) => ({
+      name, target: i ? '2018/11/24/2018-11-24_23-59-59.jpg' : '2018/11/' + (night ? '24' : '25') + '/2018-11-25_00-13-33.jpg',
+      metadata: [], camera: [], isPhoto: true, event: { date: i || night ? date : next },
+      followingDay: !i && night ? next : undefined,
+    }));
+    return route.fulfill({ json: { events, revision: night ? 'night' : 'base', files,
+      overnight: night ? { date, until: '00:59' } : undefined,
+      galleries: [{ date, images: night ? [{ name: 'Abend.jpg', caption: '23:59' }, { name: 'Zugabe.jpg', caption: '00:13' }] : [] }],
+    } });
+  });
+  await page.route('**/__media-import/import*', route => {
+    sent.push(route.request().url());
+    return route.fulfill({ json: { imported: [], skipped: [] } });
+  });
+  await page.goto('/__media-import/?date=' + date);
+  await expect(page.getByLabel('Zugabe.jpg')).toBeDisabled();
+  await page.getByLabel('Abend.jpg').check();
+  const picker = page.getByRole('button', { name: 'Fotos nach Mitternacht' });
+  await expect(page.locator('#overnight-date')).toHaveText('am 25.11.2018');
+  await picker.click();
+  await page.getByRole('option', { name: 'Bis 00:59 Uhr' }).click();
+  await expect(page.getByLabel('Zugabe.jpg')).toBeEnabled();
+  await expect(page.getByLabel('Abend.jpg')).toBeChecked();
+  await expect(page.locator('#gallery-preview figcaption').last()).toContainText('25.11.2018');
+  await page.locator('#select-all').check();
+  await page.locator('#import').click();
+  const items = page.locator('#review-items li');
+  await expect(items.first()).toContainText('Abend.jpg');
+  await expect(items.last()).toContainText('2018-11-25_00-13-33.jpg');
+  expect(sent).toEqual([]);
+  await page.locator('#review-confirm').click();
+  await expect.poll(() => sent.length).toBe(1);
+  expect(new URL(sent[0]).searchParams.get('overnight')).toBe(date);
+  await page.locator('#event').selectOption(next, { force: true });
+  await expect(picker).toContainText('Nur Konzerttag');
+  await expect(page.getByLabel('Abend.jpg')).toBeDisabled();
+});

@@ -3,6 +3,7 @@ import { matchEventIssues } from '../lib/match-event-issues.ts';
 // Moves images from the gallery inbox into YYYY/MM/DD directories.
 // Target filenames are generated as YYYY-MM-DD_HH-MM-SS.ext.
 import fs from 'node:fs';
+import { nextEventDay } from '../../src/lib/event-date.ts';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadEnv, runCapture } from '../lib/core.ts';
@@ -18,6 +19,7 @@ interface ExifMetadata {
 }
 
 interface MediaImportPaths {
+  overnight?: { date: string; until: string };
   galleryRoot: string;
   inboxDir: string;
   exiftool: string;
@@ -26,6 +28,7 @@ interface MediaImportPaths {
 interface GalleryImage {
   kind: 'ticket' | 'photo';
   captureTime?: string;
+  followingDay?: string;
   ticketFront?: boolean;
 }
 
@@ -40,6 +43,7 @@ interface InboxEntry {
   event: MediaEventData;
   galleryImage?: GalleryImage;
   capture?: string;
+  followingDay?: string;
   credit?: PhotoCredit;
 }
 
@@ -79,7 +83,7 @@ interface SkippedImage extends InboxEntry {
 
 export type MediaImportEntry = ImportableImage | SkippedImage;
 
-export function mediaImportPaths(root = process.cwd()) {
+export function mediaImportPaths(root = process.cwd()): MediaImportPaths {
   loadEnv(path.resolve(root, '.env'));
   const galleryRoot = path.resolve(root, process.env.GALLERY_ROOT || 'src/content/gallery');
   const inboxDir = path.resolve(root, process.env.GALLERY_INBOX || path.join(galleryRoot, 'inbox'));
@@ -332,7 +336,8 @@ export function previewEventGalleries(plan: MediaImportEntry[]) {
     const tickets = images.filter(image => image.kind === 'ticket');
     const fronts = tickets.filter(image => image.ticketFront);
     const photos = images.filter(image => image.kind === 'photo')
-      .sort((a, b) => (a.captureTime ?? '99:99:99').localeCompare(b.captureTime ?? '99:99:99'));
+      .sort((a, b) => Number(!!a.followingDay) - Number(!!b.followingDay)
+        || (a.captureTime ?? '99:99:99').localeCompare(b.captureTime ?? '99:99:99'));
     return {
       ...event,
       images: [...(fronts.length ? fronts : tickets), ...photos].map(({ name, kind, captureTime }) => ({
@@ -344,7 +349,7 @@ export function previewEventGalleries(plan: MediaImportEntry[]) {
 }
 
 export function planMediaImport(
-  { galleryRoot, inboxDir, exiftool }: MediaImportPaths,
+  { galleryRoot, inboxDir, exiftool, overnight }: MediaImportPaths,
   readMetadata = readImageMetadata,
 ): MediaImportEntry[] {
   if (!fs.existsSync(inboxDir)) throw new Error(`Gallery inbox not found: ${inboxDir}`);
@@ -352,6 +357,7 @@ export function planMediaImport(
   if (files.length === 0) return [];
 
   const metadata = new Map(readMetadata(exiftool, files).map(meta => [path.resolve(meta.SourceFile), meta]));
+  const next = overnight && nextEventDay(overnight.date);
   const reservedTargets = new Set<string>();
   return files.map(sourceFile => {
     const { ino, size, mtimeMs } = fs.statSync(sourceFile);
@@ -362,7 +368,13 @@ export function planMediaImport(
     const event = eventData(meta, date, keywords, capture);
     const tags = keywords.map(keyword => keyword.toLowerCase());
     const kind = event.ticketFront || tags.includes('ticket') ? 'ticket' : tags.includes('foto') ? 'photo' : undefined;
+    // The concert selects the folder. The original calendar day stays in the sortable filename.
+    const followingDay = overnight && kind === 'photo' && event.date === next
+      && event.imageTime && event.imageTime.slice(0, 5) <= overnight.until
+      && !tags.some(tag => ['plakat', 'flyer', 'running order'].includes(tag)) ? next : undefined;
+    if (overnight && followingDay) event.date = overnight.date;
     const entry: InboxEntry = {
+      followingDay,
       sourceFile, name: path.basename(sourceFile), ino, size, mtimeMs, capture,
       metadata: previewMetadata(meta),
       camera: cameraMetadata(meta),
@@ -372,7 +384,10 @@ export function planMediaImport(
         uniqueValues(meta.Creator, meta['By-line'], meta.Artist),
         uniqueValues(meta.Rights, meta.CopyrightNotice, meta.Copyright),
       ),
-      galleryImage: kind ? { kind, captureTime: capture.split('_')[1]?.replaceAll('-', ':'), ticketFront: event.ticketFront } : undefined,
+      galleryImage: kind ? {
+        kind, followingDay, ticketFront: event.ticketFront,
+        captureTime: capture.split('_')[1]?.replaceAll('-', ':') ?? (followingDay ? event.imageTime : undefined),
+      } : undefined,
     };
     const extension = normalizedExtension(meta);
 
@@ -381,7 +396,7 @@ export function planMediaImport(
       return { ...entry, reason: `Bildformat nicht unterstützt (${extension || 'unbekannt'}).` };
     }
 
-    const [eventDate] = date.value.split('_');
+    const eventDate = event.date!;
     const target = `${eventDate.replaceAll('-', '/')}/${date.value}.${extension}`;
     const targetFile = path.join(galleryRoot, target);
     if (fs.existsSync(targetFile) || reservedTargets.has(targetFile)) {

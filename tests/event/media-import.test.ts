@@ -1,3 +1,6 @@
+import { syncEventGallery } from '../../scripts/event/gallery.ts';
+import { inspectConflicts } from '../../scripts/dev/media-conflicts.ts';
+import { nextEventDay } from '../../src/lib/event-date.ts';
 import { selectedMedia } from '../../scripts/dev/media-import.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -191,4 +194,52 @@ test('GUI imports only the confirmed subset for one date and rejects invalid bat
   assert.deepEqual(fs.readdirSync(inboxDir).sort(), [other, taken, ignored].sort());
   assert.equal(fs.readFileSync(path.join(target, taken), 'utf8'), 'Ticket');
   assert.equal(fs.readFileSync(path.join(target, chosen), 'utf8'), chosen);
+});
+
+test('Mind2Mode: Folgetag nur auf Wunsch, mit Originaldatum und zeitlicher Reihenfolge bis zur MDX', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mind2mode-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const date = '2018-11-24';
+  const inboxDir = path.join(root, 'inbox');
+  const galleryRoot = path.join(root, 'gallery');
+  const eventsRoot = path.join(root, 'events');
+  const paths = { galleryRoot, inboxDir, exiftool: '' };
+  fs.mkdirSync(inboxDir);
+  fs.mkdirSync(path.join(eventsRoot, '2018'), { recursive: true });
+  const mdx = path.join(eventsRoot, '2018', date + '.mdx');
+  fs.writeFileSync(mdx, "---\ntitle: Mind2Mode\n---\nimport EventFacts from '@components/EventFacts.astro';\n\n<EventFacts />\n");
+  const times: Record<string, string> = {
+    'a.jpg': '25 00:33:13', 'b.jpg': '24 23:59:59', 'c.jpg': '25 00:00:00',
+    'd.jpg': '25 00:59:59', 'late.jpg': '25 01:00:00', 'ticket.jpg': '25 00:15:00',
+    'poster.jpg': '25 00:20:00', 'later.jpg': '26 00:30:00',
+  };
+  for (const name of Object.keys(times)) fs.writeFileSync(path.join(inboxDir, name), name);
+  const plan = (until?: string) => planMediaImport({ ...paths, overnight: until ? { date, until } : undefined },
+    (_, files) => files.map(SourceFile => {
+      const name = path.basename(SourceFile);
+      return { SourceFile, DateTimeOriginal: '2018:11:' + times[name],
+        Subject: name === 'ticket.jpg' ? ['Ticket'] : name === 'poster.jpg' ? ['Foto', 'Plakat'] : ['Foto'] };
+    }));
+  const names = ['a.jpg', 'b.jpg', 'c.jpg', 'd.jpg'];
+  assert.equal(selectedMedia(plan(), { date, names }), undefined);
+  const night = plan('00:59');
+  assert.deepEqual(night.filter(f => f.event.date === date).map(f => f.name), names);
+  assert.deepEqual(previewEventGalleries(night).find(g => g.date === date)?.images.map(i => i.caption),
+    ['23:59', '00:00', '00:33', '00:59']);
+  const state = () => inspectConflicts(plan('00:59'), galleryRoot, eventsRoot);
+  assert.notEqual(state().revision, inspectConflicts(plan(), galleryRoot, eventsRoot).revision);
+  const selected = selectedMedia(night, { date, names })!;
+  assert.equal(importMedia(selected).imported.length, 4);
+  const gallery = syncEventGallery(date, { galleryRoot, eventsRoot, write: false });
+  assert.deepEqual(gallery.items.map(item => item.filename), [
+    '2018-11-24_23-59-59.jpg', '2018-11-25_00-00-00.jpg', '2018-11-25_00-33-13.jpg', '2018-11-25_00-59-59.jpg',
+  ]);
+  assert.equal(fs.existsSync(path.join(galleryRoot, '2018/11/25')), false);
+  assert.equal(fs.readFileSync(path.join(galleryRoot, '2018/11/24/2018-11-25_00-33-13.jpg'), 'utf8'), 'a.jpg');
+  fs.writeFileSync(path.join(inboxDir, 'a.jpg'), 'new');
+  const conflict = state().files.find(f => f.name === 'a.jpg')!.conflict!;
+  assert.equal(conflict.slots[1], '2018/11/24/2018-11-25_00-33-14.jpg');
+  assert.equal(conflict.replacements[0].target, conflict.slots[0]);
+  assert.equal(nextEventDay('2018-12-31'), '2019-01-01');
+  assert.equal(nextEventDay('2024-02-29'), '2024-03-01');
 });

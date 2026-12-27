@@ -1,5 +1,8 @@
 @import url("/scripts/dev/local-page.css");
 
+#overnight-options { margin-top: 1rem; }
+#overnight-options[hidden] { display: none; }
+#overnight-note:empty { display: none; }
 .select-all { display: inline-flex; align-items: center; gap: 0.4rem; }
 .files { list-style: none; margin: 0; padding: 0; }
 .files li {

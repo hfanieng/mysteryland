@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { isEventDate } from '../../src/lib/event-date.ts';
+import { isEventDate, nextEventDay } from '../../src/lib/event-date.ts';
 import { readGalleryMetadata } from '../../src/lib/photo-credit.ts';
 import { eventFilePath, galleryDirectory, galleryFiles } from '../lib/event-files.ts';
 import { readEventRevision } from '../lib/write-event-revision.ts';
@@ -24,8 +24,9 @@ export function inspectConflicts(plan: MediaImportEntry[], galleryRoot: string, 
     const cached = indexes.get(date);
     if (cached) return cached;
     const directory = galleryDirectory(galleryRoot, date);
+    const next = nextEventDay(date);
     const images = galleryFiles(directory)
-      .filter(name => /^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.(jpg|webp|png)$/.test(name) && name.startsWith(date))
+      .filter(name => /^\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.(jpg|webp|png)$/.test(name) && (name.startsWith(date) || name.startsWith(next)))
       .map(name => {
         const metadata = readGalleryMetadata(fs.readFileSync(path.join(directory, name)));
         return { target: date.replaceAll('-', '/') + '/' + name,
@@ -54,11 +55,12 @@ export function inspectConflicts(plan: MediaImportEntry[], galleryRoot: string, 
     }
     const last = group.slots.at(-1) ?? target;
     const time = last.split('_').at(-1)!.split('.')[0].replaceAll('-', ':');
-    const next = new Date(date + 'T' + time + 'Z');
+    const sortingDay = entry.followingDay ?? date;
+    const next = new Date(sortingDay + 'T' + time + 'Z');
     while (Number.isFinite(next.getTime())) {
       next.setUTCSeconds(next.getUTCSeconds() + 1);
       const iso = next.toISOString();
-      if (!iso.startsWith(date)) break;
+      if (!iso.startsWith(sortingDay)) break;
       const slot = target.replace(/_\d\d-\d\d-\d\d\./, '_' + iso.slice(11, 19).replaceAll(':', '-') + '.');
       const dest = path.join(galleryRoot, slot);
       if (reserved.has(slot) || fs.existsSync(dest) || fs.existsSync(sidecar(dest))) continue;

@@ -24,6 +24,18 @@ import InternalHeader from './InternalHeader.astro';
           <SearchableSelectEnhancement />
           <select id="event" aria-label="Event" disabled><option value="">Event wählen …</option></select>
         </div>
+        <div id="overnight-options" class="ui-controls" hidden>
+          <label for="overnight">Fotos nach Mitternacht <span id="overnight-date"></span></label>
+          <select id="overnight" aria-label="Fotos nach Mitternacht" aria-describedby="overnight-note">
+            <option value="">Nur Konzerttag</option>
+            <option value="00:59">Bis 00:59 Uhr</option>
+            <option value="01:59">Bis 01:59 Uhr</option>
+            <option value="03:59">Bis 03:59 Uhr</option>
+            <option value="05:59">Bis 05:59 Uhr</option>
+            <option value="23:59">Ganzer Folgetag</option>
+          </select>
+          <p id="overnight-note" role="status"></p>
+        </div>
         <p>Das Zieldatum ergibt sich aus Dateiname, Metadaten oder Titel. Prüfe die Zielpfade. Nur markierte Bilder werden nach Bestätigung verschoben.</p>
         <div class="actions">
           <button type="button" id="refresh">Vorschau aktualisieren</button>

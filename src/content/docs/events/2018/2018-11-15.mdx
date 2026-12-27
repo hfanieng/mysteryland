@@ -11,6 +11,7 @@ pubDate: 2018-11-15
 country: "Deutschland"
 city: "Berlin"
 venue: "SO 36"
+organizer: "Sub Opus 36 e.V."
 artist: ["Abwärts"]
 support: "Shirley Holmes"
 price: 19.00
@@ -22,12 +23,53 @@ tags: ["2018", "Abwärts", "Berlin", "Deutschland", "Rodrigo González", "SO 36"
 
 import { Card, LinkCard } from '@astrojs/starlight/components';
 import EventFacts from '@components/EventFacts.astro';
+import Gallery from '@components/Gallery.astro';
+import img000000 from '../../../gallery/2018/11/15/2018-11-15_00-00-00.jpg';
+import img210000 from '../../../gallery/2018/11/15/2018-11-15_21-00-00.jpg';
+import img220730 from '../../../gallery/2018/11/15/2018-11-15_22-07-30.jpg';
+import img220902 from '../../../gallery/2018/11/15/2018-11-15_22-09-02.jpg';
+import img222751 from '../../../gallery/2018/11/15/2018-11-15_22-27-51.jpg';
+import img232256 from '../../../gallery/2018/11/15/2018-11-15_23-22-56.jpg';
+import img233823 from '../../../gallery/2018/11/15/2018-11-15_23-38-23.jpg';
+import img234455 from '../../../gallery/2018/11/15/2018-11-15_23-44-55.jpg';
 import { Image } from 'astro:assets';
 import albumB07G1THXQL from '../../../gallery/cover/B07G1THXQL.jpg';
+
+export const posterCaption = [
+    { icon: 'lucide:ticket', label: 'Konzertdatum', value: '15.11.2018' },
+];
+
+export const ticketCaption = [
+    { icon: 'lucide:ticket', label: 'Preis laut Ticket', value: '19,00 €' },
+    { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '21:00' },
+];
+
+export const photoCaption = (time, aperture, exposure, iso) => [
+    { icon: 'lucide:clock', label: 'Aufnahmezeit', value: time },
+    { icon: 'lucide:camera', label: 'Kamera', value: 'Apple iPhone 8 Plus' },
+    { icon: 'lucide:aperture', label: 'Blende', value: 'ƒ/' + aperture },
+    { icon: 'lucide:timer', label: 'Belichtungszeit', value: exposure },
+    { icon: 'lucide:gauge', label: 'ISO', value: iso },
+];
 
 <EventFacts />
 
 Am 15. November 2018 spielten **Abwärts** im **SO36** in Berlin-Kreuzberg. Mit ihrem neuen Album **Smart Bomb** waren sie auf Tour. Als Support spielten [Shirley Holmes](https://shirleyholmes.de/live-daten/).
+
+## Galerie
+
+<Gallery
+    images={[
+        { src: img000000, alt: 'Plakat · Abwärts', title: 'Plakat', posterPromoter: 'Sub Opus 36 e.V.', captionParts: posterCaption },
+        { src: img210000, alt: 'Ticket · Abwärts', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
+        { src: img220730, alt: 'Abwärts live um 22:07 Uhr', title: '22:07', photoDetails: photoCaption('22:07', '1,8', '1/58 s', '250') },
+        { src: img220902, alt: 'Abwärts live um 22:09 Uhr', title: '22:09', photoDetails: photoCaption('22:09', '1,8', '1/58 s', '400') },
+        { src: img222751, alt: 'Abwärts live um 22:27 Uhr', title: '22:27', photoDetails: photoCaption('22:27', '1,8', '1/16 s', '100') },
+        { src: img232256, alt: 'Abwärts live um 23:22 Uhr', title: '23:22', photoDetails: photoCaption('23:22', '1,8', '1/5 s', '100') },
+        { src: img233823, alt: 'Abwärts live um 23:38 Uhr', title: '23:38', photoDetails: photoCaption('23:38', '1,8', '1/17 s', '100') },
+        { src: img234455, alt: 'Abwärts live um 23:44 Uhr', title: '23:44', photoDetails: photoCaption('23:44', '1,8', '1/50 s', '200') },
+    ]}
+/>
 
 ## Setlist
 

@@ -1,3 +1,4 @@
+import { nextEventDay } from '../../src/lib/event-date.ts';
 import { showWebsite } from './website-release.client.ts';
 import { resolveConflicts, type Decision } from './media-resolution.ts';
 import type { syncEventGallery } from '../event/gallery.ts';
@@ -24,6 +25,8 @@ const euro = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR'
 let revision = '';
 const eventSelect = document.querySelector<HTMLSelectElement>('#event')!;
 let current: MediaImportPreview | undefined;
+const overnight = document.querySelector<HTMLSelectElement>('#overnight')!;
+const overnightNote = document.querySelector<HTMLElement>('#overnight-note')!;
 
 const conflicts = document.querySelector<HTMLElement>('#conflicts')!;
 const groups = document.querySelector<HTMLElement>('#conflict-groups')!;
@@ -161,7 +164,9 @@ function updateButton() {
 }
 
 async function request<T>(action: 'preview' | 'import' | `gallery-directory?date=${string}` | `gallery?date=${string}`, options?: RequestInit): Promise<T> {
-  const response = await fetch(`/__media-import/${action}`, options);
+  const query = (action === 'preview' || action === 'import') && overnight.value && eventSelect.value
+    ? '?' + new URLSearchParams({ overnight: eventSelect.value, until: overnight.value }) : '';
+  const response = await fetch(`/__media-import/${action}${query}`, options);
   const data = await response.json();
   if (!response.ok) throw new Error(data.error);
   return data;
@@ -198,7 +203,7 @@ function isTicket(file: MediaImportPreview['files'][number]) {
 type CaptionPart = { icon?: string; label?: string; value?: string };
 
 function galleryCaption(file: MediaImportPreview['files'][number] | undefined, captureTime?: string): CaptionPart[] {
-  const date = displayDate(file?.event.date);
+  const date = displayDate(file?.followingDay ?? file?.event.date);
   const dateParts = date ? [{ icon: 'calendar', label: 'Datum', value: date }] : [];
   if (file && isTicket(file)) {
     const { price } = file.event;
@@ -271,11 +276,21 @@ function renderPreview(preview: MediaImportPreview) {
 
 function renderFiles(preview: MediaImportPreview) {
   const date = eventSelect.value;
+  const hasPage = preview.events.some(event => event.date === date && event.hasPage);
+  document.querySelector<HTMLElement>('#overnight-options')!.hidden = !hasPage;
+  document.querySelector('#overnight-date')!.textContent = hasPage ? 'am ' + displayDate(nextEventDay(date)) : '';
+  const extra = preview.files.filter(file => file.followingDay).length;
+  overnightNote.textContent = preview.overnight
+    ? `Folgetag · ${extra} mit „Foto“ markierte Aufnahmen. Prüfe die Motive vor der Auswahl. Aufnahmedatum und Uhrzeit bleiben erhalten.`
+    : '';
   showGalleryStep(preview, date);
   renderConflicts(preview, date);
   importButton.hidden = !conflicts.hidden && !preview.files.some(file => file.event.date === date && !file.reason);
   renderGalleries(preview.galleries.filter(group => !date || group.date === date), preview.files);
-  files.replaceChildren(...preview.files.map(file => {
+  const ordered = preview.overnight
+    ? [...preview.files].sort((a, b) => (a.target ?? '~').localeCompare(b.target ?? '~'))
+    : preview.files;
+  files.replaceChildren(...ordered.map(file => {
     const row = rowTemplate.content.firstElementChild!.cloneNode(true) as HTMLLIElement;
     const box = row.querySelector('input')!;
     box.value = file.name;
@@ -289,6 +304,7 @@ function renderFiles(preview: MediaImportPreview) {
       ? `Bleibt in der Inbox: ${file.reason}`
       : `${!date ? 'Event wählen' : box.disabled ? 'Anderes Datum' : 'Bereit'} · Datum aus ${dateSources.get(file.dateSource ?? '') || 'EXIF'}`;
     const issueStatus = row.querySelector('[data-field="status"]')!;
+    if (file.followingDay) issueStatus.prepend('Folgetag · ' + displayDate(file.followingDay) + ' · ');
     if (!preview.issuesUnavailable && file.issueMatches) {
       if (!file.issueMatches.length) issueStatus.append(' · Kein passendes Event-Issue gefunden.');
       for (const {issue, confirmed} of file.issueMatches) {
@@ -338,10 +354,18 @@ async function refresh() {
   files.replaceChildren();
   galleryPreview.hidden = true;
   notice.textContent = 'Inbox wird geprüft …';
-  renderPreview(await request<MediaImportPreview>('preview'));
+  const preview = await request<MediaImportPreview>('preview');
+  if (overnight.value && !preview.overnight) {
+    overnight.value = '';
+    renderPreview(preview);
+    notice.textContent = 'Für die Zuordnung nach Mitternacht bitte den Dev-Server neu starten.';
+    return;
+  }
+  renderPreview(preview);
 }
 
 async function act(action: () => Promise<void>) {
+  overnight.disabled = true;
   refreshButton.disabled = true;
   selectAll.disabled = true;
   eventSelect.disabled = true;
@@ -354,6 +378,7 @@ async function act(action: () => Promise<void>) {
   } catch (error) {
     notice.textContent = error instanceof Error ? error.message : String(error);
   } finally {
+    overnight.disabled = false;
     refreshButton.disabled = false;
     syncSection.inert = false;
     conflicts.inert = false;
@@ -368,9 +393,18 @@ eventSelect.addEventListener('change', () => {
   if (eventSelect.value) url.searchParams.set('date', eventSelect.value);
   else url.searchParams.delete('date');
   history.replaceState(history.state, '', url);
+  if (overnight.value) {
+    overnight.value = '';
+    return act(refresh);
+  }
   if (current) renderFiles(current);
   updateButton();
 });
+overnight.addEventListener('change', () => act(async () => {
+  const selected = new Set(selection());
+  await refresh();
+  for (const box of selectableBoxes()) box.checked = selected.has(box.value);
+}));
 selectAll.addEventListener('change', () => {
   for (const box of selectableBoxes()) box.checked = selectAll.checked;
   updateButton();
@@ -396,8 +430,10 @@ function reviewImport(input: ImportInput) {
         previous: step.action === 'replace' ? step.original : undefined,
       }))
     : current.files.filter(file => input.names.includes(file.name)).map(file => ({
-        name: file.name, src: imageUrl(file.name), action: 'Importieren', target: file.target!, previous: undefined,
+        name: file.name, src: imageUrl(file.name), target: file.target!, previous: undefined,
+        action: file.followingDay ? 'Folgetag ' + displayDate(file.followingDay) : 'Importieren',
       }));
+  if (current.overnight) rows.sort((a, b) => a.target.localeCompare(b.target));
   review.querySelector('#review-event')!.textContent = eventSelect.selectedOptions[0].text;
   review.querySelector('#review-destination')!.textContent = 'src/content/gallery/' + input.date.replaceAll('-', '/') + '/';
   review.querySelector('#review-items')!.replaceChildren(...rows.map(row => {

@@ -131,6 +131,12 @@ IMG_1234.JPG -> 2014/10/11/2014-10-11_19-00-01.jpg
 
 Dateien ohne verwertbares Datum bleiben in der Inbox. Das Skript beendet den Lauf dann mit einem Fehler.
 
+### Konzert über Mitternacht
+
+Im [Bildimport](http://localhost:4322/__media-import/) den Konzerttag wählen. Unter **Fotos nach Mitternacht** bei Bedarf die letzte einzubeziehende Minute des Folgetags auswählen. Standardmäßig gilt nur der Konzerttag. Die zusätzliche Auswahl gilt für das Schlagwort `Foto`. Vor dem Bestätigen die Motive prüfen, besonders bei einem weiteren Event am Folgetag.
+
+Beispielsweise landet ein Foto vom 25.11.2018 um 00:13:33 Uhr beim Konzert vom 24.11.2018 unter `2018/11/24/2018-11-25_00-13-33.jpg`. So sortiert der Galerieabgleich die Zugabe hinter den Aufnahmen vor Mitternacht. EXIF-Daten bleiben unverändert.
+
 ## 2. Galerie einer bestehenden Event-MDX synchronisieren
 
 Modul: `scripts/event/gallery.ts`

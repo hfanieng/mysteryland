@@ -65,7 +65,7 @@ function preview({ files: plan, revision, eventsRoot, galleryRoot }: ReturnType<
       }),
     galleries: previewEventGalleries(plan),
     files: plan.map(entry => ({
-      ...displayEntry(entry), conflict: entry.conflict, metadata: entry.metadata, camera: entry.camera, event: entry.event,
+      ...displayEntry(entry), followingDay: entry.followingDay, conflict: entry.conflict, metadata: entry.metadata, camera: entry.camera, event: entry.event,
       credit: entry.credit, issueMatches: matchEventIssues(entry.event, issues),
       isTicket: entry.galleryImage?.kind === 'ticket',
       isPhoto: entry.galleryImage?.kind === 'photo',
@@ -74,7 +74,10 @@ function preview({ files: plan, revision, eventsRoot, galleryRoot }: ReturnType<
   };
 }
 
-export type MediaImportPreview = ReturnType<typeof preview> & { issuesUnavailable: boolean };
+export type MediaImportPreview = ReturnType<typeof preview> & {
+  issuesUnavailable: boolean;
+  overnight?: ReturnType<typeof mediaImportPaths>['overnight'];
+};
 export type MediaImportResult = { backup?: string; imported: ReturnType<typeof displayEntry>[]; skipped: ReturnType<typeof displayEntry>[] };
 
 export default function mediaImportDevPlugin(): Plugin {
@@ -160,11 +163,23 @@ export default function mediaImportDevPlugin(): Plugin {
               return json({ error: error instanceof Error ? error.message : 'Galerieabgleich fehlgeschlagen.' }, 409);
             }
           }
+          if (requestPath === `${prefix}/preview` || requestPath === `${prefix}/import`) {
+            const params = new URL(req.url!, 'http://localhost').searchParams;
+            const date = params.get('overnight');
+            const until = params.get('until') ?? '';
+            if (date !== null) {
+              if (!isEventDate(date) || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(until)
+                || !fs.lstatSync(eventFilePath(eventsRoot, date), { throwIfNoEntry: false })?.isFile()) {
+                return json({ error: 'Ungültiges Event oder ungültige Endzeit für den Folgetag.' }, 400);
+              }
+              paths.overnight = { date, until };
+            }
+          }
           if (req.method === 'GET' && requestPath === `${prefix}/preview`) {
             const plan = planMediaImport(paths);
             const state = inspectConflicts(plan, paths.galleryRoot, eventsRoot);
             const issues = plan.length ? await eventIssues().catch(() => undefined) : [];
-            return json({ ...preview(state, issues ?? []), issuesUnavailable: !issues });
+            return json({ ...preview(state, issues ?? []), overnight: paths.overnight, issuesUnavailable: !issues });
           }
 
           if (req.method === 'GET' && requestPath === `${prefix}/image`) {
@@ -190,6 +205,9 @@ export default function mediaImportDevPlugin(): Plugin {
             }
             const plan = planMediaImport(paths);
             const state = inspectConflicts(plan, paths.galleryRoot, eventsRoot);
+            if (paths.overnight && (!input || typeof input !== 'object' || !('date' in input) || input.date !== paths.overnight.date)) {
+              return json({ error: 'Die Folgetag-Auswahl gehört zu einem anderen Event.' }, 400);
+            }
             if (req.headers['x-import-revision'] !== state.revision) {
               return json({ error: 'Inbox oder Galerie hat sich geändert. Prüfe die aktualisierte Vorschau.' }, 409);
             }
