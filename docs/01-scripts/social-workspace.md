@@ -41,6 +41,8 @@ Den gemeinsamen Instagram-Text vollständig schreiben. Die Werkstatt ergänzt nu
 
 ## Instagram-Story selbst gestalten
 
+Beim Speichern merkt sich die Werkstatt die Prüfsumme jedes verwendeten Galeriebilds. Hat sich die Datei unter demselben Namen geändert, vergleiche die bisherige Story mit dem aktuellen Motiv. Wähle **Aktuelles Motiv übernehmen** oder ein anderes Bild. Erst das Speichern aktualisiert den Entwurf. Bei älteren Storys ohne Prüfsummen ist die Bestätigung einmalig nötig.
+
 In der Social-Werkstatt Event und Phase wählen und **Instagram-Story · 1080 × 1920** öffnen. Mit `&story=1` im Eventlink öffnet sich der Bereich direkt. Pro Bild ein Galeriemotiv, einen kurzen Text und optional bis zu fünf Hashtags wählen. Über „Bild hinzufügen“ und „Nach oben“/„Nach unten“ bis zu zehn Bilder anordnen.
 
 **Story speichern und JPEGs erzeugen** speichert den eigenen Story-Entwurf unter `.social/<Eventdatum>/story-<Phase>.json`. Vor dem Event und danach sind separate Storys möglich, auch bei bestehendem Feed. Die Vorschau zeigt nach dem Speichern die fertigen JPEGs. Änderungen vor dem Wechsel von Event oder Phase speichern. Die Bilder einzeln in Reihenfolge herunterladen und vor dem manuellen Teilen prüfen. Eingebettete Hashtags sind nicht anklickbar. Musik und interaktive Sticker bei Bedarf auf der Plattform ergänzen. Feed-Freigaben und bereits geteilte Storys bleiben unverändert.

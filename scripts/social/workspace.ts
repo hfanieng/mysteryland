@@ -1,3 +1,4 @@
+import { readExportImage } from '../lib/image-export.ts';
 import { renderStoryCard, storyCards, type Story } from './story.ts';
 import type { Throwback } from './throwback.ts';
 import { galleryDirectory, galleryFiles } from '../lib/event-files.ts';
@@ -99,7 +100,12 @@ export function createWorkspace(root: string, renderPack = createSocialPack) {
     const target = storyFile(date, phase);
     return fs.existsSync(target) ? JSON.parse(fs.readFileSync(target, 'utf8')) : null;
   }
-  async function saveStory(date: string, phase: string, input: { revision?: string; cards: unknown }) {
+  function sourceHash(bytes: Buffer) {
+    return createHash('sha256').update(bytes).digest('hex');
+  }
+  async function saveStory(date: string, phase: string, input: {
+    revision?: string; cards: unknown; confirmed?: Record<string, string>;
+  }) {
     const target = storyFile(date, phase);
     readEvent(date, eventsRoot);
     const cards = storyCards(input.cards, galleryImages(date));
@@ -107,15 +113,25 @@ export function createWorkspace(root: string, renderPack = createSocialPack) {
     const directory = path.join(local, 'packs', revision, date, 'instagram-story');
     const lock = reserve(target);
     try {
-      if (readStory(date, phase)?.revision !== input.revision) throw new DraftConflict('Story wurde geändert. Bitte neu laden.');
+      const previous = readStory(date, phase);
+      if (previous?.revision !== input.revision) throw new DraftConflict('Story wurde geändert. Bitte neu laden.');
       const media: string[] = [];
+      const sources: Record<string, string> = {};
       fs.mkdirSync(directory, { recursive: true });
       for (const [i, card] of cards.entries()) {
         const output = path.join(directory, String(i + 1).padStart(2, '0') + '.jpg');
-        await renderStoryCard(path.join(galleryDirectory(galleryRoot, date), card.image), output, card, i + 1);
+        // Hash and render the same bytes. A filename can be reused by an import.
+        const source = await readExportImage(path.join(galleryDirectory(galleryRoot, date), card.image));
+        const digest = sourceHash(source.image);
+        if (previous?.cards.some(old => old.image === card.image)
+          && previous.sources?.[card.image] !== digest && input.confirmed?.[card.image] !== digest) {
+          throw new DraftConflict('Bild ' + (i + 1) + ' · Motiv geändert oder ungeprüft. Bitte neu laden und das aktuelle Motiv bestätigen.');
+        }
+        sources[card.image] = digest;
+        await renderStoryCard(source, output, card, i + 1);
         media.push(path.relative(local, output));
       }
-      return writeFile(target, { revision, cards, media }, !input.revision);
+      return writeFile(target, { revision, cards, media, sources }, !input.revision);
     } catch (error) {
       fs.rmSync(path.join(local, 'packs', revision), { recursive: true, force: true });
       throw error;
@@ -127,7 +143,14 @@ export function createWorkspace(root: string, renderPack = createSocialPack) {
     const images = galleryImages(date);
     // Retrospectives must receive their own copy and media selection.
     const social = phase === 'before' ? data.social ?? {} : {};
-    return { story: readStory(date, phase), title: data.displayTitle || data.title, images, lead: social.lead || '', hashtags: social.hashtags || [], selected: social.images || [], draft: read(date, phase) };
+    const story = readStory(date, phase);
+    const changedSources: Record<string, string> = {};
+    for (const { image } of story?.cards ?? []) {
+      if (!images.includes(image)) continue;
+      const digest = sourceHash(fs.readFileSync(path.join(galleryDirectory(galleryRoot, date), image)));
+      if (story?.sources?.[image] !== digest) changedSources[image] = digest;
+    }
+    return { story, changedSources, title: data.displayTitle || data.title, images, lead: social.lead || '', hashtags: social.hashtags || [], selected: social.images || [], draft: read(date, phase) };
   }
   function existingDraft() {
     return new DraftConflict('Entwurf existiert bereits. Bearbeite ihn oder wähle die andere Phase.');

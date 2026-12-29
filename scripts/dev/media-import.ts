@@ -4,7 +4,7 @@ import { inspectConflicts, applyResolutions } from './media-conflicts.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { isEventDate } from '../../src/lib/event-date.ts';
-import { eventFilePath, galleryDirectory } from '../lib/event-files.ts';
+import { eventFilePath, galleryDirectory, galleryFiles } from '../lib/event-files.ts';
 import { isLocalRequest, readBody } from './local-request.ts';
 import type { Plugin } from 'vite';
 import { importMedia, inboxImages, mediaImportPaths, planMediaImport, previewEventGalleries, type MediaImportEntry } from '../event/media.ts';
@@ -16,6 +16,17 @@ const prefix = '/__media-import';
 const assets = new Map<string, [filename: string, type: string]>([
   [`${prefix}/page.css`, ['media-import.css', 'text/css']],
 ]);
+
+export function existingGalleryImage(root: string, target: string) {
+  const match = target.match(/^(\d{4}\/\d{2}\/\d{2})\/([^/\\]+)$/);
+  if (!match) return;
+  const date = match[1].replaceAll('/', '-');
+  if (!isEventDate(date)) return;
+  const directory = galleryDirectory(root, date);
+  if (!galleryFiles(directory).includes(match[2])) return;
+  const file = path.join(directory, match[2]);
+  if (fs.realpathSync(file) === path.join(fs.realpathSync(root), target)) return file;
+}
 
 function displayEntry({ name, target, dateSource, reason }: MediaImportEntry) {
   return { name, target, dateSource, reason };
@@ -186,8 +197,8 @@ export default function mediaImportDevPlugin(): Plugin {
             const name = new URL(req.url || '/', 'http://localhost').searchParams.get('name');
             const params = new URL(req.url || '/', 'http://localhost').searchParams;
             const target = params.get('existing');
-            const file = target && /^\d{4}\/\d{2}\/\d{2}\/\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.(jpg|png|webp)$/.test(target)
-              ? path.join(paths.galleryRoot, target)
+            const file = target !== null
+              ? existingGalleryImage(paths.galleryRoot, target)
               : inboxImages(paths.inboxDir).find(candidate => path.basename(candidate) === name);
             if (!file || !fs.lstatSync(file, { throwIfNoEntry: false })?.isFile()) return json({ error: 'Bild nicht gefunden.' }, 404);
             const extension = path.extname(file).slice(1).toLowerCase();

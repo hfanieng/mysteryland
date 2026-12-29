@@ -236,9 +236,12 @@ function setupStory(info, { date, phase }) {
   const status = $('story-state');
   panel.hidden = !info.images.length && !info.story;
   panel.open = params.get('story') === '1';
-  const outdated = !('story' in info);
+  const outdated = !('story' in info) || !info.changedSources;
   $('story-restart').hidden = !outdated;
   let saved = info.story;
+  const changedSources = info.changedSources ?? {};
+  const confirmed = {};
+  let edited = false;
   const editable = card => ({ ...card, hashtags: card.hashtags.join(' ') });
   const cards = saved?.cards.map(editable) || [];
   const blank = image => ({ image, text: '', hashtags: '' });
@@ -262,9 +265,11 @@ function setupStory(info, { date, phase }) {
 
   function preview(photo, card, index) {
     photo.hidden = !card.image;
-    const file = saved?.media?.[index];
+    const compare = changedSources[card.image] && !confirmed[card.image];
+    const savedIndex = compare ? saved?.cards.findIndex(old => old.image === card.image) : index;
+    const file = !edited || compare ? saved?.media?.[savedIndex] : undefined;
     const link = photo.nextElementSibling;
-    link.hidden = !file;
+    link.hidden = !file || edited;
     if (file) {
       photo.src = link.href = '/__social/media?file=' + encodeURIComponent(file);
       link.download = date + '-' + phase + '-story-' + String(index + 1).padStart(2, '0') + '.jpg';
@@ -275,16 +280,17 @@ function setupStory(info, { date, phase }) {
   function changed() {
     // A transfer must never replace a saved story or work in progress.
     transfer.hidden = true;
-    if (saved?.media) {
-      saved = { revision: saved.revision };
-      list.querySelectorAll('img').forEach((photo, i) => preview(photo, cards[i], i));
+    if (!edited && saved?.media) {
+      edited = true;
+      list.querySelectorAll('[data-story-preview]').forEach((photo, i) => preview(photo, cards[i], i));
     }
     status.textContent = 'Ungespeichert · Speichern erzeugt die Vorschau mit Text und Hashtags.';
   }
   function draw() {
     list.replaceChildren();
     $('story-add').disabled = cards.length >= 10 || !info.images.length;
-    $('story-save').disabled = outdated || !cards.length || !info.images.length;
+    $('story-save').disabled = outdated || !cards.length || !info.images.length
+      || cards.some(card => changedSources[card.image] && !confirmed[card.image]);
     cards.forEach((card, i) => {
       const row = el('fieldset', '', list);
       el('legend', 'Bild ' + (i + 1), row);
@@ -292,6 +298,7 @@ function setupStory(info, { date, phase }) {
       body.className = 'story-body';
       const visual = el('div', '', body);
       const photo = el('img', '', visual);
+      photo.dataset.storyPreview = '';
       photo.alt = 'Story-Motiv ' + (i + 1);
       el('a', 'JPEG herunterladen', visual);
       preview(photo, card, i);
@@ -303,8 +310,23 @@ function setupStory(info, { date, phase }) {
       select.onchange = () => {
         card.image = select.value;
         changed();
-        preview(photo, card, i);
+        draw();
       };
+      if (changedSources[card.image] && !confirmed[card.image]) {
+        el('p', 'Dieses Motiv wurde ersetzt oder ist noch nicht geprüft. Vergleiche die aktuelle Galerie mit der gespeicherten Story.', fields);
+        const current = el('img', '', fields);
+        current.alt = 'Aktuelles Galeriebild ' + (i + 1);
+        current.width = 160;
+        const accept = el('button', 'Aktuelles Motiv übernehmen', fields);
+        accept.disabled = true;
+        current.onload = () => { accept.disabled = false; };
+        current.src = '/__media-import/image?' + new URLSearchParams({ existing: date.replaceAll('-', '/') + '/' + card.image });
+        accept.onclick = () => {
+          confirmed[card.image] = changedSources[card.image];
+          changed();
+          draw();
+        };
+      }
       const text = field('Story-Text', card.text, fields);
       text.maxLength = 120;
       text.oninput = () => { card.text = text.value; changed(); };
@@ -339,9 +361,14 @@ function setupStory(info, { date, phase }) {
     status.textContent = 'JPEGs werden erzeugt …';
     try {
       saved = await request(endpoint(), {
-        action: 'story', revision: saved?.revision,
+        action: 'story', revision: saved?.revision, confirmed,
         cards: cards.map(card => ({ ...card, hashtags: card.hashtags.split(/[,\s]+/u).filter(Boolean) })),
       });
+      edited = false;
+      for (const name of Object.keys(confirmed)) {
+        delete confirmed[name];
+        delete changedSources[name];
+      }
       cards.splice(0, cards.length, ...saved.cards.map(editable));
       draw();
       transfer.hidden = true;

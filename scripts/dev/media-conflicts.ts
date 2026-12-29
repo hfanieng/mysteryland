@@ -20,6 +20,7 @@ export function inspectConflicts(plan: MediaImportEntry[], galleryRoot: string, 
   const groups = new Map<string, Conflict>();
   // Index once per affected event. The filename may have been shifted by a previous import.
   const indexes = new Map<string, { target: string; capture: string; motif?: string }[]>();
+  const byTime = new Map<string, string[]>();
   function inventory(date: string) {
     const cached = indexes.get(date);
     if (cached) return cached;
@@ -32,10 +33,17 @@ export function inspectConflicts(plan: MediaImportEntry[], galleryRoot: string, 
         return { target: date.replaceAll('-', '/') + '/' + name,
           capture: timestamp(metadata?.capturedAt), motif: metadata?.motif };
       });
+    for (const image of images) {
+      const key = sidecar(image.target);
+      const names = byTime.get(key) ?? [];
+      names.push(image.target);
+      byTime.set(key, names);
+    }
     indexes.set(date, images);
     return images;
   }
-  const reserved = new Set(plan.map(entry => entry.target));
+  // The numeric stem also owns the optional Markdown sidecar, regardless of image format.
+  const reserved = new Set(plan.flatMap(entry => entry.target ? [sidecar(entry.target)] : []));
   const hashes = new Map<string, string | undefined>();
   for (const entry of plan) {
     const { target, event: { date } } = entry;
@@ -43,6 +51,7 @@ export function inspectConflicts(plan: MediaImportEntry[], galleryRoot: string, 
     const file = path.join(galleryRoot, target);
     let group = groups.get(target);
     if (!group) {
+      inventory(date);
       const digest = fingerprint(file);
       group = { existing: !!digest, slots: digest ? [target] : [], replacements: [] };
       groups.set(target, group);
@@ -62,9 +71,24 @@ export function inspectConflicts(plan: MediaImportEntry[], galleryRoot: string, 
       const iso = next.toISOString();
       if (!iso.startsWith(sortingDay)) break;
       const slot = target.replace(/_\d\d-\d\d-\d\d\./, '_' + iso.slice(11, 19).replaceAll(':', '-') + '.');
+      const occupants = byTime.get(sidecar(slot)) ?? [];
+      if (occupants.length) {
+        if (!group.existing) continue;
+        // Ambiguous shared sidecars must never be reassigned automatically.
+        if (occupants.length > 1) break;
+        const occupied = occupants[0];
+        const dest = path.join(galleryRoot, occupied);
+        // A later original must move with the queue, not be overtaken by an earlier one.
+        (group.occupied ??= []).push(occupied);
+        if (!hashes.has(dest)) {
+          hashes.set(dest, fingerprint(dest));
+          hashes.set(sidecar(dest), fingerprint(sidecar(dest)));
+        }
+        continue;
+      }
       const dest = path.join(galleryRoot, slot);
-      if (reserved.has(slot) || fs.existsSync(dest) || fs.existsSync(sidecar(dest))) continue;
-      reserved.add(slot);
+      if (reserved.has(sidecar(slot)) || fs.existsSync(dest) || fs.existsSync(sidecar(dest))) continue;
+      reserved.add(sidecar(slot));
       group.slots.push(slot);
       break;
     }
@@ -117,7 +141,8 @@ export function applyResolutions(state: ReturnType<typeof inspectConflicts>, dat
     });
   }
   try {
-    for (const step of steps) {
+    // Free later destinations first. Each MDX path is rewritten exactly once.
+    for (const step of [...steps].reverse()) {
       if (step.action !== 'keep' && step.action !== 'replace') continue;
       if (step.action === 'keep' && step.target === step.original) continue;
       const old = absolute(step.original);

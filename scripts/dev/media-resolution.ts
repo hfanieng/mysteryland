@@ -2,6 +2,7 @@ export interface Conflict {
   existing: boolean;
   replacements: { target: string; motif?: string }[];
   slots: string[];
+  occupied?: string[];
 }
 
 interface Candidate {
@@ -35,20 +36,41 @@ export function resolveConflicts(files: Candidate[], decisions: Decision[]) {
     group.push(decision);
     groups.set(original, group);
   }
+  // The server provides both the free seconds and all originals in between.
+  // Merge overlapping ranges so each original participates exactly once.
+  const available = new Set<string>();
+  const originals = new Set<string>();
+  for (const original of groups.keys()) {
+    const conflict = files.find(file => file.target === original && file.conflict)?.conflict;
+    if (!conflict || conflict.existing) originals.add(original);
+    for (const target of conflict?.slots ?? [original]) available.add(target);
+    for (const target of conflict?.occupied ?? []) {
+      originals.add(target);
+      available.add(target);
+    }
+  }
+
+  for (const original of originals) if (!groups.has(original)) groups.set(original, []);
   const steps: Step[] = [];
-  for (const [original, group] of groups) {
-    // A shifted image may have no inbox file at its own sorting time.
-    const { slots, existing } = files.find(file => file.target === original && file.conflict)?.conflict
-      ?? { slots: [original], existing: true };
+  const slots = [...available].sort();
+  for (const original of [...groups.keys()].sort()) {
+    const group = groups.get(original)!;
     const replacements = group.filter(item => item.action === 'replace');
     if (replacements.length > 1) throw new Error('Pro Bestandsbild ist nur eine neue Version möglich.');
-    const ordered = [
+    const ordered: Pick<Step, 'name' | 'action'>[] = [
       ...group.filter(item => item.action === 'before'),
-      ...(existing ? [replacements[0] ?? { name: 'Bestand', action: 'keep' as const }] : []),
+      ...(originals.has(original) ? [replacements[0] ?? { name: 'Bestand', action: 'keep' as const }] : []),
       ...group.filter(item => item.action === 'after'),
     ];
-    if (ordered.length > slots.length) throw new Error('Keine freie Sortierzeit mehr an diesem Tag.');
-    ordered.forEach(({ name, action }, index) => steps.push({ name, action, original, target: slots[index] }));
+    const day = original.split('_')[0];
+    const extension = original.slice(original.lastIndexOf('.'));
+    for (const { name, action } of ordered) {
+      const index = slots.findIndex(slot => slot >= original && slot.startsWith(day + '_'));
+      if (index < 0) throw new Error('Keine freie Sortierzeit mehr an diesem Tag.');
+      const [slot] = slots.splice(index, 1);
+      const target = slot.slice(0, slot.lastIndexOf('.')) + extension;
+      if (action !== 'keep' || target !== original || group.length) steps.push({ name, action, original, target });
+    }
   }
   return steps.sort((a, b) => a.target.localeCompare(b.target));
 }

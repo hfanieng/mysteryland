@@ -77,12 +77,30 @@ test('Fehler beim Einfügen stellt Galerie, Begleitdatei und Inbox wieder her', 
   assert.equal(fs.readdirSync(inboxDir).length, 3);
 });
 
-test('Freie Folgezeit überspringt belegte Sekunden und behält Bestand ohne Ersetzungsentscheidung', t => {
+test('Davor verschiebt die ganze Folge samt Verweisen und Begleitdateien ohne Überholen', t => {
+  const { inspect, first, second, mdx, inboxDir } = fixture(t);
+  fs.writeFileSync(second, 'Zweites Bild');
+  fs.writeFileSync(second.replace('.jpg', '.md'), path.basename(second));
+  fs.appendFileSync(mdx, "\nimport next from '../../../gallery/" + shifted + "';");
+  const third = second.replace('01.jpg', '02.jpg');
+  const state = inspect();
+  const steps = resolveConflicts(state.files, [decisions[2]]);
+  assert.deepEqual(steps.map(step => step.target), [midnight, shifted, shifted.replace('01.jpg', '02.jpg')]);
+  applyResolutions(state, date, [decisions[2]], path.join(inboxDir, '../backup'));
+  assert.deepEqual([first, second, third].map(f => fs.readFileSync(f, 'utf8')), [poster, 'Alte Einladung', 'Zweites Bild']);
+  assert.match(fs.readFileSync(mdx, 'utf8'), /invitation .*00-00-01.jpg';\nimport next .*00-00-02.jpg/);
+  assert.match(fs.readFileSync(second.replace('.jpg', '.md'), 'utf8'), /00-00-01.jpg/);
+  assert.equal(fs.readFileSync(third.replace('.jpg', '.md'), 'utf8'), path.basename(third));
+});
+
+test('Danach bleibt vor dem nächsten Bestandsbild, Änderungen daran entwerten die Vorschau', t => {
   const { inspect, second } = fixture(t);
-  fs.writeFileSync(second, 'belegt');
-  const steps = resolveConflicts(inspect().files, [decisions[2]]);
-  assert.equal(steps[1].action, 'keep');
-  assert.ok(steps[1].target.endsWith('00-00-02.jpg'));
+  fs.writeFileSync(second, 'Zweites Bild');
+  const state = inspect();
+  const steps = resolveConflicts(state.files, [{ name: poster, action: 'after' }]);
+  assert.deepEqual(steps.map(step => step.action), ['keep', 'after', 'keep']);
+  fs.writeFileSync(second, 'Neues Bild');
+  assert.notEqual(inspect().revision, state.revision);
 });
 
 test('Gleiche Aufnahmezeit: nur das ausdrücklich gewählte, verschobene Motiv ersetzen', async t => {
@@ -114,4 +132,15 @@ test('Gleiche Aufnahmezeit: nur das ausdrücklich gewählte, verschobene Motiv e
   assert.deepEqual(fs.readFileSync(path.join(backup, path.basename(second))), old);
   assert.deepEqual(fs.readFileSync(mdx), report);
   assert.ok(fs.existsSync(path.join(inboxDir, poster)));
+});
+
+test('Einfügen erhält auch die Reihenfolge und Dateitypen bei JPG vor PNG', t => {
+  const { inspect, second, inboxDir, first } = fixture(t);
+  const png = second.replace('.jpg', '.png');
+  fs.writeFileSync(png, 'PNG');
+  applyResolutions(inspect(), date, [decisions[2]], path.join(inboxDir, '../backup'));
+  assert.equal(fs.readFileSync(first, 'utf8'), poster);
+  assert.equal(fs.readFileSync(second, 'utf8'), 'Alte Einladung');
+  assert.equal(fs.readFileSync(png.replace('01.png', '02.png'), 'utf8'), 'PNG');
+  assert.equal(fs.existsSync(png), false);
 });

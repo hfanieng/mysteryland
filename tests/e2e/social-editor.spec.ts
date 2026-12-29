@@ -2,7 +2,7 @@ import { test, expect, type Page, type Route } from '@playwright/test';
 
 const first = '2026-07-17';
 const second = '2026-07-25';
-const info = { lead: '', hashtags: [], images: [], selected: [], draft: null };
+const info = { lead: '', hashtags: [], images: [], selected: [], draft: null, changedSources: {} };
 
 async function openEditor(page: Page, handleDraft: (route: Route) => Promise<void>) {
   // Exercise the shipped console without touching the user's drafts or media.
@@ -137,4 +137,43 @@ test('R체ckblick verlangt eine bewusste Auswahl bei mehr als zehn Fotos und sch�
   await page.locator('#recap-clear').click();
   await expect(page.getByLabel('Story-Text')).toHaveValue('Meine Zugabe');
   await expect(page.locator('#generate')).toBeDisabled();
+});
+
+test('Story beh채lt das gespeicherte JPEG bis zum ausdr체cklichen Motivwechsel', async ({ page }) => {
+  const story = { cards: [{ image: 'a.jpg', text: 'Plakat', hashtags: [] }], revision: '1', media: ['alt.jpg'] };
+  const writes: unknown[] = [];
+  await page.route('**/__media-import/image?*', route => route.fulfill({
+    contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"></svg>',
+  }));
+  await openEditor(page, async route => {
+    if (route.request().method() === 'GET') return route.fulfill({
+      json: { ...info, images: ['a.jpg'], story, changedSources: { 'a.jpg': 'neu' } },
+    });
+    writes.push(route.request().postDataJSON().confirmed);
+    await route.fulfill({ json: { ...story, revision: '2', media: ['neu.jpg'] } });
+  });
+  const panel = page.locator('#story');
+  await panel.locator('summary').click();
+  const save = panel.locator('#story-save');
+  await expect(save).toBeDisabled();
+  await expect(panel.getByText('JPEG herunterladen')).toHaveAttribute('href', '/__social/media?file=alt.jpg');
+  await panel.getByLabel('Story-Text').fill('Neuer Text');
+  await expect(save).toBeDisabled();
+  await panel.getByText('Aktuelles Motiv 체bernehmen').click();
+  await expect(save).toBeEnabled();
+  expect(writes).toEqual([]);
+  await save.click();
+  await expect(panel.getByText('JPEG herunterladen')).toHaveAttribute('href', '/__social/media?file=neu.jpg');
+  expect(writes).toEqual([{ 'a.jpg': 'neu' }]);
+});
+
+test('Alte Middleware ohne Bildpr체fung darf gespeicherte Storys nicht 체berschreiben', async ({ page }) => {
+  await openEditor(page, route => route.fulfill({ json: {
+    ...info, changedSources: undefined, images: ['a.jpg'],
+    story: { cards: [{ image: 'a.jpg', text: 'Plakat', hashtags: [] }], revision: '1', media: ['alt.jpg'] },
+  } }));
+  const panel = page.locator('#story');
+  await panel.locator('summary').click();
+  await expect(panel.locator('#story-restart')).toBeVisible();
+  await expect(panel.locator('#story-save')).toBeDisabled();
 });

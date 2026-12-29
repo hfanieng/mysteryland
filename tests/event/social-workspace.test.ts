@@ -195,3 +195,37 @@ test('story exports stay separate from feed and reject stale edits and invalid c
   assert.deepEqual(workspace.detail(date, 'before').story, next);
   assert.equal(workspace.read(date, 'before')?.revision, feed.revision);
 });
+
+test('Story schützt gespeicherte Motive bei gleichem Dateinamen und prüft die explizite Bestätigung', async t => {
+  const { root, workspace } = await workspaceFixture(t);
+  const date = '2027-02-21';
+  const cards = [{ image: 'ticket.jpg', text: 'Plakat', hashtags: [] }];
+  const first = await workspace.saveStory(date, 'before', { cards });
+  const source = path.join(root, 'src/content/gallery/2027/02/21/ticket.jpg');
+  const replace = (background: string) => sharp({ create: { width: 8, height: 8, channels: 3, background } }).jpeg().toFile(source);
+  const save = (confirmed?: Record<string, string>) =>
+    workspace.saveStory(date, 'before', { cards, revision: first.revision, confirmed });
+  await replace('red');
+  await assert.rejects(save(), DraftConflict);
+  const changed = workspace.detail(date, 'before').changedSources;
+  assert.ok(changed['ticket.jpg']);
+  await replace('blue');
+  await assert.rejects(save(changed), DraftConflict);
+  assert.deepEqual(workspace.detail(date, 'before').story, first);
+  const next = await save(workspace.detail(date, 'before').changedSources);
+  assert.notEqual(next.revision, first.revision);
+  assert.deepEqual(workspace.detail(date, 'before').changedSources, {});
+});
+
+test('Story ohne bisherige Prüfsumme benötigt eine einmalige Motivbestätigung', async t => {
+  const { root, workspace } = await workspaceFixture(t);
+  const date = '2027-02-21';
+  const cards = [{ image: 'ticket.jpg', text: 'Ticket', hashtags: [] }];
+  const first = await workspace.saveStory(date, 'before', { cards });
+  fs.writeFileSync(path.join(root, '.social', date, 'story-before.json'), JSON.stringify({ ...first, sources: undefined }));
+  const input = { revision: first.revision, cards };
+  await assert.rejects(workspace.saveStory(date, 'before', input), DraftConflict);
+  const confirmed = workspace.detail(date, 'before').changedSources;
+  await workspace.saveStory(date, 'before', { ...input, confirmed });
+  assert.deepEqual(workspace.detail(date, 'before').changedSources, {});
+});

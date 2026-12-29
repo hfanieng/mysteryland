@@ -196,3 +196,23 @@ test('vorhandene Galerieüberschrift und optionalen Import beim ersten Abgleich 
     assert.equal(syncEventGallery(date, { ...paths, write: false }).changed, false);
   }
 });
+
+test('Mehrzeiliges Galeriemotiv mit verschachtelter Bildunterschrift bleibt unverändert', t => {
+  const paths = fixture(t);
+  const item = [
+    '        {',
+    '            src: img1730,',
+    "            alt: 'Ticket mit } und Komma,',",
+    "            captionParts: [{ icon: 'lucide:calendar', value: '17.07.2026' }],",
+    '        },',
+  ].join('\r\n');
+  const original = fs.readFileSync(paths.eventFile, 'utf8').replace(/\n/g, '\r\n')
+    .replace(/ +\{ src: img1730,.*\},/, item);
+  fs.writeFileSync(paths.eventFile, original);
+  const preview = syncEventGallery('2026-07-17', { ...paths, write: false });
+  assert.equal(preview.items[0].alt, 'Ticket mit } und Komma,');
+  assert.equal(fs.readFileSync(paths.eventFile, 'utf8'), original);
+  syncEventGallery('2026-07-17', { ...paths, expectedRevision: preview.revision });
+  assert.ok(fs.readFileSync(paths.eventFile, 'utf8').includes(item));
+  assert.equal(syncEventGallery('2026-07-17', { ...paths, write: false }).changed, false);
+});

@@ -315,7 +315,7 @@ test('Rückblick schlägt nur erfolgreich importierte Fotos unter dem endgültig
     check: { status: 'passed' }, remote: { status: 'matching' }, confirmedAt: imported ? '2026-12-25T22:00:00Z' : undefined,
   } }));
   await page.context().route('**/__social/draft?*', route => route.fulfill({ json: {
-    images, draft: null, story: null, lead: '', hashtags: [], selected: [],
+    images, draft: null, story: null, changedSources: {}, lead: '', hashtags: [], selected: [],
   } }));
   await page.context().route('**/__media-import/gallery?*', route => route.fulfill({ json: {
     changed: false, items: images.map((filename, i) => ({ filename, alt: ['Plakat', 'Ticket', 'Konzertfoto'][i] })),

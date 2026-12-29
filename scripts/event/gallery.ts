@@ -2,6 +2,7 @@
 import { eventFilePath, imagePattern, galleryDirectory, galleryFiles } from '../lib/event-files.ts';
 import { isEventDate } from '../../src/lib/event-date.ts';
 import fs from 'node:fs';
+import ts from 'typescript';
 import { createHash } from 'node:crypto';
 import { readGalleryMetadata } from '../../src/lib/photo-credit.ts';
 import path from 'node:path';
@@ -45,6 +46,31 @@ function galleryItem(variable: string, filename: string, title: string, motif?: 
   const label = time || 'Konzertfoto';
   const alt = time ? `${title} live um ${time} Uhr` : `${title} live`;
   return `        { src: ${variable}, alt: '${escapeSingleQuoted(alt)}', title: '${label}' },`;
+}
+
+// Parse just the array, never evaluate MDX. Keep the original text of each object,
+// including nested caption parts, quoted punctuation and the file's line endings.
+function galleryEntries(body: string, eventFile: string) {
+  const entries = new Map<string, string>();
+  if (!body.trim()) return entries;
+  const source = ts.createSourceFile('gallery.js', '[' + body + ']', ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+  const statement = source.statements[0];
+  const invalid = () => new Error('Cannot safely synchronize gallery entry in ' + eventFile);
+  if (source.statements.length !== 1 || !ts.isExpressionStatement(statement)
+    || !ts.isArrayLiteralExpression(statement.expression)) throw invalid();
+  let end = 1;
+  for (const element of statement.expression.elements) {
+    if (!ts.isObjectLiteralExpression(element)) throw invalid();
+    const prefix = source.text.slice(end, element.getStart(source));
+    const text = element.getText(source);
+    const variable = text.match(/^\{\s*src:\s*([A-Za-z_$][\w$]*)(?=\s*[,}])/)?.[1];
+    if (!variable || entries.has(variable) || !text.endsWith('}')
+      || !(entries.size ? /^\s*,\s*$/ : /^\s*$/).test(prefix)) throw invalid();
+    entries.set(variable, (prefix.match(/[ \t]*$/)?.[0] ?? '') + text + ',');
+    end = element.end;
+  }
+  if (!/^\s*,?\s*\]$/.test(source.text.slice(end))) throw invalid();
+  return entries;
 }
 
 export function syncEventGallery(eventDate: string, options: { galleryRoot?: string; eventsRoot?: string; write?: boolean; expectedRevision?: string } = {}) {
@@ -104,15 +130,7 @@ export function syncEventGallery(eventDate: string, options: { galleryRoot?: str
     if (eventImage) variableByFilename.set(source.slice(directory.length), variable);
   }
 
-  const existingItems = new Map<string, string>();
-  for (const line of body.split(/\r?\n/)) {
-    if (!line.trim()) continue;
-    const item = line.match(/^\s*\{\s*src:\s*([A-Za-z_$][\w$]*)(?=\s*[,}]).*\},?\s*$/);
-    if (!item || existingItems.has(item[1])) {
-      throw new Error(`Cannot safely synchronize gallery entry in ${eventFile}: ${line.trim()}`);
-    }
-    existingItems.set(item[1], line.trimEnd().endsWith(',') ? line : line + ',');
-  }
+  const existingItems = galleryEntries(body, eventFile);
 
   const data = parseFrontmatter(original, eventFile)?.data;
   const title = data?.displayTitle || data?.title || 'Konzert';

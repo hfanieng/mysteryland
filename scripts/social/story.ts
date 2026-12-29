@@ -1,5 +1,5 @@
 import sharp from 'sharp';
-import { readExportImage, writeJpeg } from '../lib/image-export.ts';
+import { type readExportImage, writeJpeg } from '../lib/image-export.ts';
 
 export interface StoryCard {
   image: string;
@@ -11,6 +11,7 @@ export interface Story {
   revision: string;
   cards: StoryCard[];
   media: string[];
+  sources?: Record<string, string>;
 }
 
 export function storyCards(input: unknown, images: string[]): StoryCard[] {
@@ -45,8 +46,8 @@ async function label(value: string, center: number, tag: boolean, number: number
   return { input, top: center - Math.floor(height / 2), left: 540 - Math.floor(width / 2) };
 }
 
-export async function renderStoryCard(source: string, target: string, card: StoryCard, number: number) {
-  const { image, xmp } = await readExportImage(source);
+export async function renderStoryCard(source: Awaited<ReturnType<typeof readExportImage>>, target: string, card: StoryCard, number: number) {
+  const { image, xmp } = source;
   const title = await label(card.text, 306, false, number);
   const tags = card.hashtags.length ? [await label(card.hashtags.join(' '), 1572, true, number)] : [];
   const photo = await sharp(image).rotate().resize(1000, 1060, { fit: 'inside' }).png().toBuffer({ resolveWithObject: true });

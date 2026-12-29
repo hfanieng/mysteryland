@@ -1,7 +1,7 @@
 import { syncEventGallery } from '../../scripts/event/gallery.ts';
 import { inspectConflicts } from '../../scripts/dev/media-conflicts.ts';
 import { nextEventDay } from '../../src/lib/event-date.ts';
-import { selectedMedia } from '../../scripts/dev/media-import.ts';
+import { existingGalleryImage, selectedMedia } from '../../scripts/dev/media-import.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -242,4 +242,21 @@ test('Mind2Mode: Folgetag nur auf Wunsch, mit Originaldatum und zeitlicher Reihe
   assert.equal(conflict.replacements[0].target, conflict.slots[0]);
   assert.equal(nextEventDay('2018-12-31'), '2019-01-01');
   assert.equal(nextEventDay('2024-02-29'), '2024-03-01');
+});
+
+test('Galerievorschau akzeptiert vorhandene Bildnamen und begrenzt den Zugriff auf das Eventverzeichnis', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'preview-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const folder = '2027/02/21/';
+  fs.mkdirSync(path.join(root, folder), { recursive: true });
+  for (const name of ['thundermother-mothers-of-thunder-tour-2027.jpg', '2027-02-21 17-30-02.JPG', '2027-02-21_23-00-00-2.jpeg', '2027-02-22_00-05-00.webp']) {
+    const file = path.join(root, folder, name);
+    fs.writeFileSync(file, 'image');
+    assert.equal(existingGalleryImage(root, folder + name), file);
+  }
+  fs.writeFileSync(path.join(root, folder, 'note.md'), 'text');
+  fs.symlinkSync('note.md', path.join(root, folder, 'link.jpg'));
+  for (const name of ['note.md', 'link.jpg', 'missing.jpg', '../21/link.jpg', 'a/b.jpg', '..\\file.jpg']) {
+    assert.equal(existingGalleryImage(root, folder + name), undefined);
+  }
 });
