@@ -1,3 +1,5 @@
+import { readExportImage } from '../lib/image-export.ts';
+import { renderStoryCard, storyCards, type Story } from './story.ts';
 import type { Throwback } from './throwback.ts';
 import { galleryDirectory, galleryFiles } from '../lib/event-files.ts';
 import { isEventDate } from '../../src/lib/event-date.ts';
@@ -39,7 +41,9 @@ export function createWorkspace(root: string, renderPack = createSocialPack) {
     return fs.existsSync(target) ? JSON.parse(fs.readFileSync(target, 'utf8')) : null;
   }
   function write(draft: Draft, create = false) {
-    const target = file(draft.date, draft.phase);
+    return writeFile(file(draft.date, draft.phase), draft, create);
+  }
+  function writeFile<T extends { revision: string }>(target: string, draft: T, create: boolean) {
     fs.mkdirSync(path.dirname(target), { recursive: true });
     const temporary = `${target}.${draft.revision}.tmp`;
     fs.writeFileSync(temporary, JSON.stringify(draft, null, 2), { flag: 'wx' });
@@ -73,23 +77,7 @@ export function createWorkspace(root: string, renderPack = createSocialPack) {
   function galleryImages(date: string) {
     return galleryFiles(galleryDirectory(galleryRoot, date));
   }
-  function detail(date: string, phase: string) {
-    validateKey(date, phase);
-    const { data } = readEvent(date, eventsRoot);
-    const images = galleryImages(date);
-    // Retrospectives must receive their own copy and media selection.
-    const social = phase === 'before' ? data.social ?? {} : {};
-    return { title: data.displayTitle || data.title, images, lead: social.lead || '', hashtags: social.hashtags || [], selected: social.images || [], draft: read(date, phase) };
-  }
-  function existingDraft() {
-    return new DraftConflict('Entwurf existiert bereits. Bearbeite ihn oder wähle die andere Phase.');
-  }
-  async function generate(date: string, phase: string, input: GenerateInput) {
-    const target = file(date, phase);
-    if (typeof input.lead !== 'string' || !input.lead.trim()) throw new Error('Bitte einen eigenen Beitragstext eingeben.');
-    const images = galleryImages(date);
-    if (!Array.isArray(input.images) || !input.images.length || input.images.some(name => !images.includes(name))) throw new Error('Bitte vorhandene Galeriebilder auswählen.');
-    const outboxRoot = path.join(local, 'packs', randomUUID());
+  function reserve(target: string) {
     fs.mkdirSync(path.dirname(target), { recursive: true });
     // Keep the file: the open transaction owns the lock, even across workspace instances.
     const reservation = new DatabaseSync(target + '.sqlite', { timeout: 0 });
@@ -102,6 +90,78 @@ export function createWorkspace(root: string, renderPack = createSocialPack) {
       }
       throw error;
     }
+    return reservation;
+  }
+  function storyFile(date: string, phase: string) {
+    validateKey(date, phase);
+    return path.join(local, date, 'story-' + phase + '.json');
+  }
+  function readStory(date: string, phase: string): Story | null {
+    const target = storyFile(date, phase);
+    return fs.existsSync(target) ? JSON.parse(fs.readFileSync(target, 'utf8')) : null;
+  }
+  function sourceHash(bytes: Buffer) {
+    return createHash('sha256').update(bytes).digest('hex');
+  }
+  async function saveStory(date: string, phase: string, input: {
+    revision?: string; cards: unknown; confirmed?: Record<string, string>;
+  }) {
+    const target = storyFile(date, phase);
+    readEvent(date, eventsRoot);
+    const cards = storyCards(input.cards, galleryImages(date));
+    const revision = randomUUID();
+    const directory = path.join(local, 'packs', revision, date, 'instagram-story');
+    const lock = reserve(target);
+    try {
+      const previous = readStory(date, phase);
+      if (previous?.revision !== input.revision) throw new DraftConflict('Story wurde geändert. Bitte neu laden.');
+      const media: string[] = [];
+      const sources: Record<string, string> = {};
+      fs.mkdirSync(directory, { recursive: true });
+      for (const [i, card] of cards.entries()) {
+        const output = path.join(directory, String(i + 1).padStart(2, '0') + '.jpg');
+        // Hash and render the same bytes. A filename can be reused by an import.
+        const source = await readExportImage(path.join(galleryDirectory(galleryRoot, date), card.image));
+        const digest = sourceHash(source.image);
+        if (previous?.cards.some(old => old.image === card.image)
+          && previous.sources?.[card.image] !== digest && input.confirmed?.[card.image] !== digest) {
+          throw new DraftConflict('Bild ' + (i + 1) + ' · Motiv geändert oder ungeprüft. Bitte neu laden und das aktuelle Motiv bestätigen.');
+        }
+        sources[card.image] = digest;
+        await renderStoryCard(source, output, card, i + 1);
+        media.push(path.relative(local, output));
+      }
+      return writeFile(target, { revision, cards, media, sources }, !input.revision);
+    } catch (error) {
+      fs.rmSync(path.join(local, 'packs', revision), { recursive: true, force: true });
+      throw error;
+    } finally { lock.close(); }
+  }
+  function detail(date: string, phase: string) {
+    validateKey(date, phase);
+    const { data } = readEvent(date, eventsRoot);
+    const images = galleryImages(date);
+    // Retrospectives must receive their own copy and media selection.
+    const social = phase === 'before' ? data.social ?? {} : {};
+    const story = readStory(date, phase);
+    const changedSources: Record<string, string> = {};
+    for (const { image } of story?.cards ?? []) {
+      if (!images.includes(image)) continue;
+      const digest = sourceHash(fs.readFileSync(path.join(galleryDirectory(galleryRoot, date), image)));
+      if (story?.sources?.[image] !== digest) changedSources[image] = digest;
+    }
+    return { story, changedSources, title: data.displayTitle || data.title, images, lead: social.lead || '', hashtags: social.hashtags || [], selected: social.images || [], draft: read(date, phase) };
+  }
+  function existingDraft() {
+    return new DraftConflict('Entwurf existiert bereits. Bearbeite ihn oder wähle die andere Phase.');
+  }
+  async function generate(date: string, phase: string, input: GenerateInput) {
+    const target = file(date, phase);
+    if (typeof input.lead !== 'string' || !input.lead.trim()) throw new Error('Bitte einen eigenen Beitragstext eingeben.');
+    const images = galleryImages(date);
+    if (!Array.isArray(input.images) || !input.images.length || input.images.some(name => !images.includes(name))) throw new Error('Bitte vorhandene Galeriebilder auswählen.');
+    const outboxRoot = path.join(local, 'packs', randomUUID());
+    const reservation = reserve(target);
     try {
       if (fs.existsSync(target)) throw existingDraft();
       const result = await renderPack(date, {
@@ -135,5 +195,5 @@ export function createWorkspace(root: string, renderPack = createSocialPack) {
     draft.revision = randomUUID();
     return write(draft);
   }
-  return { list, detail, generate, mutate, mediaPath, read };
+  return { list, detail, generate, mutate, mediaPath, read, saveStory };
 }

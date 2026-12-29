@@ -1,52 +1,78 @@
 ---
-title: "Herbert Grönemeyer live in Köln, Lanxess-Arena - 15. November 2002"
+title: "Herbert Grönemeyer live in Köln, Kölnarena - 15. November 2002"
 sidebar:
   label: "Herbert Grönemeyer"
 displayTitle: "Herbert Grönemeyer"
-subtitle: "Lanxess-Arena · Köln · 15. November 2002"
-description: "Eventbericht über das Konzert von Herbert Grönemeyer auf der Mensch Tour 2002/2003 in der Lanxess-Arena Köln am 15. November 2002."
-tour: "Mensch Tour 2002/2003"
+description: "Herbert Grönemeyer am 15. November 2002 in der Kölnarena. Ticket, überlieferte Songs und Konzertbericht zur Tour Das Beste von Gestern bis Mensch."
+tour: "Das Beste von Gestern bis Mensch"
 artist: ["Herbert Grönemeyer"]
 category: "Konzert"
 ticketCategory: "Stehplatz Innenraum"
-support: ""
+organizer: ["Marek Lieberberg", "Dirk Becker Entertainment GmbH"]
 status: "completed"
 pubDate: 2002-11-15
+startTime: "20:00"
 country: "Deutschland"
 city: "Köln"
-venue: "Lanxess-Arena"
+venue: "Kölnarena"
 price: 30.40
 asin: ["B07BLJ4M92", "3956145291"]
 ogImage: "/og/events/2002/2002-11-15.jpg"
 canonicalUrl: "/events/2002/2002-11-15/"
-tags: ["€30.40", "2002", "DBE Köln", "Deutschland", "Herbert Grönemeyer", "Köln", "Lanxess-Arena", "Marek Lieberberg", "Mensch Tour 2002/2003", "Mensch", "B07BLJ4M92", "3956145291", "Konzert"]
+tags: ["2002", "Das Beste von Gestern bis Mensch", "DBE Köln", "Deutschland", "Herbert Grönemeyer", "Köln", "Kölnarena", "Lanxess-Arena", "Marek Lieberberg", "Mensch Tour 2002/2003", "Mensch", "Konzert"]
 ---
+
 import { Image } from 'astro:assets';
-import { Card, CardGrid } from '@astrojs/starlight/components';
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
 import albumB07BLJ4M92 from '../../../gallery/cover/B07BLJ4M92.jpg';
-import album3956145291 from '../../../gallery/cover/3956145291.jpg';
+import book3956145291 from '../../../gallery/cover/3956145291.jpg';
 import img200000 from '../../../gallery/2002/11/15/2002-11-15_20-00-00.jpg';
+
+export const ticketCaption = [
+    { icon: 'lucide:ticket', label: 'Preis laut Ticket', value: '30,40 €' },
+    { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '20:00' },
+];
 
 <EventFacts />
 
-Am 15. November 2002 spielte **Herbert Grönemeyer** auf der **Mensch Tour 2002/2003** in der Lanxess-Arena in Köln.
-Der Abend gehört in die Phase des Albums **Mensch**, das 2002 eine zentrale Rolle in seiner Live-Geschichte spielte.
+Am 15. November 2002 spielte **Herbert Grönemeyer** mit seiner Tour **Das Beste von Gestern bis Mensch** in der **Kölnarena**.
+Zwei Laufstege führten von der Bühne ins Publikum. Bei „Flugzeuge im Bauch“ flogen Papierflieger durch die Halle.
 
 ## Galerie
 
 <Gallery
     images={[
-        { src: img200000, alt: "Ticket Herbert Grönemeyer auf der Mensch Tour in der Lanxess-Arena Köln", title: "Ticket" },
+        { src: img200000, alt: 'Ticket für Herbert Grönemeyer am 15. November 2002 in der Kölnarena', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
     ]}
 />
 
 ## Setlist
 
-TBA
+<Card title="Herbert Grönemeyer" icon="list-format">
+    Der [Konzertbericht](#konzertbericht) nennt diese Songs. Die Liste ist unvollständig und alphabetisch sortiert.
 
-## Album
+    <ul>
+        <li>Alkohol</li>
+        <li>Bochum</li>
+        <li>Fanatisch</li>
+        <li>Flugzeuge im Bauch</li>
+        <li>Halt mich</li>
+        <li>Ich dreh mich um dich</li>
+        <li>Land unter</li>
+        <li>Mambo</li>
+        <li>Männer</li>
+        <li>Moccaaugen</li>
+        <li>Neue Welt</li>
+        <li>Selbstmitleid</li>
+        <li>Was soll das</li>
+    </ul>
+</Card>
+
+## Album und Buch
+
+Das Album **[Mensch](https://www.groenemeyer.de/mensch/)** erschien 2002. In **Zu Mensch** blickt Arezu Weitholz auf die Entstehung des Albums zurück.
 
 <CardGrid>
     <Card title="Mensch (Remastered)" icon="seti:audio">
@@ -54,9 +80,17 @@ TBA
             <Image src={albumB07BLJ4M92} alt="Herbert Grönemeyer - Mensch (Remastered)" width={300} height={300} />
         </a>
     </Card>
-    <Card title="Zu Mensch" icon="open-book">
+    <Card title="Arezu Weitholz – Zu Mensch" icon="open-book">
         <a href="https://www.amazon.de/dp/3956145291?tag=mysteryland-21" target="_blank" rel="noopener noreferrer">
-            <Image src={album3956145291} alt="Zu Mensch - Skizzen und Blicke zurück auf Herbert Grönemeyers Album Mensch" width={300} height={300} />
+            <Image src={book3956145291} alt="Zu Mensch - Skizzen und Blicke zurück auf Herbert Grönemeyers Album Mensch" width={300} height={300} />
         </a>
     </Card>
 </CardGrid>
+
+## Konzertbericht
+
+<LinkCard
+    title="Peter Kalender · Herbert Grönemeyer in der Kölnarena"
+    description="Ein Fan berichtet vom 15. November 2002, seinem Platz am rechten Laufsteg und den vier Zugaben."
+    href="http://www.purpledragon.de/Konzerte/Berichte/Groenemeyer_2002.html"
+/>

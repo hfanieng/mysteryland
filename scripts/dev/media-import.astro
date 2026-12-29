@@ -1,4 +1,7 @@
 ---
+import EditDialog from '@hfanieng/ui/edit-dialog';
+import ActionButton from '@hfanieng/ui/action-button';
+import SearchableSelectEnhancement from '@hfanieng/ui/searchable-select-enhancement';
 import InternalHeader from './InternalHeader.astro';
 ---
 <!doctype html>
@@ -14,21 +17,120 @@ import InternalHeader from './InternalHeader.astro';
     <InternalHeader title="Bildimport" />
     <main>
       <header>
-        <p>Lege JPG-, PNG- oder WebP-Dateien in <code>src/content/gallery/inbox/</code> ab. Prüfe die Zielpfade und verschiebe die Bilder anschließend in die datierten Galerieordner.</p>
+        <h2>1. Aus Apple Fotos exportieren</h2>
+        <p>Wähle die bearbeiteten Bilder in Fotos aus. Exportiere sie über „Ablage → Exportieren“ als JPEG oder PNG mit Titel, Schlagwörtern und Beschreibung nach <code>src/content/gallery/inbox/</code>. Aktualisiere danach die Vorschau.</p>
+        <h2><label for="event">2. Event und Bilder auswählen</label></h2>
+        <div class="ui-controls">
+          <SearchableSelectEnhancement />
+          <select id="event" aria-label="Event" disabled><option value="">Event wählen …</option></select>
+        </div>
+        <div id="overnight-options" class="ui-controls" hidden>
+          <label for="overnight">Fotos nach Mitternacht <span id="overnight-date"></span></label>
+          <select id="overnight" aria-label="Fotos nach Mitternacht" aria-describedby="overnight-note">
+            <option value="">Nur Konzerttag</option>
+            <option value="00:59">Bis 00:59 Uhr</option>
+            <option value="01:59">Bis 01:59 Uhr</option>
+            <option value="03:59">Bis 03:59 Uhr</option>
+            <option value="05:59">Bis 05:59 Uhr</option>
+            <option value="23:59">Ganzer Folgetag</option>
+          </select>
+          <p id="overnight-note" role="status"></p>
+        </div>
+        <p>Das Zieldatum ergibt sich aus Dateiname, Metadaten oder Titel. Prüfe die Zielpfade. Nur markierte Bilder werden nach Bestätigung verschoben.</p>
         <div class="actions">
           <button type="button" id="refresh">Vorschau aktualisieren</button>
-          <button type="button" id="import" class="primary" disabled>Bilder importieren</button>
+          <label class="select-all"><input id="select-all" type="checkbox" aria-controls="files" disabled> Alle importierbaren Bilder auswählen</label>
+          <button type="button" id="import" aria-haspopup="dialog" aria-controls="import-review" class="primary" disabled>Bilder importieren</button>
         </div>
       </header>
+      <p id="issues-warning" hidden>GitHub-Issues sind gerade nicht verfügbar. Der lokale Import bleibt möglich.</p>
       <p id="notice" role="status">Inbox wird geprüft …</p>
+      <section id="gallery-preview" aria-labelledby="gallery-title" hidden>
+        <h3 id="gallery-title">Vorschau der Inbox</h3>
+        <div id="galleries"></div>
+      </section>
       <section id="result" aria-labelledby="result-title" hidden>
         <h2 id="result-title">Letzter Import</h2>
         <ul id="changes"></ul>
       </section>
-      <section id="gallery-preview" aria-labelledby="gallery-title" hidden>
-        <h2 id="gallery-title">Vorschau der Eventgalerie</h2>
-        <div id="galleries"></div>
+      <section id="conflicts" hidden aria-labelledby="conflict-title">
+        <h2 id="conflict-title">3. Zielkonflikte auflösen</h2>
+        <p>Wähle zum Ersetzen das passende Vorschaubild. Bei gleicher Aufnahmezeit können die Dateinamen voneinander abweichen. Für zusätzliche Motive verschiebt sich nur die Sortierzeit im Dateinamen. Die EXIF-Daten bleiben unverändert.</p>
+        <div id="conflict-groups"></div>
+        <h3>Geplante Reihenfolge</h3>
+        <ol id="order"></ol>
+        <p id="resolution-hint" role="status"></p>
+        <button id="resolve" aria-haspopup="dialog" aria-controls="import-review" type="button" class="primary" disabled>Übernahme prüfen</button>
       </section>
+      <section id="gallery-sync" hidden aria-labelledby="sync-title">
+        <h2 id="sync-title">Eventgalerie abgleichen</h2>
+        <p>Vergleiche die bereits importierten Bilder mit der lokalen Eventseite. Dateien in der Inbox bleiben unberücksichtigt.</p>
+        <div class="actions">
+          <ActionButton id="sync-preview" aria-haspopup="dialog" aria-controls="sync-review">Galerieabgleich prüfen</ActionButton>
+          <a id="local-event" target="_blank" rel="noopener">Lokale Eventseite öffnen ↗</a>
+        </div>
+        <p id="sync-status" role="status"></p>
+      </section>
+      <section id="website" hidden aria-labelledby="website-title">
+        <h2 id="website-title">Website veröffentlichen</h2>
+        <strong id="website-event"></strong>
+        <p id="website-error" role="alert"></p>
+        <ol>
+          <li>
+            <h3>Lokal prüfen</h3>
+            <p id="website-local-status" role="status"></p>
+            <ActionButton id="website-verify" disabled>npm run verify starten</ActionButton>
+          </li>
+          <li>
+            <h3>Deployment prüfen</h3>
+            <p>Nach erfolgreicher Prüfung die Änderungen über den bestehenden Ablauf auf <code>main</code> bringen. GitHub Actions baut und veröffentlicht die Website. Dieser Dialog führt keinen Push aus.</p>
+            <p id="website-remote-status" role="status"></p>
+            <div class="actions">
+              <ActionButton id="website-deploy" variant="secondary" disabled>Deployment abrufen</ActionButton>
+              <a id="website-run" hidden target="_blank" rel="noopener noreferrer">GitHub Actions ↗</a>
+            </div>
+          </li>
+          <li>
+            <h3>Live-Galerie kontrollieren</h3>
+            <p id="website-live-status" role="status"></p>
+            <div class="actions">
+              <a id="website-live" hidden target="_blank" rel="noopener noreferrer">Öffentliche Galerie öffnen ↗</a>
+              <ActionButton id="website-confirm" disabled>Live-Galerie geprüft und vollständig</ActionButton>
+            </div>
+          </li>
+        </ol>
+      </section>
+      {[
+        { id: 'announcement', title: 'Ankündigung' },
+        { id: 'recap', title: 'Rückblick' },
+      ].map(({ id, title }) => (
+        <section id={id} class="social-step" hidden aria-labelledby={id + '-title'}>
+          <h2 id={id + '-title'}>Social-Media-{title}</h2>
+          <p id={id + '-status'} role="status"></p>
+          <ul id={id + '-channels'}></ul>
+          {id === 'recap' && <p id="recap-story-status" hidden></p>}
+          <a id={id + '-link'} hidden target="_blank" rel="noopener">{title} in der Social-Werkstatt öffnen ↗</a>
+          {id === 'recap' && <a id="recap-story-link" hidden target="_blank" rel="noopener">Instagram-Story zum Rückblick öffnen ↗</a>}
+        </section>
+      ))}
+      <EditDialog id="sync-review" title="Galerieabgleich prüfen" cancelHref="/__media-import/" triggerHref="#sync-review">
+        <strong id="sync-event"></strong>
+        <p id="sync-summary"></p>
+        <ol id="sync-items"></ol>
+        <details>
+          <summary>Änderungen an der MDX-Datei</summary>
+          <h3>Neue Importe</h3>
+          <pre id="sync-imports"></pre>
+          <h3>Bisherige Galerie</h3>
+          <pre id="sync-before"></pre>
+          <h3>Geplante Galerie</h3>
+          <pre id="sync-after"></pre>
+        </details>
+        <div class="actions">
+          <ActionButton id="sync-cancel" variant="secondary" autofocus>Abbrechen</ActionButton>
+          <ActionButton id="sync-confirm">Galerie übernehmen</ActionButton>
+        </div>
+      </EditDialog>
       <section aria-labelledby="inbox-title">
         <h2 id="inbox-title">Inbox</h2>
         <ul id="files" class="files" role="list"></ul>
@@ -75,7 +177,7 @@ import InternalHeader from './InternalHeader.astro';
         <li>
           <img loading="lazy" alt="" width="76" height="60">
           <div class="file-details">
-            <strong data-field="name"></strong>
+            <label><input type="checkbox" disabled> <strong data-field="name"></strong></label>
             <code data-field="target"></code>
             <span data-field="status"></span>
             <section class="event-preview" hidden>
@@ -90,6 +192,16 @@ import InternalHeader from './InternalHeader.astro';
           </div>
         </li>
       </template>
+      <EditDialog id="import-review" title="Bildübernahme prüfen" cancelHref="/__media-import/" triggerHref="#import-review">
+        <strong id="review-event"></strong>
+        <p>Aus der Inbox verschieben nach <code id="review-destination"></code></p>
+        <ol id="review-items"></ol>
+        <p id="review-note" hidden></p>
+        <div class="actions">
+          <ActionButton id="review-cancel" variant="secondary" autofocus>Abbrechen</ActionButton>
+          <ActionButton id="review-confirm">Bilder übernehmen</ActionButton>
+        </div>
+      </EditDialog>
     </main>
   </body>
 </html>

@@ -3,54 +3,193 @@ title: "Die Toten Hosen live in Dortmund, Westfalenhalle - 26. Dezember 2017"
 sidebar:
   label: "Die Toten Hosen"
 displayTitle: "Die Toten Hosen"
-subtitle: "Westfalenhalle · Dortmund · 26. Dezember 2017"
-description: "Eventbericht über das Konzert von Die Toten Hosen auf der Laune der Natour in der Westfalenhalle in Dortmund am 26. Dezember 2017."
+description: "Die Toten Hosen und Feine Sahne Fischfilet am 26. Dezember 2017 in der Dortmunder Westfalenhalle. Setlist mit drei Zugaben zum Weihnachtskonzert der Laune der Natour."
 tour: "Laune der Natour"
-artist: ["Die Toten Hosen"]
-category: "Konzert"
-ticketCategory: "TBA"
-support: "Feine Sahne Fischfilet"
 status: "completed"
+category: "Konzert"
 pubDate: 2017-12-26
+startTime: "20:00"
 country: "Deutschland"
 city: "Dortmund"
 venue: "Westfalenhalle"
+artist: ["Die Toten Hosen"]
+support: "Feine Sahne Fischfilet"
+organizer: ["Concert Team NRW GmbH", "KKT"]
+ticketCategory: "Stehplatz Innenraum"
 price: 47.00
 asin: "B06XKMF71P"
 ogImage: "/apple-touch-icon.png"
 canonicalUrl: "/events/2017/2017-12-26/"
-tags: ["2017", "Concert Team Düsseldorf", "Deutschland", "Die Toten Hosen", "Dortmund", "Konzert", "Laune der Natour", "Westfalenhalle"]
+tags: ["2017", "Concert Team NRW GmbH", "Deutschland", "Die Toten Hosen", "Dortmund", "Feine Sahne Fischfilet", "KKT", "Konzert", "Laune der Natour", "Westfalenhalle"]
 ---
-import { Card } from '@astrojs/starlight/components';
+
+import { Card, LinkCard } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
+import Gallery from '@components/Gallery.astro';
+import img200000 from '../../../gallery/2017/12/26/2017-12-26_20-00-00.jpg';
+import img200001 from '../../../gallery/2017/12/26/2017-12-26_20-00-01.jpg';
+import img204510 from '../../../gallery/2017/12/26/2017-12-26_20-45-10.jpg';
+import img213223 from '../../../gallery/2017/12/26/2017-12-26_21-32-23.jpg';
+import img213452 from '../../../gallery/2017/12/26/2017-12-26_21-34-52.jpg';
+import img213606 from '../../../gallery/2017/12/26/2017-12-26_21-36-06.jpg';
+import img213645 from '../../../gallery/2017/12/26/2017-12-26_21-36-45.jpg';
+import img214129 from '../../../gallery/2017/12/26/2017-12-26_21-41-29.jpg';
+import img214701 from '../../../gallery/2017/12/26/2017-12-26_21-47-01.jpg';
+import img215635 from '../../../gallery/2017/12/26/2017-12-26_21-56-35.jpg';
+import img220024 from '../../../gallery/2017/12/26/2017-12-26_22-00-24.jpg';
+import img220254 from '../../../gallery/2017/12/26/2017-12-26_22-02-54.jpg';
+import img220501 from '../../../gallery/2017/12/26/2017-12-26_22-05-01.jpg';
+import img220837 from '../../../gallery/2017/12/26/2017-12-26_22-08-37.jpg';
+import img221133 from '../../../gallery/2017/12/26/2017-12-26_22-11-33.jpg';
+import img221803 from '../../../gallery/2017/12/26/2017-12-26_22-18-03.jpg';
+import img223718 from '../../../gallery/2017/12/26/2017-12-26_22-37-18.jpg';
+import img223817 from '../../../gallery/2017/12/26/2017-12-26_22-38-17.jpg';
+import img224054 from '../../../gallery/2017/12/26/2017-12-26_22-40-54.jpg';
+import img224422 from '../../../gallery/2017/12/26/2017-12-26_22-44-22.jpg';
+import img224609 from '../../../gallery/2017/12/26/2017-12-26_22-46-09.jpg';
+import img225411 from '../../../gallery/2017/12/26/2017-12-26_22-54-11.jpg';
+import img225454 from '../../../gallery/2017/12/26/2017-12-26_22-54-54.jpg';
+import img225757 from '../../../gallery/2017/12/26/2017-12-26_22-57-57.jpg';
 import albumB06XKMF71P from '../../../gallery/cover/B06XKMF71P.jpg';
+
+export const ticketMotifCaption = [
+    { icon: 'lucide:ticket', label: 'Ticketmotiv', value: 'Concert Team NRW GmbH' },
+    { icon: 'lucide:calendar', label: 'Konzertdatum', value: '26.12.2017' },
+];
+
+export const ticketCaption = [
+    { icon: 'lucide:ticket', label: 'Preis laut Ticket', value: '47,00 €' },
+    { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '20:00' },
+];
+
+export const photoCaption = (time, aperture, exposure, iso) => [
+    { icon: 'lucide:clock', label: 'Aufnahmezeit', value: time },
+    { icon: 'lucide:camera', label: 'Kamera', value: 'Apple iPhone 8 Plus' },
+    { icon: 'lucide:aperture', label: 'Blende', value: 'ƒ/' + aperture },
+    { icon: 'lucide:timer', label: 'Belichtungszeit', value: exposure },
+    { icon: 'lucide:gauge', label: 'ISO', value: iso },
+];
 
 <EventFacts />
 
-Am 26. Dezember 2017 spielten **Die Toten Hosen** im Rahmen der **Laune der Natour** in der Westfalenhalle in Dortmund.
-Das Konzert gehört zu den Dortmunder Stationen der Tour zum Album **Laune der Natur**.
+Am zweiten Weihnachtsfeiertag spielten **Die Toten Hosen** ihr zweites ausverkauftes Konzert in Folge in der Dortmunder Westfalenhalle. Beim [Zusatzkonzert der Laune der Natour](https://www.dth.de/tour/laune-der-natour) spielten erneut **Feine Sahne Fischfilet** als Vorband.
 
-**Feine Sahne Fischfilet** war als Vorband dabei. Die Band steht für das Dortmunder Zusatzkonzert im [offiziellen Tourprogramm der Toten Hosen](https://www.dth.de/tour/laune-der-natour).
+Auf „Urknall“ folgte „Stille Nacht, heilige Nacht“. Später verbanden die Hosen im Weihnachtsintermezzo Mozarts „Eine kleine Nachtmusik“ mit „Highway to Hell“ und „Weihnachtsmann vom Dach“.
 
 ## Galerie
 
-TBA
-
-## Videos
-
-TBA
+<Gallery
+    images={[
+        { src: img200000, alt: 'Ticketvorderseite für Die Toten Hosen in der Westfalenhalle Dortmund – Laune der Natour', title: 'Ticketmotiv', fit: 'contain', captionParts: ticketMotifCaption },
+        { src: img200001, alt: 'Ticketrückseite für Die Toten Hosen in der Westfalenhalle Dortmund – Stehplatz Innenraum', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
+        { src: img204510, alt: 'Die Toten Hosen live um 20:45 Uhr', title: '20:45', photoDetails: photoCaption('20:45', '1,8', '1/6 s', '80') },
+        { src: img213223, alt: 'Die Toten Hosen live um 21:32 Uhr', title: '21:32', photoDetails: photoCaption('21:32', '1,8', '1/24 s', '640') },
+        { src: img213452, alt: 'Die Toten Hosen live um 21:34 Uhr', title: '21:34', photoDetails: photoCaption('21:34', '1,8', '1/33 s', '320') },
+        { src: img213606, alt: 'Die Toten Hosen live um 21:36 Uhr', title: '21:36', photoDetails: photoCaption('21:36', '1,8', '1/33 s', '640') },
+        { src: img213645, alt: 'Die Toten Hosen live um 21:36 Uhr', title: '21:36', photoDetails: photoCaption('21:36', '1,8', '1/50 s', '320') },
+        { src: img214129, alt: 'Die Toten Hosen live um 21:41 Uhr', title: '21:41', photoDetails: photoCaption('21:41', '1,8', '1/50 s', '80') },
+        { src: img214701, alt: 'Die Toten Hosen live um 21:47 Uhr', title: '21:47', photoDetails: photoCaption('21:47', '1,8', '1/40 s', '320') },
+        { src: img215635, alt: 'Die Toten Hosen live um 21:56 Uhr', title: '21:56', photoDetails: photoCaption('21:56', '1,8', '1/5 s', '100') },
+        { src: img220024, alt: 'Die Toten Hosen live um 22:00 Uhr', title: '22:00', photoDetails: photoCaption('22:00', '1,8', '1/60 s', '320') },
+        { src: img220254, alt: 'Die Toten Hosen live um 22:02 Uhr', title: '22:02', photoDetails: photoCaption('22:02', '1,8', '1/40 s', '320') },
+        { src: img220501, alt: 'Die Toten Hosen live um 22:05 Uhr', title: '22:05', photoDetails: photoCaption('22:05', '1,8', '1/30 s', '320') },
+        { src: img220837, alt: 'Die Toten Hosen live um 22:08 Uhr', title: '22:08', photoDetails: photoCaption('22:08', '1,8', '1/60 s', '160') },
+        { src: img221133, alt: 'Die Toten Hosen live um 22:11 Uhr', title: '22:11', photoDetails: photoCaption('22:11', '1,8', '1/60 s', '400') },
+        { src: img221803, alt: 'Die Toten Hosen live um 22:18 Uhr', title: '22:18', photoDetails: photoCaption('22:18', '1,8', '1/15 s', '800') },
+        { src: img223718, alt: 'Die Toten Hosen live um 22:37 Uhr', title: '22:37', photoDetails: photoCaption('22:37', '1,8', '1/17 s', '100') },
+        { src: img223817, alt: 'Die Toten Hosen live um 22:38 Uhr', title: '22:38', photoDetails: photoCaption('22:38', '1,8', '1/44 s', '400') },
+        { src: img224054, alt: 'Die Toten Hosen live um 22:40 Uhr', title: '22:40', photoDetails: photoCaption('22:40', '1,8', '1/40 s', '400') },
+        { src: img224422, alt: 'Die Toten Hosen live um 22:44 Uhr', title: '22:44', photoDetails: photoCaption('22:44', '1,8', '1/4 s', '320') },
+        { src: img224609, alt: 'Die Toten Hosen live um 22:46 Uhr', title: '22:46', photoDetails: photoCaption('22:46', '1,8', '1/4 s', '160') },
+        { src: img225411, alt: 'Die Toten Hosen live um 22:54 Uhr', title: '22:54', photoDetails: photoCaption('22:54', '1,8', '1/9 s', '100') },
+        { src: img225454, alt: 'Die Toten Hosen live um 22:54 Uhr', title: '22:54', photoDetails: photoCaption('22:54', '1,8', '1/13 s', '100') },
+        { src: img225757, alt: 'Die Toten Hosen live um 22:57 Uhr', title: '22:57', photoDetails: photoCaption('22:57', '1,8', '1/55 s', '320') },
+    ]}
+/>
 
 ## Setlist
 
-<Card title="Songs" icon="list-format">
-    TBA
+<Card title="Die Toten Hosen" icon="list-format">
+    <strong>Einspieler</strong>
+    <ul>
+        <li>Intro</li>
+    </ul>
+
+    <ol>
+        <li>Urknall</li>
+        <li>Stille Nacht, Heilige Nacht</li>
+        <li>Auswärtsspiel</li>
+        <li>Alles wird gut</li>
+        <li>Laune der Natur</li>
+        <li>Das ist der Moment</li>
+        <li>Alles mit nach Hause</li>
+        <li>Paradies</li>
+        <li>Bonnie &amp; Clyde</li>
+        <li>Altes Fieber</li>
+        <li>Frohes Fest</li>
+        <li>Wie viele Jahre (Hasta la muerte)</li>
+        <li>Nur zu Besuch</li>
+        <li>Unsterblich</li>
+        <li>Pushed Again</li>
+        <li>Unter den Wolken</li>
+        <li>Steh auf, wenn du am Boden bist</li>
+        <li>Wannsee</li>
+        <li>Das Weihnachtsintermezzo (Eine kleine Nachtmusik / Highway to Hell / Weihnachtsmann vom Dach)</li>
+        <li>Alles was war</li>
+        <li>Wünsch DIR was</li>
+        <li>Hier kommt Alex</li>
+    </ol>
+
+    <strong>1. Zugabe</strong>
+    <ol start="23">
+        <li>Auld Lang Syne</li>
+        <li>The Little Drummer Boy</li>
+        <li>Alles passiert</li>
+        <li>Das Mädchen aus Rottweil</li>
+        <li>Zehn kleine Jägermeister</li>
+        <li>Schönen Gruß, auf Wiederseh'n</li>
+    </ol>
+
+    <strong>2. Zugabe</strong>
+    <ol start="29">
+        <li>R.A.M.O.N.E.S. (gespielt von der Roadie-Band)</li>
+        <li>Still, Still, Still</li>
+        <li>Freunde</li>
+        <li>Hofgarten</li>
+        <li>Achterbahn</li>
+        <li>Tage wie diese</li>
+        <li>You'll Never Walk Alone</li>
+    </ol>
+
+    <strong>3. Zugabe</strong>
+    <ol start="36">
+        <li>All die ganzen Jahre</li>
+        <li>Bayern</li>
+        <li>Schön sein</li>
+        <li>Reisefieber</li>
+    </ol>
+
+    <strong>Einspieler</strong>
+    <ul>
+        <li>Kein Grund zur Traurigkeit</li>
+    </ul>
+
+    <a href="https://www.setlist.fm/setlist/die-toten-hosen/2017/westfalenhalle-halle-1-dortmund-germany-7be1e6a4.html" target="_blank" rel="noopener noreferrer">Setlist auf setlist.fm</a>
 </Card>
 
 ## Album
 
-<Card title="Laune der Natur Spezial Edition mit Learning English Lesson 2" icon="seti:audio">
+<Card title="Laune der Natur – Spezialedition mit Learning English Lesson 2" icon="seti:audio">
     <a href="https://www.amazon.de/dp/B06XKMF71P?tag=mysteryland-21" target="_blank" rel="noopener noreferrer">
-        <Image src={albumB06XKMF71P} alt="Laune der Natur Spezial Edition mit Learning English Lesson 2" width={300} height={300} />
+        <Image src={albumB06XKMF71P} alt="Laune der Natur – Spezialedition mit Learning English Lesson 2" width={300} height={300} />
     </a>
 </Card>
+
+## Presseberichte
+
+<LinkCard
+    title="Rolling Stone · Die Toten Hosen: „Laune der Natour“ – noch mehr Zusatztermine!"
+    description="Tourankündigung vom 30. November 2017 mit beiden ausverkauften Dortmunder Terminen."
+    href="https://www.rollingstone.de/die-toten-hosen-laune-der-natour-noch-mehr-zusatztermine-1414885/"
+/>

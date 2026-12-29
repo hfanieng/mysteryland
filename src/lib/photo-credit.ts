@@ -40,13 +40,17 @@ function descriptions(...tags: (DescribedTag | DescribedTag[] | undefined)[]) {
 }
 
 export function readPhotoCredit(bytes: Uint8Array): PhotoCredit | undefined {
+  return readGalleryMetadata(bytes)?.credit;
+}
+
+export function readGalleryMetadata(bytes: Uint8Array) {
   try {
     const { exif, iptc, xmp } = ExifReader.load(bytes, {
       expanded: true,
       includeTags: {
-        exif: ['Artist', 'Copyright'],
+        exif: ['Artist', 'Copyright', 'DateTimeOriginal'],
         iptc: ['By-line', 'Copyright Notice', 'Keywords'],
-        xmp: ['creator', 'rights', 'subject'],
+        xmp: ['creator', 'rights', 'subject', 'DateTimeOriginal'],
       },
     });
     const subject = xmp?.subject?.value;
@@ -57,11 +61,16 @@ export function readPhotoCredit(bytes: Uint8Array): PhotoCredit | undefined {
     const creators = Array.isArray(creator)
       ? descriptions(creator)
       : descriptions(xmp?.creator);
-    return ownPhotoCredit(
-      [...keywords, ...descriptions(iptc?.Keywords)],
+    const tags = [...keywords, ...descriptions(iptc?.Keywords)];
+    const credit = ownPhotoCredit(
+      tags,
       [...creators, ...descriptions(iptc?.['By-line'], exif?.Artist)],
       descriptions(xmp?.rights, iptc?.['Copyright Notice'], exif?.Copyright),
     );
+    const capturedAt = exif?.DateTimeOriginal?.description ?? xmp?.DateTimeOriginal?.description;
+    const motif = ['Plakat', 'Einladung', 'Flyer', 'Running Order', 'Ticket'].find(kind =>
+      tags.some(tag => tag.toLowerCase() === kind.toLowerCase()));
+    return { tags, credit, capturedAt, motif };
   } catch (error) {
     if (error instanceof ExifReader.errors.MetadataMissingError
       || error instanceof ExifReader.errors.UnsupportedFormatError) return;

@@ -3,15 +3,16 @@ title: "die ärzte live in Berlin, Waldbühne - 19. August 2012"
 sidebar:
   label: "die ärzte"
 displayTitle: "die ärzte"
-description: "Eventbericht über das Konzert von die ärzte auf der Das Ende ist noch nicht vorbei Tour in der Waldbühne Berlin am 19. August 2012 mit The Damned als Support."
+description: "die ärzte und The Damned am 19. August 2012 in der Berliner Waldbühne. Fotos und beide Setlists vom dritten ausverkauften Abend der Tour Das Ende ist noch nicht vorbei."
 tour: "Das Ende ist noch nicht vorbei Tour"
 artist: ["die ärzte"]
 category: "Konzert"
-ticketCategory: "Sitzplatz"
+ticketCategory: "Freie Platzwahl (kein Sitzplatzanspruch)"
 support: "The Damned"
 organizer: ["KKT", "Loft Concerts"]
 status: "completed"
 pubDate: 2012-08-19
+startTime: "18:30"
 country: "Deutschland"
 city: "Berlin"
 venue: "Waldbühne"
@@ -19,9 +20,10 @@ price: 39.50
 asin: "B0DBXYLQNG"
 ogImage: "/og/events/2012/2012-08-19.jpg"
 canonicalUrl: "/events/2012/2012-08-19/"
-tags: ["€39.50", "2012", "Berlin", "Deutschland", "die ärzte", "The Damned", "KKT", "Loft Concerts", "Waldbühne", "Das Ende ist noch nicht vorbei Tour", "Konzert"]
+tags: ["2012", "Berlin", "Deutschland", "die ärzte", "The Damned", "KKT", "Loft Concerts", "Waldbühne", "Das Ende ist noch nicht vorbei Tour", "auch", "Konzert"]
 ---
-import { Card } from '@astrojs/starlight/components';
+
+import { Card, LinkCard } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
@@ -47,47 +49,76 @@ import img211255 from '../../../gallery/2012/08/19/2012-08-19_21-12-55.jpg';
 import img211556 from '../../../gallery/2012/08/19/2012-08-19_21-15-56.jpg';
 import albumB0DBXYLQNG from '../../../gallery/cover/B0DBXYLQNG.jpg';
 
+export const ticketMotifCaption = [
+    { icon: 'lucide:ticket', label: 'Ticketmotiv', value: 'KKT · Loft Concerts' },
+    { icon: 'lucide:calendar', label: 'Konzertdatum', value: '19.08.2012' },
+];
+
+export const ticketCaption = [
+    { icon: 'lucide:ticket', label: 'Preis laut Ticket', value: '39,50 €' },
+    { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '18:30' },
+];
+
+export const photoCaption = (time, camera, aperture, exposure, iso) => [
+    { icon: 'lucide:clock', label: 'Aufnahmezeit', value: time },
+    { icon: 'lucide:camera', label: 'Kamera', value: camera },
+    { icon: 'lucide:aperture', label: 'Blende', value: 'ƒ/' + aperture },
+    { icon: 'lucide:timer', label: 'Belichtungszeit', value: exposure },
+    { icon: 'lucide:gauge', label: 'ISO', value: iso },
+];
+
 <EventFacts />
 
-Am 19. August 2012 spielten **die ärzte** auf der **Das Ende ist noch nicht vorbei Tour** in der Waldbühne Berlin.
-Als Support waren **The Damned** dabei. Die Open-Air-Kulisse in Berlin verbindet die Tourphase rund um das Album **auch** mit einer langen Setlist aus neuen Songs und Klassikern wie **Schrei nach Liebe**, **Rebell**, **Unrockbar**, **Junge** und **Zu spät**.
+Am Sonntag, dem 19. August 2012, spielten **die ärzte** zum dritten Mal in Folge vor ausverkaufter **Waldbühne** in Berlin. **The Damned** eröffneten den Abend. Auf dem Ticket standen 16 Uhr für den Einlass und 18:30 Uhr für den Beginn.
+
+Bela, Farin und Rod begannen mit „Ist das noch Punkrock?“, „Bettmagnet“ und „Tamagotchi“ vom Album **auch**. Nach drei Zugabenblöcken endete der Abend mit „Zu spät“. Aufnahmen aus Berlin und Frankfurt sind auf [Die Nacht der Dämonen](https://www.bademeister.com/diskografie/die-nacht-der-daemonen-dvdbluray) zu sehen.
 
 ## Galerie
 
 <Gallery
     images={[
-        { src: img183001, alt: "Ticketvorderseite für die ärzte in der Waldbühne Berlin am 19. August 2012", title: "Ticketvorderseite", fit: "contain" },
-        { src: img183002, alt: "Ticketrückseite für die ärzte in der Waldbühne Berlin", title: "Ticketrückseite", fit: "contain" },
-        { src: img184222, alt: "Blick in die Waldbühne Berlin vor dem Konzert von die ärzte", title: "18:42" },
-        { src: img184531, alt: "Publikum in der Waldbühne Berlin vor die ärzte", title: "18:45" },
-        { src: img190925, alt: "Waldbühne Berlin vor dem Auftritt von die ärzte", title: "19:09" },
-        { src: img192627, alt: "Konzertfoto vor die ärzte in der Waldbühne", title: "19:26" },
-        { src: img193521, alt: "Bühne der Waldbühne Berlin beim Konzert von die ärzte", title: "19:35" },
-        { src: img200057, alt: "die ärzte live in der Waldbühne Berlin", title: "20:00" },
-        { src: img200855, alt: "die ärzte auf der Das Ende ist noch nicht vorbei Tour", title: "20:08" },
-        { src: img200953, alt: "die ärzte live am 19. August 2012", title: "20:09" },
-        { src: img200959, alt: "Konzertfoto von die ärzte in Berlin", title: "20:09" },
-        { src: img201855, alt: "die ärzte auf der Bühne der Waldbühne", title: "20:18" },
-        { src: img203107, alt: "Bühnenfoto von die ärzte in der Waldbühne Berlin", title: "20:31" },
-        { src: img204530, alt: "die ärzte Konzertbild aus Berlin", title: "20:45" },
-        { src: img205333, alt: "die ärzte live vor dem Publikum der Waldbühne", title: "20:53" },
-        { src: img205349, alt: "Konzertaufnahme von die ärzte in Berlin", title: "20:53" },
-        { src: img210423, alt: "die ärzte während der Tour zu auch", title: "21:04" },
-        { src: img211244, alt: "die ärzte live in der Waldbühne am Abend", title: "21:12" },
-        { src: img211255, alt: "Bühne und Publikum beim Konzert von die ärzte", title: "21:12" },
-        { src: img211556, alt: "die ärzte Konzertabschluss in der Waldbühne Berlin", title: "21:15" },
+        { src: img183001, alt: 'Ticketmotiv mit Bela, Farin und Rod als Tischkickerfiguren', title: 'Ticketmotiv', fit: 'contain', captionParts: ticketMotifCaption },
+        { src: img183002, alt: 'Ticketrückseite für die ärzte am 19. August 2012 in der Waldbühne Berlin mit freier Platzwahl', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
+        { src: img184222, alt: 'Blick auf die Bühne und die roten Verstärkertürme', title: '18:42', photoDetails: photoCaption('18:42', 'Canon PowerShot SX200 IS', '5,0', '1/40 s', '250') },
+        { src: img184531, alt: 'Publikum vor der blau beleuchteten Bühne', title: '18:45', photoDetails: photoCaption('18:45', 'Canon PowerShot SX200 IS', '4,5', '1/60 s', '250') },
+        { src: img190925, alt: 'Das weiße Zeltdach der Waldbühne zwischen den Bäumen', title: '19:09', photoDetails: photoCaption('19:09', 'Canon PowerShot SX200 IS', '4,0', '1/40 s', '160') },
+        { src: img192627, alt: 'Musiker im blauen Bühnenlicht vor roten Verstärkern', title: '19:26', photoDetails: photoCaption('19:26', 'Canon PowerShot SX200 IS', '5,0', '1/20 s', '500') },
+        { src: img193521, alt: 'Die Sonne steht tief hinter dem Dach der Waldbühne', title: '19:35', photoDetails: photoCaption('19:35', 'Apple iPhone 4', '2,8', '1/160 s', '80') },
+        { src: img200057, alt: 'Abendsonne über den dicht besetzten Rängen der Waldbühne', title: '20:00', photoDetails: photoCaption('20:00', 'Canon PowerShot SX200 IS', '3,4', '1/10 s', '800') },
+        { src: img200855, alt: 'Roter Rauch steigt im Publikum auf', title: '20:08', photoDetails: photoCaption('20:08', 'Canon PowerShot SX200 IS', '4,5', '1/20 s', '640') },
+        { src: img200953, alt: 'Rotes Bühnenlicht unter dem weißen Zeltdach', title: '20:09', photoDetails: photoCaption('20:09', 'Apple iPhone 4', '2,8', '1/40 s', '100') },
+        { src: img200959, alt: 'Grüner Lichtstrahl über dem Publikum', title: '20:09', photoDetails: photoCaption('20:09', 'Apple iPhone 4', '2,8', '1/60 s', '100') },
+        { src: img201855, alt: 'Schlagzeug und Verstärker im Gegenlicht', title: '20:18', photoDetails: photoCaption('20:18', 'Canon PowerShot SX200 IS', '4,5', '1/13 s', '800') },
+        { src: img203107, alt: 'Blaue und weiße Scheinwerfer über der Bühne', title: '20:31', photoDetails: photoCaption('20:31', 'Canon PowerShot SX200 IS', '4,5', '1/8 s', '800') },
+        { src: img204530, alt: 'Blick auf das Schlagzeug im Bühnennebel', title: '20:45', photoDetails: photoCaption('20:45', 'Canon PowerShot SX200 IS', '5,3', '1/20 s', '400') },
+        { src: img205333, alt: 'Die Waldbühne mit violett beleuchtetem Publikum', title: '20:53', photoDetails: photoCaption('20:53', 'Canon PowerShot SX200 IS', '4,0', '1/10 s', '800') },
+        { src: img205349, alt: 'Die Bühne in blauem und rosa Licht', title: '20:53', photoDetails: photoCaption('20:53', 'Canon PowerShot SX200 IS', '5,0', '1/8 s', '800') },
+        { src: img210423, alt: 'Musiker vor dem Schlagzeug im warmen Gegenlicht', title: '21:04', photoDetails: photoCaption('21:04', 'Canon PowerShot SX200 IS', '5,0', '1/15 s', '800') },
+        { src: img211244, alt: 'Blaue Lichtstrahlen im Nebel unter dem Bühnendach', title: '21:12', photoDetails: photoCaption('21:12', 'Canon PowerShot SX200 IS', '4,0', '1/20 s', '640') },
+        { src: img211255, alt: 'Helle Scheinwerfer über dem Schlagzeug', title: '21:12', photoDetails: photoCaption('21:12', 'Canon PowerShot SX200 IS', '5,0', '1/8 s', '800') },
+        { src: img211556, alt: 'Blick von den Rängen auf die beleuchtete Bühne am Abend', title: '21:15', photoDetails: photoCaption('21:15', 'Canon PowerShot SX200 IS', '4,5', '1/20 s', '400') },
     ]}
 />
 
-## Videos
+## Setlists
 
-<Card title="Videos" icon="youtube">
-    TBA
+<Card title="The Damned" icon="list-format">
+    <ol>
+        <li>Melody Lee</li>
+        <li>Neat Neat Neat</li>
+        <li>1 of the 2</li>
+        <li>Love Song</li>
+        <li>Disco Man</li>
+        <li>Anti-Pope</li>
+        <li>Fan Club</li>
+        <li>Ignite</li>
+        <li>Smash It Up</li>
+    </ol>
+
+    <a href="https://www.setlist.fm/setlist/the-damned/2012/waldbuhne-berlin-germany-43a69337.html" target="_blank" rel="noopener noreferrer">Setlist auf setlist.fm</a>
 </Card>
 
-## Setlist
-
-<Card title="Songs" icon="list-format">
+<Card title="die ärzte" icon="list-format">
     <ol>
         <li>Ist das noch Punkrock?</li>
         <li>Bettmagnet</li>
@@ -117,12 +148,24 @@ Als Support waren **The Damned** dabei. Die Open-Air-Kulisse in Berlin verbindet
         <li>Schrei nach Liebe</li>
         <li>Ist das alles?</li>
         <li>Rebell</li>
+    </ol>
+
+    <strong>1. Zugabe</strong>
+    <ol start="29">
         <li>Tittenmaus</li>
         <li>Cpt. Metal</li>
         <li>Unrockbar</li>
+    </ol>
+
+    <strong>2. Zugabe</strong>
+    <ol start="32">
         <li>Himmelblau</li>
         <li>Perfekt</li>
         <li>Junge</li>
+    </ol>
+
+    <strong>3. Zugabe</strong>
+    <ol start="35">
         <li>Dinge von denen</li>
         <li>Geh mit mir</li>
         <li>Zu spät</li>
@@ -133,8 +176,29 @@ Als Support waren **The Damned** dabei. Die Open-Air-Kulisse in Berlin verbindet
 
 ## Album
 
+**[auch](https://www.bademeister.com/diskografie/auch)** erschien am 13. April 2012 bei Hot Action Records. Neun der 16 Songs standen an diesem Abend auf der Setlist.
+
 <Card title="auch" icon="seti:audio">
     <a href="https://www.amazon.de/dp/B0DBXYLQNG?tag=mysteryland-21" target="_blank" rel="noopener noreferrer">
         <Image src={albumB0DBXYLQNG} alt="die ärzte - auch" width={300} height={300} />
     </a>
 </Card>
+
+## Presse und Konzertbericht
+
+<LinkCard
+    title="Berliner Morgenpost · „Die Ärzte“ sind jetzt 30 – und erwachsen?"
+    description="Michael Pilz blickt zum 30. Bandjubiläum auf die Geschichte der Band und die bevorstehenden Berliner Konzerte."
+    href="https://www.morgenpost.de/kultur/article106189537/Die-Aerzte-sind-jetzt-30-und-erwachsen.html"
+/>
+
+<LinkCard
+    title="Heaven of Rock Music · Die Ärzte at Waldbühne in Berlin"
+    description="Englischsprachiger Konzertbericht vom 19. August 2012 mit The Damned im Vorprogramm."
+    href="https://heavenofrockmusic.wordpress.com/2012/08/21/die-arzte-at-waldbuhne-in-berlin/"
+/>
+
+## Quellen
+
+- [Ärztepedia · Tourarchiv und Videoaufzeichnung vom 19. August 2012](https://www.die-aerzte-archiv.de/die-aerzte/tourdaten/tour/live/19-08-2012-berlin-waldbuehne.html)
+- [RockinBerlin · Drittes Konzert in der Waldbühne](https://www.rockinberlin.de/index.php?title=19._August_2012_Die_%C3%84rzte)

@@ -3,8 +3,7 @@ title: "Depeche Mode live in Berlin, Mercedes-Benz Arena - 19. Januar 2018"
 sidebar:
   label: "Depeche Mode"
 displayTitle: "Depeche Mode"
-subtitle: "Mercedes-Benz Arena · Berlin · 19. Januar 2018"
-description: "Eventbericht über das Konzert von Depeche Mode in Mercedes-Benz Arena in Berlin am 19. Januar 2018."
+description: "Depeche Mode mit EMA am 19. Januar 2018 in der Mercedes-Benz Arena in Berlin. Setlist und Konzertberichte zum zweiten Berliner Abend der Global Spirit Tour."
 tour: "Global Spirit Tour"
 status: "completed"
 category: "Konzert"
@@ -17,33 +16,144 @@ support: "EMA"
 price: 93.90
 asin: "B01N9V6BB2"
 ogImage: "/apple-touch-icon.png"
-tags:
-  - "2018"
-  - "Berlin"
-  - "Depeche Mode"
-  - "Deutschland"
-  - "Live Nation"
-  - "Mercedes-Benz-Arena"
-  - "Konzert"
+canonicalUrl: "/events/2018/2018-01-19/"
+tags: ["2018", "Berlin", "Depeche Mode", "Deutschland", "Live Nation", "Mercedes-Benz Arena", "Konzert", "Global Spirit Tour", "EMA", "Spirit"]
 ---
+
+import { Card, LinkCard } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
+import Gallery from '@components/Gallery.astro';
+import img193000 from '../../../gallery/2018/01/19/2018-01-19_19-30-00.jpg';
+import img205027 from '../../../gallery/2018/01/19/2018-01-19_20-50-27.jpg';
+import img205701 from '../../../gallery/2018/01/19/2018-01-19_20-57-01.jpg';
+import img210722 from '../../../gallery/2018/01/19/2018-01-19_21-07-22.jpg';
+import img210942 from '../../../gallery/2018/01/19/2018-01-19_21-09-42.jpg';
+import img211650 from '../../../gallery/2018/01/19/2018-01-19_21-16-50.jpg';
+import img211911 from '../../../gallery/2018/01/19/2018-01-19_21-19-11.jpg';
+import img212402 from '../../../gallery/2018/01/19/2018-01-19_21-24-02.jpg';
+import img213024 from '../../../gallery/2018/01/19/2018-01-19_21-30-24.jpg';
+import img214407 from '../../../gallery/2018/01/19/2018-01-19_21-44-07.jpg';
+import img214717 from '../../../gallery/2018/01/19/2018-01-19_21-47-17.jpg';
+import img220145 from '../../../gallery/2018/01/19/2018-01-19_22-01-45.jpg';
+import img220424 from '../../../gallery/2018/01/19/2018-01-19_22-04-24.jpg';
+import img220715 from '../../../gallery/2018/01/19/2018-01-19_22-07-15.jpg';
+import img221537 from '../../../gallery/2018/01/19/2018-01-19_22-15-37.jpg';
+import img222309 from '../../../gallery/2018/01/19/2018-01-19_22-23-09.jpg';
+import img222455 from '../../../gallery/2018/01/19/2018-01-19_22-24-55.jpg';
+import img224153 from '../../../gallery/2018/01/19/2018-01-19_22-41-53.jpg';
+import img224244 from '../../../gallery/2018/01/19/2018-01-19_22-42-44.jpg';
+import img225635 from '../../../gallery/2018/01/19/2018-01-19_22-56-35.jpg';
+import img225652 from '../../../gallery/2018/01/19/2018-01-19_22-56-52.jpg';
+import img225654 from '../../../gallery/2018/01/19/2018-01-19_22-56-54.jpg';
+import albumB01N9V6BB2 from '../../../gallery/cover/B01N9V6BB2.jpg';
 
-## Details
+export const ticketCaption = [
+    { icon: 'lucide:ticket', label: 'Preis laut Ticket', value: '93,90 €' },
+    { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '19:30' },
+];
 
-<EventFacts hide={["Typ", "Tour", "Support"]} />
+export const photoCaption = (time, aperture, exposure, iso) => [
+    { icon: 'lucide:clock', label: 'Aufnahmezeit', value: time },
+    { icon: 'lucide:camera', label: 'Kamera', value: 'Apple iPhone 8 Plus' },
+    { icon: 'lucide:aperture', label: 'Blende', value: 'ƒ/' + aperture },
+    { icon: 'lucide:timer', label: 'Belichtungszeit', value: exposure },
+    { icon: 'lucide:gauge', label: 'ISO', value: iso },
+];
 
-## Bilder
+<EventFacts />
 
-## Konzertbericht
+Nach dem Auftritt von [EMA](https://www.uber-arena.de/events/detail/depeche-mode-2/2018-01-19-1930) eröffneten **Depeche Mode** ihren zweiten Berliner Abend der **Global Spirit Tour** mit **Going Backwards** vom Album **Spirit**. Martin Gore sang **Sister of Night** in einer Akustikversion. Zum Auftakt der Zugabe folgte mit **Judas** ein zweiter akustischer Titel.
 
-Am 19. Januar 2018 spielten **Depeche Mode** in der Mercedes-Benz Arena in Berlin. Das Konzert gehört zur späteren Phase der **Global Spirit Tour** und steht im Archiv als Berliner Arena-Termin der Band.
+## Galerie
 
-Auch ohne eigene Galerie ist die Seite durch Ticketpreis, Venue, Albumbezug und den Link zum ursprünglichen Beitrag ein relevanter Knoten in der persönlichen Depeche-Mode-Chronologie.
+<Gallery
+    images={[
+        { src: img193000, alt: 'Ticket · Depeche Mode', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
+        { src: img205027, alt: 'Depeche Mode live um 20:50 Uhr', title: '20:50', photoDetails: photoCaption('20:50', '1,8', '1/34 s', '400') },
+        { src: img205701, alt: 'Depeche Mode live um 20:57 Uhr', title: '20:57', photoDetails: photoCaption('20:57', '1,8', '1/20 s', '640') },
+        { src: img210722, alt: 'Depeche Mode live um 21:07 Uhr', title: '21:07', photoDetails: photoCaption('21:07', '1,8', '1/45 s', '400') },
+        { src: img210942, alt: 'Depeche Mode live um 21:09 Uhr', title: '21:09', photoDetails: photoCaption('21:09', '1,8', '1/60 s', '200') },
+        { src: img211650, alt: 'Depeche Mode live um 21:16 Uhr', title: '21:16', photoDetails: photoCaption('21:16', '1,8', '1/40 s', '400') },
+        { src: img211911, alt: 'Depeche Mode live um 21:19 Uhr', title: '21:19', photoDetails: photoCaption('21:19', '1,8', '1/6 s', '100') },
+        { src: img212402, alt: 'Depeche Mode live um 21:24 Uhr', title: '21:24', photoDetails: photoCaption('21:24', '1,8', '1/60 s', '320') },
+        { src: img213024, alt: 'Depeche Mode live um 21:30 Uhr', title: '21:30', photoDetails: photoCaption('21:30', '2,8', '1/80 s', '320') },
+        { src: img214407, alt: 'Depeche Mode live um 21:44 Uhr', title: '21:44', photoDetails: photoCaption('21:44', '1,8', '1/33 s', '400') },
+        { src: img214717, alt: 'Depeche Mode live um 21:47 Uhr', title: '21:47', photoDetails: photoCaption('21:47', '1,8', '1/60 s', '400') },
+        { src: img220145, alt: 'Depeche Mode live um 22:01 Uhr', title: '22:01', photoDetails: photoCaption('22:01', '1,8', '1/30 s', '500') },
+        { src: img220424, alt: 'Depeche Mode live um 22:04 Uhr', title: '22:04', photoDetails: photoCaption('22:04', '1,8', '1/12 s', '100') },
+        { src: img220715, alt: 'Depeche Mode live um 22:07 Uhr', title: '22:07', photoDetails: photoCaption('22:07', '1,8', '1/60 s', '200') },
+        { src: img221537, alt: 'Depeche Mode live um 22:15 Uhr', title: '22:15', photoDetails: photoCaption('22:15', '1,8', '1/12 s', '100') },
+        { src: img222309, alt: 'Depeche Mode live um 22:23 Uhr', title: '22:23', photoDetails: photoCaption('22:23', '1,8', '1/33 s', '640') },
+        { src: img222455, alt: 'Depeche Mode live um 22:24 Uhr', title: '22:24', photoDetails: photoCaption('22:24', '1,8', '1/60 s', '320') },
+        { src: img224153, alt: 'Depeche Mode live um 22:41 Uhr', title: '22:41', photoDetails: photoCaption('22:41', '1,8', '1/50 s', '400') },
+        { src: img224244, alt: 'Depeche Mode live um 22:42 Uhr', title: '22:42', photoDetails: photoCaption('22:42', '1,8', '1/33 s', '400') },
+        { src: img225635, alt: 'Depeche Mode live um 22:56 Uhr', title: '22:56', photoDetails: photoCaption('22:56', '1,8', '1/80 s', '125') },
+        { src: img225652, alt: 'Depeche Mode live um 22:56 Uhr', title: '22:56', photoDetails: photoCaption('22:56', '1,8', '1/48 s', '400') },
+        { src: img225654, alt: 'Depeche Mode live um 22:56 Uhr', title: '22:56', photoDetails: photoCaption('22:56', '1,8', '1/40 s', '400') },
+    ]}
+/>
 
-**EMA** eröffnete den Abend laut dem [offiziellen Tourarchiv von Depeche Mode](https://www.archives.depechemode.com/past_tours/globalspirittour/dates.html).
+## Setlist
 
-## Pressebericht
+<Card title="Depeche Mode" icon="list-format">
+    <strong>Einspieler</strong>
+    <ul>
+        <li>Revolution <em>(The Beatles)</em></li>
+        <li>Cover Me (Alt Out)</li>
+    </ul>
+
+    <ol>
+        <li>Going Backwards</li>
+        <li>It's No Good</li>
+        <li>Barrel of a Gun</li>
+        <li>A Pain That I'm Used To <em>(Jacques Lu Cont Remix)</em></li>
+        <li>Useless</li>
+        <li>Precious</li>
+        <li>World in My Eyes</li>
+        <li>Cover Me</li>
+        <li>Sister of Night <em>(akustisch, Martin Gore)</em></li>
+        <li>Home</li>
+        <li>In Your Room</li>
+        <li>Policy of Truth</li>
+        <li>Everything Counts</li>
+        <li>Stripped</li>
+        <li>Enjoy the Silence</li>
+        <li>Never Let Me Down Again</li>
+    </ol>
+
+    <strong>Zugabe</strong>
+    <ol start="17">
+        <li>Judas <em>(akustisch)</em></li>
+        <li>Walking in My Shoes</li>
+        <li>I Feel You</li>
+        <li>Personal Jesus</li>
+    </ol>
+
+    <a href="https://www.setlist.fm/setlist/depeche-mode/2018/mercedes-benz-arena-berlin-germany-3be164f4.html" target="_blank" rel="noopener noreferrer">Setlist auf setlist.fm</a>
+</Card>
 
 ## Album
 
-## Setlist
+<Card title="Spirit" icon="seti:audio">
+    <a href="https://www.amazon.de/dp/B01N9V6BB2?tag=mysteryland-21" target="_blank" rel="noopener noreferrer">
+        <Image src={albumB01N9V6BB2} alt="Depeche Mode – Spirit" width={300} height={300} />
+    </a>
+</Card>
+
+## Presseberichte
+
+<LinkCard
+    title="Mothergrid · Lichtdesign und Sound in der Mercedes-Benz Arena"
+    href="https://www.mothergrid.de/story/depeche-mode-live-in-berlin-19-01-2018/"
+/>
+
+<LinkCard
+    title="Black-Cat-Net · Depeche Mode live in Berlin am 19. Januar 2018"
+    href="https://www.black-cat-net.de/galerie/musiklive/konzerte/2950-live-depeche-mode-berlin-19-01-2018"
+/>
+
+<LinkCard
+    title="depechemode.de · Zweiter Berliner Abend mit Setlist und Fanberichten"
+    href="https://www.depechemode.de/tour/konzerte/global-spirit-tour-2017-2018/berlin-mercedes-benz-arena-2/"
+/>

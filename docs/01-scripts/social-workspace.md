@@ -2,6 +2,17 @@
 
 Im vom Benutzer gestarteten Mysteryland-Dev-Server: <http://localhost:4322/__social/> oder <http://127.0.0.1:4322/__social/>. Kein zusätzlicher Server nötig. Nach dem ersten Einbau der Vite-Konfiguration muss ein bereits laufender Dev-Server gegebenenfalls vom Benutzer neu gestartet werden.
 
+Im [Bildimport](http://localhost:4322/__media-import/) schaltet die bestätigte Live-Galerie die Ankündigung frei. Beim Wiedereinstieg „Deployment abrufen“ wählen, um die gespeicherte Bestätigung am aktuellen Stand zu prüfen. Der Link öffnet die Werkstatt für dasselbe Event in „Vor dem Event · Ankündigung“. Bei neuen Entwürfen haben vorhandene Bildvorgaben Vorrang. Sonst sind als Plakat oder Poster beschriftete Motive vorgeschlagen. Auswahl und öffentlichen Link vor dem Erzeugen prüfen. Gespeicherte Entwürfe öffnen direkt. Beim Zurückwechseln in den Bildimport aktualisiert sich der gespeicherte Stand je Kanal.
+
+### Rückblick nach dem Konzert
+
+1. Im Bildimport die Galerie abgleichen, die Website prüfen und die Live-Galerie bestätigen. Unter **Social-Media-Rückblick** den Rückblick oder direkt die Instagram-Story öffnen. Die Werkstatt übernimmt Event und Phase „Nach dem Event“. Texte, Freigaben und Belege der Ankündigung bleiben getrennt.
+2. Eigene Eindrücke ergänzen und ein bis zehn Bilder auswählen. „Letzter Import“ kennzeichnet noch vorhandene Fotos mit dem Schlagwort „Foto“ aus dem letzten erfolgreichen Import für dieses Event. Der Browser merkt sich die endgültigen Dateinamen lokal. Ohne Vorschlag die Bilder selbst auswählen. „Importauswahl wiederherstellen“ setzt nur die Bildauswahl zurück.
+3. Für eine neue Instagram-Story vor dem Erzeugen der Beiträge **Auswahl für neue Story verwenden** wählen. Die Reihenfolge folgt der Galerie. Jedes Bild einzeln beschriften und die Story separat speichern. Sobald die Story bearbeitet wurde oder ein gespeicherter Story-Entwurf vorliegt, ist die Übernahme ausgeblendet.
+4. Beiträge erzeugen, je Kanal prüfen und separat freigeben. Beim Zurückwechseln zeigt der Bildimport den Stand der Beiträge und der lokalen Rückblick-Story. Ein vorhandener Entwurf hat Vorrang. Die Werkstatt veröffentlicht nichts automatisch.
+
+### Beiträge bearbeiten
+
 1. Event und Phase auswählen: Ankündigung vor dem Event oder Rückblick danach.
 2. Eigene Texte, bis zu fünf Hashtags und Galeriebilder auswählen. Vorhandene Social-Vorgaben dienen nur bei Ankündigungen als Ausgangspunkt; Rückblicke beginnen ohne übernommene Ankündigung.
 3. Medien und Texte erzeugen. Die Werkstatt verwendet den bestehenden `event:social`-Generator mit den Formaten für Facebook, Instagram und WhatsApp.
@@ -27,6 +38,14 @@ In der [Social-Werkstatt](http://localhost:4322/__social/) **Nach dem Event · R
 Pro Bildkarte eine Datei in der gewünschten Reihenfolge wählen. Hoch- und Querformat werden vollständig eingepasst. Die letzte Karte kann eine Widmung enthalten. Persönliche Namen und Erinnerungen immer für das jeweilige Event formulieren. Das Datum bezieht sich auf das Konzert. Angaben wie „Heute vor vier Jahren“ vor der Veröffentlichung mit dem geplanten Tag abgleichen.
 
 Den gemeinsamen Instagram-Text vollständig schreiben. Die Werkstatt ergänzt nur die separat eingegebenen Hashtags. Facebook und WhatsApp erhalten die drei gewählten Bilder in ihren bisherigen Formaten. Vor der Freigabe alle fünf Karten in der Vorschau prüfen. Die Kartentexte sind Teil der JPEGs. Für geänderte Karten nach der Erzeugung eine neue Beitragsrunde verwenden.
+
+## Instagram-Story selbst gestalten
+
+Beim Speichern merkt sich die Werkstatt die Prüfsumme jedes verwendeten Galeriebilds. Hat sich die Datei unter demselben Namen geändert, vergleiche die bisherige Story mit dem aktuellen Motiv. Wähle **Aktuelles Motiv übernehmen** oder ein anderes Bild. Erst das Speichern aktualisiert den Entwurf. Bei älteren Storys ohne Prüfsummen ist die Bestätigung einmalig nötig.
+
+In der Social-Werkstatt Event und Phase wählen und **Instagram-Story · 1080 × 1920** öffnen. Mit `&story=1` im Eventlink öffnet sich der Bereich direkt. Pro Bild ein Galeriemotiv, einen kurzen Text und optional bis zu fünf Hashtags wählen. Über „Bild hinzufügen“ und „Nach oben“/„Nach unten“ bis zu zehn Bilder anordnen.
+
+**Story speichern und JPEGs erzeugen** speichert den eigenen Story-Entwurf unter `.social/<Eventdatum>/story-<Phase>.json`. Vor dem Event und danach sind separate Storys möglich, auch bei bestehendem Feed. Die Vorschau zeigt nach dem Speichern die fertigen JPEGs. Änderungen vor dem Wechsel von Event oder Phase speichern. Die Bilder einzeln in Reihenfolge herunterladen und vor dem manuellen Teilen prüfen. Eingebettete Hashtags sind nicht anklickbar. Musik und interaktive Sticker bei Bedarf auf der Plattform ergänzen. Feed-Freigaben und bereits geteilte Storys bleiben unverändert.
 
 ## Instagram: Feed → Story → Highlight
 

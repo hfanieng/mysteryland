@@ -3,24 +3,27 @@ title: "AC/DC live in Gelsenkirchen, VELTINS-Arena - 12. Juli 2015"
 sidebar:
   label: "AC/DC"
 displayTitle: "AC/DC"
-subtitle: "VELTINS-Arena · Gelsenkirchen · 12. Juli 2015"
-description: "Eventbericht über das Konzert von AC/DC auf der Rock or bust in VELTINS-Arena in Gelsenkirchen am 12.07.2015."
-tour: "Rock or bust"
+description: "AC/DC am 12. Juli 2015 in der VELTINS-Arena Gelsenkirchen. Fotos und Setlists der Rock or Bust World Tour mit The Whiskey Foundation und Vintage Trouble."
+tour: "Rock or Bust World Tour"
 artist: ["AC/DC"]
+status: "completed"
 category: "Konzert"
-ticketCategory: "Tor Nord Stehplatz"
-support: ["Whiskey Foundation","Vintage Trouble"]
+ticketCategory: "Stehplatz Veltins Nordkurve, Block N2, Tor Nord"
+support: ["The Whiskey Foundation", "Vintage Trouble"]
 pubDate: 2015-07-12
+startTime: "18:00"
 country: "Deutschland"
 city: "Gelsenkirchen"
 venue: "VELTINS-Arena"
-organizer: ["United Promoters AG","concertteam nrw GmbH"]
+organizer: ["United Promoters AG", "Concert Team NRW GmbH"]
 price: 99.55
 asin: "B00O8NQJLY"
 ogImage: "/og/events/2015/2015-07-12.jpg"
-tags: ["€99.55", "2015", "AC/DC", "Vintage Trouble" ,"Whiskey Foundation", "Concert Team Düsseldorf", "Deutschland", "Gelsenkirchen", "Konzert", "Veltins-Arena", "Rock or bust"]
+canonicalUrl: "/events/2015/2015-07-12/"
+tags: ["2015", "AC/DC", "Concert Team NRW GmbH", "Deutschland", "Gelsenkirchen", "Konzert", "Rock or Bust", "Rock or Bust World Tour", "The Whiskey Foundation", "United Promoters AG", "VELTINS-Arena", "Vintage Trouble"]
 ---
-import { Card } from '@astrojs/starlight/components';
+
+import { Card, LinkCard } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
@@ -35,41 +38,86 @@ import img222047 from '../../../gallery/2015/07/12/2015-07-12_22-20-47.jpg';
 import img222818 from '../../../gallery/2015/07/12/2015-07-12_22-28-18.jpg';
 import albumB00O8NQJLY from '../../../gallery/cover/B00O8NQJLY.jpg';
 
-<EventFacts hide={["Typ"]} />
+export const ticketCaption = [
+    { icon: 'lucide:ticket', label: 'Preis laut Ticket', value: '99,55 €' },
+    { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '18:00' },
+];
 
-Wenn AC/DC die Bühne betreten, gibt es keine lange Anlaufphase. Vom ersten Ton an stand die Veltins-Arena unter Strom. 
-Angus Young wirbelte mit seiner unverwechselbaren Energie über die Bühne, während Brian Johnson die großen Klassiker mit seiner markanten Stimme präsentierte.
+export const photoCaption = (time, aperture, exposure, iso) => [
+    { icon: 'lucide:clock', label: 'Aufnahmezeit', value: time },
+    { icon: 'lucide:camera', label: 'Kamera', value: 'Canon PowerShot SX200 IS' },
+    { icon: 'lucide:aperture', label: 'Blende', value: 'ƒ/' + aperture },
+    { icon: 'lucide:timer', label: 'Belichtungszeit', value: exposure },
+    { icon: 'lucide:gauge', label: 'ISO', value: iso },
+];
 
-Mit Hymnen wie **Back In Black**, **Thunderstruck**, **Hells Bells** und **Highway to Hell** verwandelten die Australier das Stadion in ein einziges Meer aus singenden Fans. Dazu kamen die legendären Showelemente der Band: die riesige Glocke bei **Hells Bells**, 
-spektakuläre **Angus-Solos** und die Kanonen bei **For Those About To Rock (We Salute You)**n.
+<EventFacts />
 
-Trotz einiger personeller Veränderungen zeigte sich AC/DC auch 2015 als eingespielte Rockmaschine. Die Mischung aus zeitlosen Songs, einer beeindruckenden Bühnenshow und der ungebrochenen Spielfreude der Band machte diesen Abend zu einem echten Highlight für jeden Rockfan.
+Am 12. Juli 2015 eröffneten **The Whiskey Foundation** aus München den Abend in der **VELTINS-Arena** in Gelsenkirchen. Auf sie folgten **Vintage Trouble**, bevor **AC/DC** mit dem Titelsong von **Rock or Bust** loslegten.
+
+Bei „Let There Be Rock“ führte der Laufsteg Angus Young mitten ins Publikum. Dort hob sich die Plattform für sein Gitarrensolo. Zur Zugabe spielte Young das Intro von „Highway to Hell“ allein, beim Finale „For Those About to Rock (We Salute You)“ feuerten die Kanonen.
 
 ## Galerie
 
 <Gallery
     images={[
-        { src: img190000, alt: 'Ticket', title: 'Ticket' },
-        { src: img211642, alt: 'AC/DC auf der Bühne', title: '21:16 Uhr' },
-        { src: img213612, alt: 'AC/DC auf der Bühne', title: '21:36 Uhr' },
-        { src: img214331, alt: 'AC/DC auf der Bühne', title: '21:43 Uhr' },
-        { src: img220142, alt: 'AC/DC auf der Bühne', title: '22:01 Uhr' },
-        { src: img221104, alt: 'AC/DC auf der Bühne', title: '22:11 Uhr' },
-        { src: img221504, alt: 'AC/DC auf der Bühne', title: '22:15 Uhr' },
-        { src: img222047, alt: 'AC/DC auf der Bühne', title: '22:20 Uhr' },
-        { src: img222818, alt: 'AC/DC auf der Bühne', title: '22:28 Uhr' },
+        { src: img190000, alt: 'Ticket für AC/DC am 12. Juli 2015 in der VELTINS-Arena Gelsenkirchen, Nordkurve Block N2', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
+        { src: img211642, alt: 'Blick über das Publikum auf den violett beleuchteten Bühnenbogen von AC/DC', title: '21:16', photoDetails: photoCaption('21:16', '4,5', '1/8 s', '250') },
+        { src: img213612, alt: 'Brian Johnson auf den beiden seitlichen Videoleinwänden', title: '21:36', photoDetails: photoCaption('21:36', '4,5', '1/15 s', '250') },
+        { src: img214331, alt: 'Weiße Scheinwerfer umrahmen die Bühne in der VELTINS-Arena', title: '21:43', photoDetails: photoCaption('21:43', '4,0', '1/50 s', '250') },
+        { src: img220142, alt: 'Rot beleuchteter Bühnenbogen mit dem AC/DC-Schriftzug und zwei Hörnern', title: '22:01', photoDetails: photoCaption('22:01', '4,5', '1/10 s', '250') },
+        { src: img221104, alt: 'AC/DC unter weißen Lichtkegeln vor rotem Bühnenhintergrund', title: '22:11', photoDetails: photoCaption('22:11', '5,0', '1/8 s', '250') },
+        { src: img221504, alt: 'Videoprojektion vor einem roten Vorhang unter dem AC/DC-Logo', title: '22:15', photoDetails: photoCaption('22:15', '4,5', '1/20 s', '250') },
+        { src: img222047, alt: 'Weiße Lichtstrahlen durch den Nebel über der Bühne', title: '22:20', photoDetails: photoCaption('22:20', '5,0', '1/250 s', '160') },
+        { src: img222818, alt: 'Angus Young auf der erhöhten Plattform vor der Großaufnahme seiner Gitarre', title: '22:28', photoDetails: photoCaption('22:28', '4,5', '1/15 s', '250') },
     ]}
 />
 
-## Videos
+## Setlists
 
-TBA
-
-## Setlist
-
-<Card title="Songs" icon="list-format">
+<Card title="The Whiskey Foundation" icon="list-format">
     <ol>
-        <li></li>
+        <li>Buried My Body</li>
+        <li>Waterman</li>
+        <li>Liars</li>
+        <li>Do You Need My Love</li>
+        <li>Secrets</li>
+        <li>Drunken Monkeys</li>
+        <li>Whole Lotta Lovin’</li>
+        <li>Ridin'</li>
+        <li>Do You Like Huggin’</li>
+        <li>Man Of The Mood</li>
+    </ol>
+
+    <a href="https://www.setlist.fm/setlist/the-whiskey-foundation/2015/veltins-arena-gelsenkirchen-germany-4bf6e7c6.html" target="_blank" rel="noopener noreferrer">Setlist auf setlist.fm</a>
+</Card>
+
+<Card title="Vintage Trouble" icon="list-format">
+    <strong>Einspieler</strong>
+    <ul>
+        <li>Hound Dog <em>(Big Mama Thornton)</em></li>
+    </ul>
+
+    <ol>
+        <li>High Times (They Are Coming)</li>
+        <li>Blues Hand Me Down</li>
+        <li>Total Strangers</li>
+        <li>Nancy Lee</li>
+        <li>Angel City, California</li>
+        <li>Run Like the River</li>
+        <li>Strike Your Light</li>
+    </ol>
+
+    <a href="https://www.setlist.fm/setlist/vintage-trouble/2015/veltins-arena-gelsenkirchen-germany-5bf6e7c0.html" target="_blank" rel="noopener noreferrer">Setlist auf setlist.fm</a>
+</Card>
+
+<Card title="AC/DC" icon="list-format">
+    <strong>Einspieler</strong>
+    <ul>
+        <li>Intro</li>
+    </ul>
+
+    <ol>
         <li>Rock or Bust</li>
         <li>Shoot to Thrill</li>
         <li>Hell Ain't a Bad Place to Be</li>
@@ -87,8 +135,12 @@ TBA
         <li>Have a Drink on Me</li>
         <li>T.N.T.</li>
         <li>Whole Lotta Rosie</li>
-        <li>Let There Be Rock (with Angus Young guitar solo on a raised platform in the crowd)</li>
-        <li>Highway to Hell (with Angus Young guitar solo intro)</li>
+        <li>Let There Be Rock <em>(Gitarrensolo von Angus Young auf der Hebebühne)</em></li>
+    </ol>
+
+    <strong>Zugabe</strong>
+    <ol start="19">
+        <li>Highway to Hell <em>(Gitarrenintro von Angus Young)</em></li>
         <li>For Those About to Rock (We Salute You)</li>
     </ol>
 
@@ -97,9 +149,24 @@ TBA
 
 ## Album
 
-<Card title="Rock Or Bust" icon="seti:audio">
+Vom 2014 erschienenen Album **[Rock or Bust](https://www.acdc.com/music/rock-or-bust/)** spielten AC/DC auf Schalke neben dem Titelstück auch „Play Ball“ und „Baptism by Fire“.
+
+<Card title="Rock or Bust" icon="seti:audio">
     <a href="https://www.amazon.de/dp/B00O8NQJLY?tag=mysteryland-21" target="_blank" rel="noopener noreferrer">
-        <Image src={albumB00O8NQJLY} alt="Rock Or Bust" width={300} height={300} />
+        <Image src={albumB00O8NQJLY} alt="AC/DC – Rock or Bust" width={300} height={300} />
     </a>
 </Card>
 
+## Presseberichte
+
+<LinkCard
+    title="Monkeypress · AC/DC in der VELTINS-Arena Gelsenkirchen"
+    description="Konzertbericht mit Fotos vom 12. Juli 2015, vom Auftritt der Münchner Vorband bis zum Kanonenfinale."
+    href="https://monkeypress.de/2015/07/live/konzertberichte/konzertbericht-acdc-gelsenkirchen-veltins-arena-fotos-setlist-review/"
+/>
+
+<LinkCard
+    title="Reflections of Darkness · AC/DC live in Gelsenkirchen"
+    description="Englischsprachiger Bericht mit Fotos und Setlists von The Whiskey Foundation, Vintage Trouble und AC/DC."
+    href="https://www.reflectionsofdarkness.com/artists-a-e/15906-live-review-ac-dc-gelsenkirchen-2015"
+/>

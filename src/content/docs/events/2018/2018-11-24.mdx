@@ -3,42 +3,83 @@ title: "Mind2Mode live in Hagen, Stadthalle - 24. November 2018"
 sidebar:
   label: "Mind2Mode"
 displayTitle: "Mind2Mode"
-subtitle: "Stadthalle · Hagen · 24. November 2018"
-description: "Eventbericht über das Konzert von Mind2Mode in Stadthalle in Hagen am 24. November 2018."
+description: "Mind2Mode und microClocks am 24. November 2018 in der Stadthalle Hagen. Die Show Stadium Rock Legends vereinte Songs von Depeche Mode, U2 und Simple Minds."
+tour: "Stadium Rock Legends"
 status: "completed"
 category: "Konzert"
 pubDate: 2018-11-24
+startTime: "19:45"
 country: "Deutschland"
 city: "Hagen"
 venue: "Stadthalle"
 artist: ["Mind2Mode"]
+support: "microClocks"
+organizer: "58//EVENT"
+ticketCategory: "Stehplatz"
 price: 24.00
 ogImage: "/apple-touch-icon.png"
-tags:
-  - "2018"
-  - "58/Event"
-  - "Deutschland"
-  - "Hagen"
-  - "Mind2Mode"
-  - "Stadthalle"
-  - "Konzert"
+canonicalUrl: "/events/2018/2018-11-24/"
+tags: ["2018", "58//EVENT", "Deutschland", "Hagen", "Mind2Mode", "Stadthalle", "Konzert", "microClocks", "Stadium Rock Legends", "Depeche Mode", "U2", "Simple Minds"]
 ---
+
+import { LinkCard } from '@astrojs/starlight/components';
 import EventFacts from '@components/EventFacts.astro';
+import Gallery from '@components/Gallery.astro';
+import img194500 from '../../../gallery/2018/11/24/2018-11-24_19-45-00.jpg';
+import img194501 from '../../../gallery/2018/11/24/2018-11-24_19-45-01.jpg';
+import img210512 from '../../../gallery/2018/11/24/2018-11-24_21-05-12.jpg';
+import img214747 from '../../../gallery/2018/11/24/2018-11-24_21-47-47.jpg';
+import img220801 from '../../../gallery/2018/11/24/2018-11-24_22-08-01.jpg';
+import img222426 from '../../../gallery/2018/11/24/2018-11-24_22-24-26.jpg';
+import img224333 from '../../../gallery/2018/11/24/2018-11-24_22-43-33.jpg';
+import img225834 from '../../../gallery/2018/11/24/2018-11-24_22-58-34.jpg';
+import img232733 from '../../../gallery/2018/11/24/2018-11-24_23-27-33.jpg';
+import img233151 from '../../../gallery/2018/11/24/2018-11-24_23-31-51.jpg';
+import img234555 from '../../../gallery/2018/11/24/2018-11-24_23-45-55.jpg';
 
-## Details
+export const ticketMotifCaption = [
+    { icon: 'lucide:ticket', label: 'Ticketmotiv', value: '58//EVENT' },
+    { icon: 'lucide:calendar', label: 'Konzertdatum', value: '24.11.2018' },
+];
 
-<EventFacts hide={["Typ"]} />
+export const ticketCaption = [
+    { icon: 'lucide:ticket', label: 'Preis laut Ticket', value: '24,00 €' },
+    { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '19:45' },
+];
 
-## Bilder
+export const photoCaption = (time, aperture, exposure, iso) => [
+    { icon: 'lucide:clock', label: 'Aufnahmezeit', value: time },
+    { icon: 'lucide:camera', label: 'Kamera', value: 'Apple iPhone 8 Plus' },
+    { icon: 'lucide:aperture', label: 'Blende', value: 'ƒ/' + aperture },
+    { icon: 'lucide:timer', label: 'Belichtungszeit', value: exposure },
+    { icon: 'lucide:gauge', label: 'ISO', value: iso },
+];
 
-## Konzertbericht
+<EventFacts />
 
-Am 24. November 2018 spielte **Mind2Mode** in der Stadthalle Hagen. Das Event steht im Archiv für einen Tribute-Abend mit Bezug zu **Simple Minds**, **Depeche Mode** und **U2**.
+Am 24. November 2018 öffnete die **Stadthalle Hagen** um 19:00 Uhr ihre Türen. Den Abend eröffneten **microClocks**. Anschließend spielten **Mind2Mode** in ihrer Show **Stadium Rock Legends** Songs von **Depeche Mode**, **U2** und **Simple Minds**.
 
-Die Stadthalle Hagen taucht im Konzertarchiv immer wieder als vertraute regionale Venue auf. Diese Seite ergänzt die Hagener Chronologie um einen Abend, der weniger durch ein einzelnes Album als durch den Live-Rahmen und das Tribute-Konzept geprägt ist.
+## Galerie
 
-## Pressebericht
+<Gallery
+    images={[
+        { src: img194500, alt: 'Ticketmotiv · Mind2Mode – Stadium Rock Legends', title: 'Ticketmotiv', fit: 'contain', captionParts: ticketMotifCaption },
+        { src: img194501, alt: 'Eventim-Ticket · Mind2Mode', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
+        { src: img210512, alt: 'Mind2Mode live um 21:05 Uhr', title: '21:05', photoDetails: photoCaption('21:05', '1,8', '1/38 s', '400') },
+        { src: img214747, alt: 'Mind2Mode live um 21:47 Uhr', title: '21:47', photoDetails: photoCaption('21:47', '1,8', '1/9 s', '100') },
+        { src: img220801, alt: 'Mind2Mode live um 22:08 Uhr', title: '22:08', photoDetails: photoCaption('22:08', '1,8', '1/40 s', '400') },
+        { src: img222426, alt: 'Mind2Mode live um 22:24 Uhr', title: '22:24', photoDetails: photoCaption('22:24', '1,8', '1/9 s', '100') },
+        { src: img224333, alt: 'Mind2Mode live um 22:43 Uhr', title: '22:43', photoDetails: photoCaption('22:43', '1,8', '1/4 s', '100') },
+        { src: img225834, alt: 'Mind2Mode live um 22:58 Uhr', title: '22:58', photoDetails: photoCaption('22:58', '1,8', '1/13 s', '100') },
+        { src: img232733, alt: 'Mind2Mode live um 23:27 Uhr', title: '23:27', photoDetails: photoCaption('23:27', '1,8', '1/11 s', '100') },
+        { src: img233151, alt: 'Mind2Mode live um 23:31 Uhr', title: '23:31', photoDetails: photoCaption('23:31', '1,8', '1/6 s', '100') },
+        { src: img234555, alt: 'Mind2Mode live um 23:45 Uhr', title: '23:45', photoDetails: photoCaption('23:45', '1,8', '1/60 s', '160') },
+    ]}
+/>
 
-## Album
+## Links
 
-## Setlist
+<LinkCard
+    title="Mind2Mode · Die Tribute-Show"
+    href="https://www.mind2mode.com/"
+/>

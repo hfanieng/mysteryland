@@ -3,44 +3,102 @@ title: "Extrabreit live in Hagen, Stadthalle - 7. Dezember 2019"
 sidebar:
   label: "Extrabreit"
 displayTitle: "Extrabreit"
-subtitle: "Stadthalle · Hagen · 7. Dezember 2019"
-description: "Eventbericht über das Konzert von Extrabreit auf der 40 Jahre + in Stadthalle in Hagen am 7. Dezember 2019."
+description: "Extrabreit am 7. Dezember 2019 in der Stadthalle Hagen. Vierzig Jahre nach dem Auftritt auf dem Wilhelmsplatz kamen die Breiten mit „40 Jahre +“ zurück nach Hagen."
+tour: "40 Jahre +"
 status: "completed"
 category: "Konzert"
 pubDate: 2019-12-07
+startTime: "20:30"
 country: "Deutschland"
 city: "Hagen"
 venue: "Stadthalle"
 artist: ["Extrabreit"]
-tour: "40 Jahre +"
+organizer: "58//EVENT"
+ticketCategory: "Stehplatz"
 price: 31.64
 ogImage: "/apple-touch-icon.png"
-tags:
-  - "2019"
-  - "58/Event"
-  - "Deutschland"
-  - "Extrabreit"
-  - "Hagen"
-  - "Stadthalle"
-  - "40 Jahre +"
-  - "Konzert"
+canonicalUrl: "/events/2019/2019-12-07/"
+tags: ["2019", "58//EVENT", "Deutschland", "Extrabreit", "Hagen", "Stadthalle", "40 Jahre +", "Konzert"]
 ---
+
+import { Card, LinkCard } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
+import Gallery from '@components/Gallery.astro';
+import img203000 from '../../../gallery/2019/12/07/2019-12-07_20-30-00.jpg';
+import img203346 from '../../../gallery/2019/12/07/2019-12-07_20-33-46.jpg';
+import img203645 from '../../../gallery/2019/12/07/2019-12-07_20-36-45.jpg';
+import img204836 from '../../../gallery/2019/12/07/2019-12-07_20-48-36.jpg';
+import img205313 from '../../../gallery/2019/12/07/2019-12-07_20-53-13.jpg';
+import img211804 from '../../../gallery/2019/12/07/2019-12-07_21-18-04.jpg';
+import img211936 from '../../../gallery/2019/12/07/2019-12-07_21-19-36.jpg';
+import img212213 from '../../../gallery/2019/12/07/2019-12-07_21-22-13.jpg';
+import img212517 from '../../../gallery/2019/12/07/2019-12-07_21-25-17.jpg';
+import img214031 from '../../../gallery/2019/12/07/2019-12-07_21-40-31.jpg';
+import img214342 from '../../../gallery/2019/12/07/2019-12-07_21-43-42.jpg';
+import img221724 from '../../../gallery/2019/12/07/2019-12-07_22-17-24.jpg';
+import img225128 from '../../../gallery/2019/12/07/2019-12-07_22-51-28.jpg';
+import albumCover from '../../../gallery/cover/extrabreit-neues-von-hiob.jpg';
 
-## Details
+export const ticketCaption = [
+    { icon: 'lucide:ticket', label: 'Preis laut Ticket', value: '31,64 €' },
+    { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '20:30' },
+];
 
-<EventFacts hide={["Typ", "Tour"]} />
+export const photoCaption = (time, aperture, exposure, iso) => [
+    { icon: 'lucide:clock', label: 'Aufnahmezeit', value: time },
+    { icon: 'lucide:camera', label: 'Kamera', value: 'Apple iPhone 8 Plus' },
+    { icon: 'lucide:aperture', label: 'Blende', value: 'ƒ/' + aperture },
+    { icon: 'lucide:timer', label: 'Belichtungszeit', value: exposure },
+    { icon: 'lucide:gauge', label: 'ISO', value: iso },
+];
 
-## Bilder
+<EventFacts />
 
-## Konzertbericht
+„Live in Hometown Hagen“ stand auf der Eintrittskarte für den 7. Dezember 2019. Der Zusatz **40 Jahre +** passte auch zu meiner eigenen Konzertgeschichte. Beim [Stadtteilfest auf dem Wilhelmsplatz](/events/1979/1979-09-29/) in Hagen-Wehringhausen hatte ich **Extrabreit** schon am 29. September 1979 erlebt.
 
-Am 7. Dezember 2019 spielten **Extrabreit** in der Stadthalle Hagen. Der Abend gehörte zur **40 Jahre +**-Phase und führt die persönliche Verbindung zur Hagener Bandgeschichte weiter.
+## Galerie
 
-Extrabreit ist im Mysteryland-Archiv einer der wiederkehrenden roten Fäden von den frühen Konzerten bis zu späteren Stadthallen-Terminen. Diese Seite hält einen weiteren Hagener Auftritt kurz vor den pandemiebedingten Brüchen der folgenden Jahre fest.
+<Gallery
+    images={[
+        { src: img203000, alt: 'Ticket für Extrabreit am 7. Dezember 2019 in der Stadthalle Hagen', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
+        { src: img203346, alt: 'Extrabreit live um 20:33 Uhr', title: '20:33', photoDetails: photoCaption('20:33', '1,8', '1/16 s', '100') },
+        { src: img203645, alt: 'Extrabreit live um 20:36 Uhr', title: '20:36', photoDetails: photoCaption('20:36', '1,8', '1/11 s', '100') },
+        { src: img204836, alt: 'Extrabreit live um 20:48 Uhr', title: '20:48', photoDetails: photoCaption('20:48', '1,8', '1/15 s', '1000') },
+        { src: img205313, alt: 'Extrabreit live um 20:53 Uhr', title: '20:53', photoDetails: photoCaption('20:53', '1,8', '1/4 s', '125') },
+        { src: img211804, alt: 'Extrabreit live um 21:18 Uhr', title: '21:18', photoDetails: photoCaption('21:18', '1,8', '1/17 s', '640') },
+        { src: img211936, alt: 'Extrabreit live um 21:19 Uhr', title: '21:19', photoDetails: photoCaption('21:19', '1,8', '1/30 s', '400') },
+        { src: img212213, alt: 'Extrabreit live um 21:22 Uhr', title: '21:22', photoDetails: photoCaption('21:22', '1,8', '1/7 s', '100') },
+        { src: img212517, alt: 'Extrabreit live um 21:25 Uhr', title: '21:25', photoDetails: photoCaption('21:25', '1,8', '1/9 s', '100') },
+        { src: img214031, alt: 'Extrabreit live um 21:40 Uhr', title: '21:40', photoDetails: photoCaption('21:40', '1,8', '1/33 s', '400') },
+        { src: img214342, alt: 'Extrabreit live um 21:43 Uhr', title: '21:43', photoDetails: photoCaption('21:43', '1,8', '1/16 s', '64') },
+        { src: img221724, alt: 'Extrabreit live um 22:17 Uhr', title: '22:17', photoDetails: photoCaption('22:17', '1,8', '1/32 s', '400') },
+        { src: img225128, alt: 'Extrabreit live um 22:51 Uhr', title: '22:51', photoDetails: photoCaption('22:51', '1,8', '1/7 s', '80') },
+    ]}
+/>
 
-## Pressebericht
+## Interview
+
+<LinkCard
+    title="Stadthalle Hagen · 40 Jahre Pop-Punk"
+    description="Schlagzeuger Rolf Möller erzählt Jörn Raith, warum die Breiten früher in den Nachbarstädten spielten und was er für den 7. Dezember 2019 in Hagen versprach."
+    href="https://kongress-eventpark.de/40-jahre-pop-punk-extrabreit-rockt-die-stadthalle-hagen/"
+/>
+
+## Setlist
+
+<LinkCard
+    title="Extrabreit in der Stadthalle Hagen auf setlist.fm"
+    description="Für den 7. Dezember 2019 sind dort bislang keine Songs eingetragen."
+    href="https://www.setlist.fm/setlist/extrabreit/2019/stadthalle-hagen-germany-2b9a4802.html"
+/>
 
 ## Album
 
-## Setlist
+**Neues von Hiob** war beim Hagener Konzert das jüngste Studioalbum der Band. Es erschien im Mai 2008. Der Nachfolger **Auf Ex!** folgte im November 2020.
+
+<Card title="Neues von Hiob" icon="seti:audio">
+    <a href="https://www.die-breiten.de/diskografie-alben.php" target="_blank" rel="noopener noreferrer">
+        <Image src={albumCover} alt="Extrabreit – Neues von Hiob" width={300} />
+    </a>
+</Card>

@@ -26,12 +26,14 @@ social:
   images: ["2027-02-21_00-00-00"]
 tags: ["Thundermother", "Bonafide", "Deutschland", "Konzert", "Bochum", "Zeche", "Mothers of Thunder Tour 2027", "2027"]
 ---
-import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 import EmptyState from '@hfanieng/ui/empty-state';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
 
 import img000000 from '../../../gallery/2027/02/21/2027-02-21_00-00-00.jpg';
+import albumCover from '../../../gallery/cover/thundermother-mothers-of-thunder.jpg';
 import tourPoster from '../../../gallery/2027/02/21/thundermother-mothers-of-thunder-tour-2027.jpg';
 
 export const posterCaption = [
@@ -62,6 +64,15 @@ Einlass ist um **19 Uhr**, das Konzert beginnt um **20 Uhr**. Die Zeche befindet
 ## Setlist
 
 <EmptyState title="Setlist noch nicht verfügbar" description="Die Songs werden nach dem Konzert ergänzt." />
+
+## Album
+
+<Card title="Mothers of Thunder" icon="seti:audio">
+    <a href="https://thundermother.bandcamp.com/album/mothers-of-thunder" target="_blank" rel="noopener noreferrer">
+        <Image src={albumCover} alt="Thundermother – Mothers of Thunder auf Bandcamp" width={300} height={300} />
+    </a>
+    <p>Für den 5. Februar 2027 bei Napalm Records angekündigt.</p>
+</Card>
 
 ## Weitere Informationen
 

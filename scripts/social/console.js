@@ -18,14 +18,16 @@ async function request(url, input) {
 async function run(action) {
   if (busy) return;
   busy = true;
+  $('story').inert = true;
   for (const id of ['event', 'phase', 'load', 'generate']) $(id).disabled = true;
   $('notice').textContent = 'Wird verarbeitet …';
   try { await action(); $('notice').textContent = 'Bereit. Bitte Beiträge und Medien sorgfältig prüfen.'; }
   catch (error) { $('notice').textContent = error.message; }
   finally {
     busy = false;
+    $('story').inert = false;
     for (const id of ['event', 'phase', 'load']) $(id).disabled = false;
-    $('generate').disabled = !selection;
+    updateGenerate();
   }
 }
 function el(tag, text, parent) { const node = document.createElement(tag); if (tag === 'button') node.className = 'button'; if (text) node.textContent = text; parent?.append(node); return node; }
@@ -113,6 +115,7 @@ function setupThrowback(info) {
   $('layout').onchange = () => {
     panel.hidden = $('layout').value !== 'throwback';
     $('gallery').hidden = !panel.hidden;
+    updateGenerate();
   };
   $('layout').dispatchEvent(new Event('change'));
   if ($('format').hidden || draft) return;
@@ -144,29 +147,280 @@ function setupThrowback(info) {
     closing: [...panel.querySelectorAll('.closing')].map(input => input.value),
   });
 }
+function selectedPhotos() {
+  return [...$('images').querySelectorAll('input:checked')].map(input => input.value);
+}
+
+function updateGenerate() {
+  const count = selectedPhotos().length;
+  const recap = !$('recap-selection').hidden && !$('gallery').hidden;
+  $('generate').disabled = busy || !selection || (recap && (!count || count > 10));
+  $('recap-to-story').disabled = !count || count > 10;
+  $('recap-clear').disabled = !count;
+  $('recap-count').textContent = count + ' von maximal 10 Bildern ausgewählt.' +
+    (count > 10 ? ' Bitte reduziere die Auswahl.' : '');
+}
+
 let readThrowback;
+const params = new URLSearchParams(location.search);
+async function showImages(info, requested) {
+  const { date, phase } = requested;
+  const guided = date === params.get('date') && phase === params.get('phase');
+  const hint = $('preparation');
+  hint.textContent = phase === 'before' ? 'Wähle passende Motive für die Ankündigung.' : 'Für einen Rückblick bitte eigene Eindrücke und passende Fotos auswählen.';
+  const captions = new Map();
+  const imported = new Set();
+  if (guided && phase === 'after') {
+    try {
+      const names = JSON.parse(localStorage.getItem('mysteryland:recap:' + date) || '[]');
+      if (Array.isArray(names)) {
+        for (const name of names) if (info.images.includes(name)) imported.add(name);
+      }
+    } catch {
+      // Storage is optional. The gallery remains available for manual selection.
+    }
+  }
+  if (guided && !info.draft) {
+    const gallery = await request('/__media-import/gallery?date=' + encodeURIComponent(date));
+    if (gallery.changed) throw new Error('Galerie geändert. Bitte im Bildimport erneut prüfen.');
+    for (const item of gallery.items) captions.set(item.filename, item.alt || '');
+    for (const name of imported) if (!captions.has(name)) imported.delete(name);
+    hint.textContent = 'Prüfe die Bildauswahl und den öffentlichen Eventlink. ';
+    if (phase === 'after') {
+      hint.textContent = imported.size
+        ? 'Fotos aus dem letzten Import sind vorausgewählt. Prüfe die Auswahl und ergänze deine Eindrücke. '
+        : 'Keine neuen Fotos aus dem letzten Import in diesem Browser gefunden. Wähle die Bilder für den Rückblick selbst aus. ';
+    }
+    const url = `https://mysteryland.biz/events/${date.slice(0, 4)}/${date}/`;
+    const link = el('a', url, hint);
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noreferrer';
+  }
+  $('images').replaceChildren();
+  $('recap-selection').hidden = phase !== 'after' || !!info.draft;
+  $('recap-reset').hidden = !imported.size;
+  $('images').onchange = updateGenerate;
+  function setSelection(restore) {
+    for (const input of $('images').querySelectorAll('input')) {
+      input.checked = restore && imported.has(input.value);
+    }
+    updateGenerate();
+  }
+  $('recap-reset').onclick = () => setSelection(true);
+  $('recap-clear').onclick = () => setSelection(false);
+  for (const name of info.images) {
+    const label = el('label', '', $('images'));
+    const check = el('input', '', label);
+    check.type = 'checkbox';
+    check.value = name;
+    const caption = captions.get(name);
+    check.checked = phase === 'after' ? imported.has(name)
+      : info.selected.length ? info.selected.some(id => name.includes(id))
+      : /^(Plakat|Poster)\b/i.test(caption || '');
+    if (caption !== undefined) {
+      const image = el('img', '', label);
+      image.loading = 'lazy';
+      image.alt = '';
+      image.src = '/__media-import/image?' + new URLSearchParams({ existing: date.replaceAll('-', '/') + '/' + name });
+    }
+    el('span', caption ? caption + ' · ' + name : name, label);
+    if (imported.has(name)) el('small', 'Letzter Import', label).className = 'state';
+  }
+  if (!info.images.length) el('p', 'Noch keine Galeriebilder vorhanden. Zuerst über event:media importieren.', $('images'));
+}
+
+function setupStory(info, { date, phase }) {
+  const panel = $('story');
+  const list = $('story-cards');
+  const status = $('story-state');
+  panel.hidden = !info.images.length && !info.story;
+  panel.open = params.get('story') === '1';
+  const outdated = !('story' in info) || !info.changedSources;
+  $('story-restart').hidden = !outdated;
+  let saved = info.story;
+  const changedSources = info.changedSources ?? {};
+  const confirmed = {};
+  let edited = false;
+  const editable = card => ({ ...card, hashtags: card.hashtags.join(' ') });
+  const cards = saved?.cards.map(editable) || [];
+  const blank = image => ({ image, text: '', hashtags: '' });
+  const newCard = () => {
+    const unused = name => !cards.some(card => card.image === name);
+    if (phase === 'after') return blank(selectedPhotos().find(unused) || '');
+    return blank(info.images.find(unused) || info.images[0]);
+  };
+  const transfer = $('recap-to-story');
+  transfer.hidden = !!saved || outdated;
+  transfer.onclick = () => {
+    const images = selectedPhotos();
+    if (transfer.hidden || !images.length || images.length > 10) return;
+    cards.splice(0, cards.length, ...images.map(blank));
+    changed();
+    draw();
+    panel.open = true;
+    panel.scrollIntoView({ block: 'start' });
+  };
+  if (!cards.length && info.images.length) cards.push(newCard());
+
+  function preview(photo, card, index) {
+    photo.hidden = !card.image;
+    const compare = changedSources[card.image] && !confirmed[card.image];
+    const savedIndex = compare ? saved?.cards.findIndex(old => old.image === card.image) : index;
+    const file = !edited || compare ? saved?.media?.[savedIndex] : undefined;
+    const link = photo.nextElementSibling;
+    link.hidden = !file || edited;
+    if (file) {
+      photo.src = link.href = '/__social/media?file=' + encodeURIComponent(file);
+      link.download = date + '-' + phase + '-story-' + String(index + 1).padStart(2, '0') + '.jpg';
+    } else if (card.image) {
+      photo.src = '/__media-import/image?' + new URLSearchParams({ existing: date.replaceAll('-', '/') + '/' + card.image });
+    }
+  }
+  function changed() {
+    // A transfer must never replace a saved story or work in progress.
+    transfer.hidden = true;
+    if (!edited && saved?.media) {
+      edited = true;
+      list.querySelectorAll('[data-story-preview]').forEach((photo, i) => preview(photo, cards[i], i));
+    }
+    status.textContent = 'Ungespeichert · Speichern erzeugt die Vorschau mit Text und Hashtags.';
+  }
+  function draw() {
+    list.replaceChildren();
+    $('story-add').disabled = cards.length >= 10 || !info.images.length;
+    $('story-save').disabled = outdated || !cards.length || !info.images.length
+      || cards.some(card => changedSources[card.image] && !confirmed[card.image]);
+    cards.forEach((card, i) => {
+      const row = el('fieldset', '', list);
+      el('legend', 'Bild ' + (i + 1), row);
+      const body = el('div', '', row);
+      body.className = 'story-body';
+      const visual = el('div', '', body);
+      const photo = el('img', '', visual);
+      photo.dataset.storyPreview = '';
+      photo.alt = 'Story-Motiv ' + (i + 1);
+      el('a', 'JPEG herunterladen', visual);
+      preview(photo, card, i);
+      const fields = el('div', '', body);
+      const select = el('select', '', el('label', 'Motiv', fields));
+      if (phase === 'after') el('option', 'Konzertfoto auswählen', select).value = '';
+      for (const name of info.images) el('option', name, select).value = name;
+      select.value = card.image;
+      select.onchange = () => {
+        card.image = select.value;
+        changed();
+        draw();
+      };
+      if (changedSources[card.image] && !confirmed[card.image]) {
+        el('p', 'Dieses Motiv wurde ersetzt oder ist noch nicht geprüft. Vergleiche die aktuelle Galerie mit der gespeicherten Story.', fields);
+        const current = el('img', '', fields);
+        current.alt = 'Aktuelles Galeriebild ' + (i + 1);
+        current.width = 160;
+        const accept = el('button', 'Aktuelles Motiv übernehmen', fields);
+        accept.disabled = true;
+        current.onload = () => { accept.disabled = false; };
+        current.src = '/__media-import/image?' + new URLSearchParams({ existing: date.replaceAll('-', '/') + '/' + card.image });
+        accept.onclick = () => {
+          confirmed[card.image] = changedSources[card.image];
+          changed();
+          draw();
+        };
+      }
+      const text = field('Story-Text', card.text, fields);
+      text.maxLength = 120;
+      text.oninput = () => { card.text = text.value; changed(); };
+      const tags = field('Hashtags (bis zu fünf, mit Leerzeichen trennen)', card.hashtags, fields);
+      tags.oninput = () => { card.hashtags = tags.value; changed(); };
+      const actions = el('div', '', fields);
+      actions.className = 'actions';
+      function action(title, disabled, target) {
+        const button = el('button', title, actions);
+        button.classList.add('button--secondary');
+        button.disabled = disabled;
+        button.onclick = () => {
+          changed();
+          cards.splice(i, 1);
+          if (target !== undefined) cards.splice(target, 0, card);
+          draw();
+          list.children[target ?? Math.min(i, cards.length - 1)]?.querySelector('input')?.focus();
+        };
+      }
+      action('Nach oben', i === 0, i - 1);
+      action('Nach unten', i === cards.length - 1, i + 1);
+      action('Entfernen', cards.length === 1);
+    });
+  }
+  $('story-add').onclick = () => {
+    changed();
+    cards.push(newCard());
+    draw();
+    list.lastElementChild.querySelector('input').focus();
+  };
+  $('story-save').onclick = () => run(async () => {
+    status.textContent = 'JPEGs werden erzeugt …';
+    try {
+      saved = await request(endpoint(), {
+        action: 'story', revision: saved?.revision, confirmed,
+        cards: cards.map(card => ({ ...card, hashtags: card.hashtags.split(/[,\s]+/u).filter(Boolean) })),
+      });
+      edited = false;
+      for (const name of Object.keys(confirmed)) {
+        delete confirmed[name];
+        delete changedSources[name];
+      }
+      cards.splice(0, cards.length, ...saved.cards.map(editable));
+      draw();
+      transfer.hidden = true;
+      status.textContent = 'Lokal gespeichert · Vorschau prüfen und JPEGs in Reihenfolge herunterladen.';
+    } catch (error) {
+      status.textContent = error.message;
+      throw error;
+    }
+  });
+  draw();
+  status.textContent = saved ? 'Lokal gespeicherte Story · 1080 × 1920'
+    : phase === 'after' && !info.draft
+      ? 'Wähle die Motive einzeln oder übernimm unten die Bildauswahl des Rückblicks für eine neue Story.'
+      : 'Die Vorschau mit Text erscheint nach dem Speichern.';
+}
+
 async function load() {
   const requested = { date: $('event').value, phase: $('phase').value };
+  $('story').hidden = true;
   selection = null;
   draft = null;
   $('generator').hidden = true;
   $('posts').replaceChildren();
   const info = await request(endpoint(requested));
+  await showImages(info, requested);
   selection = requested;
+  setupStory(info, requested);
   draft = info.draft;
   readThrowback = setupThrowback(info);
   $('lead').value = info.lead;
   $('tags').value = info.hashtags.join(', ');
-  $('images').replaceChildren();
-  info.images.forEach(name => { const label = el('label', '', $('images')); const check = el('input', '', label); check.type = 'checkbox'; check.value = name; check.checked = info.selected.some(id => name.includes(id)); el('span', name, label); });
-  if (!info.images.length) el('p', 'Noch keine Galeriebilder vorhanden. Zuerst über event:media importieren.', $('images'));
   render();
 }
 $('load').onclick = () => run(load);
 for (const id of ['event', 'phase']) $(id).onchange = () => run(load);
 $('generate').onclick = () => run(async () => {
   const throwback = $('layout').value === 'throwback' ? readThrowback() : undefined;
-  const images = [...document.querySelectorAll(throwback ? '#cards select' : '#images input:checked')].map(input => input.value);
+  const images = throwback ? [...document.querySelectorAll('#cards select')].map(input => input.value) : selectedPhotos();
   draft = await request(endpoint(), { action: 'generate', throwback, images, lead: $('lead').value, hashtags: $('tags').value.split(',').map(s => s.trim()).filter(Boolean) }); render();
 });
-run(async () => { const events = await request('/__social/events'); events.forEach(event => { const option = el('option', `${event.date} · ${event.title}`, $('event')); option.value = event.date; }); if (events.length) await load(); });
+run(async () => {
+  const events = await request('/__social/events');
+  for (const event of events) {
+    const option = el('option', `${event.date} · ${event.title}`, $('event'));
+    option.value = event.date;
+    option.selected = event.date === params.get('date');
+  }
+  if (params.has('phase')) $('phase').value = params.get('phase');
+  if (params.has('date') && $('event').value !== params.get('date')) {
+    $('event').selectedIndex = -1;
+    throw new Error('Das angeforderte Event ist nicht verfügbar. Bitte Event auswählen.');
+  }
+  if (!$('phase').value) throw new Error('Bitte eine gültige Phase auswählen.');
+  if (events.length) await load();
+});

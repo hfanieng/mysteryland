@@ -20,6 +20,13 @@ export function isEventDate(value: string) {
   return /^\d{4}-\d{2}-\d{2}$/.test(value) && isoDate(new Date(value)) === value;
 }
 
+export function nextEventDay(date: string) {
+  if (!isEventDate(date)) throw new Error('Ungültiges Eventdatum.');
+  const day = new Date(date);
+  day.setUTCDate(day.getUTCDate() + 1);
+  return isoDate(day);
+}
+
 export function shortDate(date: Date) {
   return short.format(date);
 }

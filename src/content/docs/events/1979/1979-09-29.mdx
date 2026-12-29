@@ -3,63 +3,76 @@ title: "Extrabreit live in Hagen, Wilhelmsplatz - 29. September 1979"
 sidebar:
   label: "Extrabreit"
 displayTitle: "Extrabreit"
-subtitle: "Wilhelmsplatz · Hagen · 29. September 1979"
-description: "Extrabreit waren der Hauptact beim Stadtteilfest in Hagen-Wehringhausen am 29. September 1979."
+description: "Am 29. September 1979 sang Kai Havaii beim Stadtteilfest in Hagen-Wehringhausen zum ersten Mal mit Extrabreit vor Publikum. Mein Onkel Robbie Zieger mischte den Ton."
 tour: "Stadtteilfest Hagen-Wehringhausen"
-artist: ["Extrabreit"]
-category: "Festival"
-ticketCategory: "TBA"
-support: "TBA"
 status: "completed"
+category: "Festival"
 pubDate: 1979-09-29
 country: "Deutschland"
 city: "Hagen"
 venue: "Wilhelmsplatz"
+artist: ["Extrabreit"]
+support: "Just For Fun"
 price: 0.00
 asin: "B0000084XP"
-ogImage: "/apple-touch-icon.png"
+ogImage: "/og/events/1979/1979-09-29.jpg"
 canonicalUrl: "/events/1979/1979-09-29/"
-tags: ["€0.00", "1979", "Deutschland", "Extrabreit", "Festival", "Hagen", "Robbie Zieger", "Stadtteilfest", "Hagen-Wehringhausen", "Wilhelmsplatz"]
+tags: ["€0.00", "1979", "Deutschland", "Extrabreit", "Festival", "Hagen", "Hagen-Wehringhausen", "Just For Fun", "Kai Havaii", "Robbie Zieger", "Stadtteilfest", "Wilhelmsplatz"]
 ---
+
 import { Card, LinkCard } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
-import wehringhausenPhoto from '../../../gallery/1979/1979-09-29/1979-09-29_20-00-00.jpg';
+import wehringhausenPhoto from '../../../gallery/1979/09/29/1979-09-29_20-00-00.jpg';
 import albumB0000084XP from '../../../gallery/cover/B0000084XP.jpg';
 
-<EventFacts tourLabel="Veranstaltung" hide={["Kategorie"]} />
+<EventFacts tourLabel="Veranstaltung" />
 
-Am 29. September 1979 spielten Extrabreit als Hauptact beim Stadtteilfest in Hagen-Wehringhausen. Welche weiteren Bands dort aufgetreten sind, konnte ich bislang nicht belegen.
-Durch meinen Onkel Robert **Robbie** Zieger, welcher mit den **Breiten** in unterschielichen WGs lebte,
-und auf diesem Festival der Toningeneuer war - wurde der Grundstein für meine Liebe zur Musik und zu Konzerten gelegt.
+Beim Stadtteilfest auf dem Wilhelmsplatz in Hagen-Wehringhausen stand **Kai Havaii** am 29. September 1979 zum ersten Mal als Sänger von **Extrabreit** auf der Bühne. Das Plakat für das Fest hatte er selbst entworfen. Vor dem Hauptact Extrabreit spielte die Coverband **Just For Fun**.
 
-Ein paar Jahre danach habe ich dann zunächst über die Produktionen von Robbie wie unter anderem die Pop-Shows für das ZDF,
-mit großartigen Bands - damals noch playpback - meine Leidenschaft für Live-Konzerte entdeckt.
+Für mich begann an diesem Tag die Liebe zur Musik und zu Konzerten. Mein Onkel Robert „Robbie“ Zieger, der mit den Breiten in verschiedenen WGs zusammenlebte, mischte beim Stadtteilfest den Ton.
+
+Ein paar Jahre später lernte ich durch Robbies Arbeit an den ZDF-Popshows viele großartige Bands kennen. Obwohl die Bands dort damals noch im Playback auftraten, entdeckte ich so meine Leidenschaft für Livekonzerte.
 
 ## Galerie
 
-<Gallery images={[
-    { src: wehringhausenPhoto, alt: "Extrabreit beim Stadtteilfest in Hagen-Wehringhausen 1979", title: "Extrabreit in Hagen-Wehringhausen, 1979", fit: "contain" },
-]} />
-
-<LinkCard 
-    title="Historische Aufnahmen von Thomas Brune auf der Extrabreit-Fanpage"
-    href="https://www.fuchs-soest.de/breitlinge/blog/?page_id=6"
+<Gallery
+    images={[
+        {
+            src: wehringhausenPhoto,
+            alt: 'Schwarz-Weiß-Aufnahme von Extrabreit mit Gitarren und Schlagzeug vor dem Publikum in Hagen-Wehringhausen',
+            title: 'Extrabreit beim Stadtteilfest in Hagen-Wehringhausen',
+            fit: 'contain',
+            captionParts: [{ icon: 'lucide:calendar', label: 'Veranstaltungsdatum', value: '29.09.1979' }],
+        },
+    ]}
 />
 
-## Setlist
-
-<Card title="Songs" icon="list-format">
-    TBA
-</Card>
+<LinkCard
+    title="Extrabreit · Die ersten Auftritte"
+    description="Die offizielle Bandchronik zeigt Aufnahmen von Thomas Brune aus Hagen-Wehringhausen von 1979."
+    href="https://www.die-breiten.de/band-history.php"
+/>
 
 ## Album
 
-<Card title="Ihre Grössten Erfolge" icon="seti:audio">
+Das [Debütalbum von Extrabreit](https://www.die-breiten.de/band-biografie.php) erschien 1980, im Jahr nach dem Stadtteilfest.
+
+<Card title="Ihre größten Erfolge" icon="seti:audio">
     <a href="https://www.amazon.de/dp/B0000084XP?tag=mysteryland-21" target="_blank" rel="noopener noreferrer">
-        <Image src={albumB0000084XP} alt="Ihre Grössten Erfolge" width={300} height={300} />
+        <Image src={albumB0000084XP} alt="Extrabreit – Ihre größten Erfolge bei Amazon" width={300} />
     </a>
 </Card>
 
+## Presseberichte
 
+<LinkCard
+    title="RockTimes · Interview mit Kai Havaii"
+    description="Im Gespräch vom 6. August 2013 erinnert sich Kai Havaii an die ersten Proben und das Lampenfieber vor seinem Debüt in Wehringhausen."
+    href="https://www.rocktimes.info/Archiv/gesamt/e/extrabreit/interview13.html"
+/>
+
+## Quellen
+
+[Detlef Rothe · Hagener Musikgeschichte, Eintrag vom 29.09.1979](https://www.5dim.de/html/EU/D/NW/HA/Fragezeichen.html#:~:text=29.09.1979) nennt die Vorband und verweist auf *Hart wie Marmelade. Erinnerungen eines Wahnsinnigen* von Kai Havaii (Ausgabe 2017, S. 72–74).

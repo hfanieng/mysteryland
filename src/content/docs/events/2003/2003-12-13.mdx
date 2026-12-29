@@ -3,26 +3,27 @@ title: "die ärzte live in Oberhausen, König-Pilsener-Arena - 13. Dezember 2003
 sidebar:
   label: "die ärzte"
 displayTitle: "die ärzte"
-subtitle: "König-Pilsener-Arena · Oberhausen · 13. Dezember 2003"
-description: "Eventbericht über das Konzert von die ärzte auf der Jenseits der Grenze des Zumutbaren Tour mit Fettes Brot in der König-Pilsener-Arena Oberhausen am 13. Dezember 2003."
+description: "die ärzte und Fettes Brot am 13. Dezember 2003 in der König-Pilsener-Arena Oberhausen. Ticket, elf Fotos und Setlist vom ersten der beiden DVD-Abende."
 tour: "Jenseits der Grenze des Zumutbaren"
 artist: ["die ärzte"]
 category: "Konzert"
 ticketCategory: "Stehplatz Innenraum"
-support: "Fettes Brot"
+support: ["Fettes Brot"]
 status: "completed"
 pubDate: 2003-12-13
+startTime: "20:00"
 country: "Deutschland"
 city: "Oberhausen"
 venue: "König-Pilsener-Arena"
-organizer: ["KKT","Concert Team Düsseldorf"]
+organizer: ["KKT", "Concert Team Düsseldorf"]
 price: 23.00
 asin: "B0000AN32D"
 ogImage: "/og/events/2003/2003-12-13.jpg"
 canonicalUrl: "/events/2003/2003-12-13/"
-tags: ["€23.00", "2003", "Concert Team Düsseldorf", "Deutschland", "die ärzte", "Fettes Brot", "Jenseits der Grenze des Zumutbaren", "König-Pilsener-Arena", "Oberhausen", "Konzert"]
+tags: ["2003", "Concert Team Düsseldorf", "Deutschland", "die ärzte", "Fettes Brot", "Geräusch", "KKT", "Jenseits der Grenze des Zumutbaren", "König-Pilsener-Arena", "Oberhausen", "Konzert"]
 ---
-import { Card, CardGrid } from '@astrojs/starlight/components';
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
@@ -42,37 +43,54 @@ import img233608 from '../../../gallery/2003/12/13/2003-12-13_23-36-08.jpg';
 import albumB0000AN32D from '../../../gallery/cover/B0000AN32D.jpg';
 import albumB0002F4RS4 from '../../../gallery/cover/B0002F4RS4.jpg';
 
+export const ticketCaption = [
+    { icon: 'lucide:ticket', label: 'Vorverkaufspreis', value: '23,00 € zzgl. Gebühr' },
+    { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '20:00' },
+];
+
+export const ticketBackCaption = [
+    { icon: 'lucide:ticket', label: 'Kartennummer', value: 'Nr. 0658' },
+    { icon: 'lucide:calendar', label: 'Konzertdatum', value: '13.12.2003' },
+];
+
+export const photoCaption = (time, exposure) => [
+    { icon: 'lucide:clock', label: 'Aufnahmezeit', value: time },
+    { icon: 'lucide:camera', label: 'Kamera', value: 'Canon DIGITAL IXUS v2' },
+    { icon: 'lucide:aperture', label: 'Blende', value: 'ƒ/4,0' },
+    { icon: 'lucide:timer', label: 'Belichtungszeit', value: exposure },
+];
+
 <EventFacts />
 
-Am 13. Dezember 2003 spielten **die ärzte** auf ihrer **Jenseits der Grenze des Zumutbaren Tour** in der König-Pilsener-Arena Oberhausen. Als Support trat die Hamburger Hip-Hop-Gruppe **Fettes Brot** auf.
+„Sie verlassen den zumutbaren Sektor“ steht auf der Eintrittskarte für den 13. Dezember 2003. Ab 18:30 Uhr öffnete die König-Pilsener-Arena in Oberhausen für das erste von zwei Konzerten der **ärzte**. Beide Abende wurden für die DVD **Die Band, die sie Pferd nannten** aufgezeichnet.
 
-Das Konzert war der erste von zwei aufeinanderfolgenden Abenden der Tour in Oberhausen. Neben zahlreichen Songs des damals aktuellen Doppelalbums **Geräusch** enthielt die Setlist mehrere ältere Stücke, ein Unplugged-Medley und insgesamt vier Zugabenblöcke.
+**Fettes Brot** eröffneten den Abend. Nach dem Unplugged-Medley und „Monsterparty“ kamen die Hamburger für „FaFaFa“ noch einmal zu Bela, Farin und Rod auf die Bühne.
 
 ## Galerie
 
 <Gallery
     images={[
-        { src: img200000, alt: "Innenraumticket für die ärzte auf der Jenseits der Grenze des Zumutbaren Tour in Oberhausen", title: "Ticket" },
-        { src: img200002, alt: "Rückseite des Tickets für die ärzte in der König-Pilsener-Arena Oberhausen", title: "Ticketrückseite" },
-        { src: img214539, alt: "die ärzte auf der Bühne der König-Pilsener-Arena Oberhausen", title: "21:45:39 Uhr" },
-        { src: img221708, alt: "die ärzte live auf der Jenseits der Grenze des Zumutbaren Tour", title: "22:17:08 Uhr" },
-        { src: img222814, alt: "Bühne und Publikum beim Konzert von die ärzte in Oberhausen", title: "22:28:14 Uhr" },
-        { src: img223646, alt: "die ärzte im blauen Bühnenlicht der König-Pilsener-Arena", title: "22:36:46 Uhr" },
-        { src: img224106, alt: "die ärzte mit Videoprojektionen bei ihrem Konzert in Oberhausen", title: "22:41:06 Uhr" },
-        { src: img225023, alt: "Blick aus dem Innenraum auf die Bühne von die ärzte", title: "22:50:23 Uhr" },
-        { src: img225533, alt: "die ärzte vor der beleuchteten Bühnenkulisse in Oberhausen", title: "22:55:33 Uhr" },
-        { src: img231034, alt: "Unplugged-Schriftzug während des Konzerts von die ärzte", title: "23:10:34 Uhr" },
-        { src: img231211, alt: "Unplugged-Auftritt von die ärzte in der König-Pilsener-Arena", title: "23:12:11 Uhr" },
-        { src: img231823, alt: "die ärzte beim Unplugged-Teil ihres Oberhausener Konzerts", title: "23:18:23 Uhr" },
-        { src: img233608, alt: "Finale des Konzerts von die ärzte in Oberhausen", title: "23:36:08 Uhr" },
+        { src: img200000, alt: 'Innenraumticket im Stil eines viersprachigen Grenzschilds mit Kontrollpunkt 4', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
+        { src: img200002, alt: 'Ticketrückseite mit den Logos von Eins Live und Cocktail und der Nummer 0658', title: 'Ticketrückseite', fit: 'contain', captionParts: ticketBackCaption },
+        { src: img214539, alt: 'Goldene Lichtkegel über den drei Musikern und dem Schlagzeug in der Bühnenmitte', title: '21:45', photoDetails: photoCaption('21:45', '1/10 s') },
+        { src: img221708, alt: 'Bela, Farin und Rod im roten und violetten Scheinwerferlicht', title: '22:17', photoDetails: photoCaption('22:17', '1/10 s') },
+        { src: img222814, alt: 'Zwei helle Lichtstrahlen kreuzen sich über der Bühne', title: '22:28', photoDetails: photoCaption('22:28', '1/30 s') },
+        { src: img223646, alt: 'Blaue Scheinwerfer über der grün beleuchteten Bühne', title: '22:36', photoDetails: photoCaption('22:36', '1/20 s') },
+        { src: img224106, alt: 'Blaue Projektionen auf den hohen Leinwänden hinter der Band', title: '22:41', photoDetails: photoCaption('22:41', '1/8 s') },
+        { src: img225023, alt: 'Blick über das Publikum in eine Reihe heller Scheinwerfer', title: '22:50', photoDetails: photoCaption('22:50', '1/40 s') },
+        { src: img225533, alt: 'Orange und rote Projektionen auf den Bühnenwänden', title: '22:55', photoDetails: photoCaption('22:55', '1/10 s') },
+        { src: img231034, alt: 'Leuchtender Schriftzug „Umbaupause“ über der dunklen Bühne', title: '23:10', photoDetails: photoCaption('23:10', '1/10 s') },
+        { src: img231211, alt: 'Zwei große Videobilder flankieren die Musiker beim Unplugged-Teil', title: '23:12', photoDetails: photoCaption('23:12', '1/13 s') },
+        { src: img231823, alt: 'Leuchtschrift „Die Ärzte“ über den Musikern und den Videoleinwänden', title: '23:18', photoDetails: photoCaption('23:18', '1/15 s') },
+        { src: img233608, alt: 'Die Band im weißen Gegenlicht vor den Silhouetten der Fans', title: '23:36', photoDetails: photoCaption('23:36', '1/60 s') },
     ]}
 />
 
 ## Setlist
 
-<Card title="Songs" icon="list-format">
+<Card title="die ärzte" icon="list-format">
     <ol>
-        <li>Intro</li>
+        <li>Intro <em>(Einspieler)</em></li>
         <li>Nicht allein</li>
         <li>2000 Mädchen</li>
         <li>Richtig schön evil (Polizei SA-SS)</li>
@@ -90,21 +108,37 @@ Das Konzert war der erste von zwei aufeinanderfolgenden Abenden der Tour in Ober
         <li>Geisterhaus</li>
         <li>Die klügsten Männer der Welt</li>
         <li>Gib mir Zeit</li>
-        <li>WAMMW MESMAAG</li>
+        <li>WAMMW (MESMAAG)</li>
         <li>Yoko Ono</li>
         <li>Bravopunks</li>
         <li>Ein Sommer nur für mich</li>
         <li>Die Nacht</li>
         <li>Rebell</li>
         <li>Wie es geht</li>
+    </ol>
+
+    <strong>1. Zugabe</strong>
+    <ol start="26">
         <li>Dinge von denen</li>
         <li>Unrockbar</li>
         <li>Schrei nach Liebe</li>
-        <li>Langweilig (Unplugged)</li>
-        <li>Ohne Dich / Paul / Quark / Schunder-Song / Meine Freunde / Nie wieder krieg, nie mehr Las Vegas! / Rettet die Wale / Der lustige Astronaut / Las Vegas (Unplugged - Medley)</li>
-        <li>Monsterparty (Unplugged)</li>
-        <li>FaFaFa</li>
+    </ol>
+
+    <strong>2. Zugabe · Unplugged</strong>
+    <ol start="29">
+        <li>Langweilig</li>
+        <li>Ohne Dich / Paul / Quark / Schunder-Song / Meine Freunde / Nie wieder Krieg, nie mehr Las Vegas! / Rettet die Wale / Der lustige Astronaut / Las Vegas <em>(Medley)</em></li>
+        <li>Monsterparty</li>
+    </ol>
+
+    <strong>3. Zugabe</strong>
+    <ol start="32">
+        <li>FaFaFa <em>(mit Fettes Brot)</em></li>
         <li>Ist das alles?</li>
+    </ol>
+
+    <strong>4. Zugabe</strong>
+    <ol start="34">
         <li>Manchmal haben Frauen ...</li>
         <li>Westerland</li>
         <li>Teenager Liebe</li>
@@ -119,7 +153,7 @@ Das Konzert war der erste von zwei aufeinanderfolgenden Abenden der Tour in Ober
     <a href="https://www.setlist.fm/setlist/die-arzte/2003/konig-pilsener-arena-oberhausen-germany-1bd77d4c.html" target="_blank" rel="noopener noreferrer">Setlist auf setlist.fm</a>
 </Card>
 
-## Album/DVD
+## Album und DVD
 
 <CardGrid columns={2} gap="1rem">
     <Card title="Geräusch" icon="seti:audio">
@@ -134,3 +168,24 @@ Das Konzert war der erste von zwei aufeinanderfolgenden Abenden der Tour in Ober
         </a>
     </Card>
 </CardGrid>
+
+## Presse zum Album und zur DVD
+
+<LinkCard
+    title="laut.de · Geräusch"
+    description="Die Rezension zum ersten Doppelstudioalbum der Band, erschienen im September 2003."
+    href="https://laut.de/Die-Aerzte/Alben/Geraeusch-5553"
+/>
+
+<LinkCard
+    title="laut.de · Die Band, die sie Pferd nannten"
+    description="Die Kritik zur Konzert-DVD mit Aufnahmen aus der Oberhausener König-Pilsener-Arena."
+    href="https://laut.de/Die-Aerzte/DVDs/Die-Band%2C-die-sie-Pferd-nannten-42096"
+/>
+
+## Quellen
+
+- [Tourdatenarchiv · Fanbericht vom 13. Dezember 2003](https://www.tourdatenarchiv.de/bericht/61/04/Jenseits-der-Grenze-des-Zumutbaren/Oberhausen-K-nig-Pilsener-Arena/)
+- [Ärztepedia · Vorband, Setlist und DVD-Aufzeichnung in Oberhausen](https://www.die-aerzte-archiv.de/die-aerzte/tourdaten/tour/live/13-12-2003-oberhausen-koenig-pilsener-arena.html)
+- [die ärzte · Geräusch](https://www.bademeister.com/diskografie/geraeusch)
+- [die ärzte · Die Band, die sie Pferd nannten](https://www.bademeister.com/diskografie/die-band-die-sie-pferd-nannten)

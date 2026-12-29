@@ -2,24 +2,12 @@ import { existsSync } from 'node:fs';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
-import type { IncomingMessage } from 'node:http';
 import type { Plugin } from 'vite';
 import { updateEventIssue } from './update-event-issue.ts';
 import { lookupPhotosItem } from './photos-intake.ts';
-import { isLocalRequest } from './local-request.ts';
+import { isLocalRequest, readBody } from './local-request.ts';
 import { issueCatalog, createEventIssue } from './issue-github.ts';
 import { mediaImportPaths, readIssueImage } from '../event/media.ts';
-
-async function readBody(request: IncomingMessage, limit: number) {
-  const chunks: Buffer[] = [];
-  let size = 0;
-  for await (const chunk of request) {
-    size += chunk.length;
-    if (size > limit) throw new Error('Datei oder Eingabe zu groß.');
-    chunks.push(chunk);
-  }
-  return Buffer.concat(chunks);
-}
 
 export default function issueDevPlugin(): Plugin {
   return {

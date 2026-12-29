@@ -3,26 +3,26 @@ title: "Marius Müller-Westernhagen live in Dortmund, Westfalenhalle - 21. Septe
 sidebar:
   label: "Marius Müller-Westernhagen"
 displayTitle: "Marius Müller-Westernhagen"
-subtitle: "Westfalenhalle · Dortmund · 21. September 1992"
-description: "Eventbericht über das Konzert von Marius Müller-Westernhagen in Westfalenhalle in Dortmund am 21.09.1992."
+description: "Marius Müller-Westernhagen mit Ja Ja am 21. September 1992 in der Dortmunder Westfalenhalle. Originalticket für die Arena in Halle 1 und eine zeitgenössische Albumkritik."
 tour: "Ja Ja"
-artist: ["Marius Müller-Westernhagen"]
-category: "Konzert"
-ticketCategory: "Stehplatz Innenraum"
-support: "TBA"
 status: "completed"
+category: "Konzert"
 pubDate: 1992-09-21
 country: "Deutschland"
 city: "Dortmund"
 venue: "Westfalenhalle"
+artist: ["Marius Müller-Westernhagen"]
 organizer: ["Balou Entertainment GmbH", "Hotline GmbH & Co. KG"]
+ticketCategory: "Stehplatz Innenraum"
+# Archivwert in Euro. Die Originalpreise in DM und der Einlass stehen am Ticket.
 price: 16.50
 asin: "B00000ASQW"
 ogImage: "/og/events/1992/1992-09-21.jpg"
 canonicalUrl: "/events/1992/1992-09-21/"
-tags: ["€16.50", "1992", "Deutschland", "Dortmund", "Konzert", "Marius Müller-Westernhagen", "Westfalenhalle"]
+tags: ["€16.50", "1992", "Balou Entertainment GmbH", "Deutschland", "Dortmund", "Hotline GmbH & Co. KG", "Ja Ja", "Konzert", "Marius Müller-Westernhagen", "Westfalenhalle"]
 ---
-import { Card } from '@astrojs/starlight/components';
+
+import { Card, LinkCard } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
@@ -30,41 +30,48 @@ import YouTubeVideos from '@components/YouTubeVideos.astro';
 import img180000 from '../../../gallery/1992/09/21/1992-09-21_18-00-00.jpg';
 import albumB00000ASQW from '../../../gallery/cover/B00000ASQW.jpg';
 
-<EventFacts />
+export const ticketCaption = [
+    { icon: 'lucide:ticket', label: 'Vorverkauf zuzüglich Vorverkaufsgebühr', value: 'VVK 33 DM zzgl. Gebühr' },
+    { icon: 'lucide:ticket', label: 'Abendkasse', value: 'AK 37 DM' },
+    { icon: 'lucide:clock', label: 'Einlass laut Ticket', value: 'Einlass 18:00' },
+];
 
-Am 21. September 1992 spielte **Marius Müller-Westernhagen** in der Dortmunder Westfalenhalle. Der Termin gehört zur **Ja Ja**-Phase und steht im Archiv für die Zeit, in der deutschsprachiger Stadion- und Hallenrock auch in großen Arenen eine enorme Präsenz hatte.
+<EventFacts hide={["Preis"]} />
 
-Das Ticket dokumentiert einen Abend in einer der wichtigsten Konzertlocations des Ruhrgebiets. Für die Chronologie ist das Event auch deshalb relevant, weil die Westfalenhalle über viele Jahre hinweg wiederkehrender Ort für große Pop-, Rock- und TV-Shows im Archiv bleibt.
+Am Montag, dem 21. September 1992, spielte **Marius Müller-Westernhagen** auf seiner **Ja Ja**-Tour in [Halle 1 der Dortmunder Westfalenhalle](https://www.setlist.fm/setlist/marius-mullerwesternhagen/1992/westfalenhalle-halle-1-dortmund-germany-63fe3e1b.html).
 
-Auf der Originaleintrittskarte sind **Balou Entertainment GmbH** und **Hotline GmbH & Co. KG** gemeinsam unter „Cooperation“ aufgeführt.
+Auf meiner Eintrittskarte mit der Nummer **4907** steht in Grün „1 ARENA“. Ab 18 Uhr war Einlass. Im Vorverkauf kostete die Karte 33 DM zuzüglich Vorverkaufsgebühr, an der Abendkasse 37 DM.
 
 ## Galerie
 
 <Gallery
     images={[
-        { src: img180000, alt: "Ticket Marius Müller-Westernhagen in Dortmund", title: "Ticket" },
+        { src: img180000, alt: 'Eintrittskarte Nr. 4907 für Westernhagen am 21. September 1992 in der Westfalenhalle Dortmund, Arena', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
     ]}
 />
-
 
 ## Videos
 
 <YouTubeVideos
     videos={[
-        { id: "F1F5E83h4m4", title: "Marius Müller-Westernhagen - Konzert Dortmund 21.09.1992" },
+        { id: "F1F5E83h4m4", title: "Westernhagen – Freiheit · TV-Auftritt bei „Heute die, morgen du!“ im Dezember 1992" },
     ]}
 />
 
-## Setlist
-
-<Card title="Songs" icon="list-format">
-    TBA
-</Card>
-
 ## Album
+
+**Ja Ja** erschien am 19. März 1992. Westernhagen produzierte das Album selbst und nahm es in den Londoner Metropolis Studios und im Can-Studio in Weilerswist auf.
 
 <Card title="Ja Ja" icon="seti:audio">
     <a href="https://www.amazon.de/dp/B00000ASQW?tag=mysteryland-21" target="_blank" rel="noopener noreferrer">
-        <Image src={albumB00000ASQW} alt="Ja Ja" width={300} height={300} />
+        <Image src={albumB00000ASQW} alt="Marius Müller-Westernhagen – Ja Ja bei Amazon" width={300} height={300} />
     </a>
 </Card>
+
+## Presseberichte
+
+<LinkCard
+    title="taz · Rückkehr zum Klischee"
+    description="Harald Keller über das Album „Ja Ja“ und die bevorstehende Tournee, 6. April 1992."
+    href="https://taz.de/Rueckkehr-zum-Klischee/%211675069/"
+/>

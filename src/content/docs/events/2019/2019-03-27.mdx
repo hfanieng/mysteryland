@@ -3,56 +3,99 @@ title: "Herbert Grönemeyer live in Dortmund, Westfalenhalle - 27. März 2019"
 sidebar:
   label: "Herbert Grönemeyer"
 displayTitle: "Herbert Grönemeyer"
-subtitle: "Westfalenhalle · Dortmund · 27. März 2019"
-description: "Eventbericht über das Konzert von Herbert Grönemeyer auf der Tumult Tour in der Westfalenhalle in Dortmund am 27.03.2019."
+description: "Herbert Grönemeyer mit BRKN am 27. März 2019 in der Dortmunder Westfalenhalle. Setlist der Tumult-Tour mit drei Zugabenblöcken und Berichten zum Konzert."
 tour: "Tumult"
 status: "completed"
 category: "Konzert"
 ticketCategory: "Stehplatz Innenraum"
 pubDate: 2019-03-27
+startTime: "20:00"
 country: "Deutschland"
 city: "Dortmund"
 venue: "Westfalenhalle"
 price: 62.25
 artist: ["Herbert Grönemeyer"]
+support: "BRKN"
+organizer: "Dirk Becker Entertainment GmbH"
 asin: "B07HPZVBPS"
 ogImage: "/apple-touch-icon.png"
-tags:
-  - "2019"
-  - "DBE Köln"
-  - "Deutschland"
-  - "Dortmund"
-  - "Herbert Grönemeyer"
-  - "Westfalenhalle"
-  - "Tumult"
-  - "Konzert"
+canonicalUrl: "/events/2019/2019-03-27/"
+tags: ["2019", "BRKN", "DBE Köln", "Deutschland", "Dortmund", "Herbert Grönemeyer", "Konzert", "Tumult", "Westfalenhalle"]
 ---
 
-import { Card } from '@astrojs/starlight/components';
-import EventFacts from '@components/EventFacts.astro';
+import { Card, LinkCard } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
+import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
+import img200000 from '../../../gallery/2019/03/27/2019-03-27_20-00-00.jpg';
+import img204328 from '../../../gallery/2019/03/27/2019-03-27_20-43-28.jpg';
+import img204708 from '../../../gallery/2019/03/27/2019-03-27_20-47-08.jpg';
+import img211807 from '../../../gallery/2019/03/27/2019-03-27_21-18-07.jpg';
+import img212958 from '../../../gallery/2019/03/27/2019-03-27_21-29-58.jpg';
+import img213153 from '../../../gallery/2019/03/27/2019-03-27_21-31-53.jpg';
+import img213739 from '../../../gallery/2019/03/27/2019-03-27_21-37-39.jpg';
+import img214128 from '../../../gallery/2019/03/27/2019-03-27_21-41-28.jpg';
+import img221012 from '../../../gallery/2019/03/27/2019-03-27_22-10-12.jpg';
+import img221637 from '../../../gallery/2019/03/27/2019-03-27_22-16-37.jpg';
+import img222119 from '../../../gallery/2019/03/27/2019-03-27_22-21-19.jpg';
+import img222953 from '../../../gallery/2019/03/27/2019-03-27_22-29-53.jpg';
+import img223336 from '../../../gallery/2019/03/27/2019-03-27_22-33-36.jpg';
+import img223616 from '../../../gallery/2019/03/27/2019-03-27_22-36-16.jpg';
+import img223708 from '../../../gallery/2019/03/27/2019-03-27_22-37-08.jpg';
+import img223739 from '../../../gallery/2019/03/27/2019-03-27_22-37-39.jpg';
+import img224233 from '../../../gallery/2019/03/27/2019-03-27_22-42-33.jpg';
+import img225006 from '../../../gallery/2019/03/27/2019-03-27_22-50-06.jpg';
+import img225140 from '../../../gallery/2019/03/27/2019-03-27_22-51-40.jpg';
 import albumB07HPZVBPS from '../../../gallery/cover/B07HPZVBPS.jpg';
 
-<EventFacts hide={["Typ"]} />
+export const ticketCaption = [
+    { icon: 'lucide:ticket', label: 'Preis laut Ticket', value: '62,25 €' },
+    { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '20:00' },
+];
 
-**Herbert Grönemeyer** spielte am 27. März 2019 auf der **Tumult** Tour in der Westfalenhalle in Dortmund.
+export const photoCaption = (time, aperture, exposure, iso) => [
+    { icon: 'lucide:clock', label: 'Aufnahmezeit', value: time },
+    { icon: 'lucide:camera', label: 'Kamera', value: 'Apple iPhone 8 Plus' },
+    { icon: 'lucide:aperture', label: 'Blende', value: 'ƒ/' + aperture },
+    { icon: 'lucide:timer', label: 'Belichtungszeit', value: exposure },
+    { icon: 'lucide:gauge', label: 'ISO', value: iso },
+];
 
-Die Setlist verband Songs aus dem damaligen Album mit vielen etablierten Grönemeyer-Klassikern. Besonders der Westfalenhallen-Kontext macht die Seite für das Archiv wichtig: Dortmund taucht immer wieder als zentrale Konzertstadt auf, und **Bochum** gehört bei einem Grönemeyer-Abend in dieser Region fast zwangsläufig zu den emotionalen Fixpunkten.
+<EventFacts />
+
+**BRKN** eröffnete den Abend in der Dortmunder Westfalenhalle. Für „Doppelherz / İki Gönlüm“ kam der Berliner Rapper später noch einmal zu **Herbert Grönemeyer** auf die Bühne.
+
+„Bochum“ begann mit dem Steigerlied. Bei „So ein Tag, so wunderschön wie heute“ gab das Publikum den Ton an. Grönemeyer suchte am Klavier die passende Tonart und stieg ein.
 
 ## Galerie
 
-TBA
+<Gallery
+    images={[
+        { src: img200000, alt: 'Ticket für Herbert Grönemeyer am 27. März 2019 in der Westfalenhalle Dortmund', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
+        { src: img204328, alt: 'Herbert Grönemeyer live um 20:43 Uhr', title: '20:43', photoDetails: photoCaption('20:43', '1,8', '1/33 s', '500') },
+        { src: img204708, alt: 'Herbert Grönemeyer live um 20:47 Uhr', title: '20:47', photoDetails: photoCaption('20:47', '1,8', '1/30 s', '640') },
+        { src: img211807, alt: 'Herbert Grönemeyer live um 21:18 Uhr', title: '21:18', photoDetails: photoCaption('21:18', '1,8', '1/7 s', '100') },
+        { src: img212958, alt: 'Herbert Grönemeyer live um 21:29 Uhr', title: '21:29', photoDetails: photoCaption('21:29', '1,8', '1/60 s', '100') },
+        { src: img213153, alt: 'Herbert Grönemeyer live um 21:31 Uhr', title: '21:31', photoDetails: photoCaption('21:31', '1,8', '1/60 s', '400') },
+        { src: img213739, alt: 'Herbert Grönemeyer live um 21:37 Uhr', title: '21:37', photoDetails: photoCaption('21:37', '1,8', '1/4 s', '100') },
+        { src: img214128, alt: 'Herbert Grönemeyer live um 21:41 Uhr', title: '21:41', photoDetails: photoCaption('21:41', '1,8', '1/30 s', '40') },
+        { src: img221012, alt: 'Herbert Grönemeyer live um 22:10 Uhr', title: '22:10', photoDetails: photoCaption('22:10', '1,8', '1/30 s', '500') },
+        { src: img221637, alt: 'Herbert Grönemeyer live um 22:16 Uhr', title: '22:16', photoDetails: photoCaption('22:16', '1,8', '1/50 s', '250') },
+        { src: img222119, alt: 'Herbert Grönemeyer live um 22:21 Uhr', title: '22:21', photoDetails: photoCaption('22:21', '1,8', '1/4 s', '200') },
+        { src: img222953, alt: 'Herbert Grönemeyer live um 22:29 Uhr', title: '22:29', photoDetails: photoCaption('22:29', '1,8', '1/7 s', '100') },
+        { src: img223336, alt: 'Herbert Grönemeyer live um 22:33 Uhr', title: '22:33', photoDetails: photoCaption('22:33', '1,8', '1/60 s', '320') },
+        { src: img223616, alt: 'Herbert Grönemeyer live um 22:36 Uhr', title: '22:36', photoDetails: photoCaption('22:36', '1,8', '1/17 s', '40') },
+        { src: img223708, alt: 'Herbert Grönemeyer live um 22:37 Uhr', title: '22:37', photoDetails: photoCaption('22:37', '1,8', '1/100 s', '100') },
+        { src: img223739, alt: 'Herbert Grönemeyer live um 22:37 Uhr', title: '22:37', photoDetails: photoCaption('22:37', '1,8', '1/50 s', '100') },
+        { src: img224233, alt: 'Herbert Grönemeyer live um 22:42 Uhr', title: '22:42', photoDetails: photoCaption('22:42', '1,8', '1/40 s', '400') },
+        { src: img225006, alt: 'Herbert Grönemeyer live um 22:50 Uhr', title: '22:50', photoDetails: photoCaption('22:50', '1,8', '1/40 s', '320') },
+        { src: img225140, alt: 'Herbert Grönemeyer live um 22:51 Uhr', title: '22:51', photoDetails: photoCaption('22:51', '1,8', '1/60 s', '400') },
+    ]}
+/>
 
-## Videos
+## Setlist
 
-TBA
-
-## Pressebericht
-
-TBA
-
-<Card title="Songs" icon="list-format">
+<Card title="Herbert Grönemeyer" icon="list-format">
     <ol>
         <li>Sekundenglück</li>
         <li>Bist du da</li>
@@ -66,7 +109,7 @@ TBA
         <li>Mein Lebensstrahlen</li>
         <li>Halt mich</li>
         <li>Stück vom Himmel</li>
-        <li>Doppelherz /  Iki Gönlüm</li>
+        <li>Doppelherz / İki Gönlüm (mit BRKN)</li>
         <li>Fisch im Netz</li>
         <li>Fall der Fälle</li>
         <li>Mensch</li>
@@ -74,15 +117,27 @@ TBA
         <li>Bleibt alles anders</li>
         <li>Der Held</li>
         <li>Morgen</li>
+    </ol>
+
+    <strong>1. Zugabe</strong>
+    <ol start="21">
         <li>Oh wie ist das schön</li>
         <li>Der Weg</li>
-        <li>Flugzeuge im Bauch (Jazz Version)</li>
+        <li>Flugzeuge im Bauch (Jazzversion)</li>
         <li>Musik nur, wenn sie laut ist</li>
         <li>Oh wie ist das schön</li>
         <li>Currywurst</li>
+    </ol>
+
+    <strong>2. Zugabe</strong>
+    <ol start="27">
         <li>Land unter</li>
         <li>Demo (Letzter Tag)</li>
         <li>Zeit, dass sich was dreht</li>
+    </ol>
+
+    <strong>3. Zugabe</strong>
+    <ol start="30">
         <li>Warum</li>
         <li>Lebe mit mir los</li>
         <li>Kinder an die Macht</li>
@@ -100,3 +155,17 @@ TBA
     <Image src={albumB07HPZVBPS} alt="Herbert Grönemeyer - Tumult Albumcover" width={300} height={300} />
   </a>
 </Card>
+
+## Presseberichte
+
+<LinkCard
+    title="Production Partner · Unbeschwert und frei: Lichtdesign der Herbert Grönemeyer Tumult-Tour 2019"
+    description="Wie die Lichtcrew in der Westfalenhalle auf den spontanen Gesang des Publikums reagierte."
+    href="https://www.production-partner.de/story/unbeschwert-und-frei-lichtdesign-bei-herbert-groenemeyer/"
+/>
+
+<LinkCard
+    title="ruhr-guide · Herbert Grönemeyer on Tour „Tumult“"
+    description="Vorbericht zum Dortmunder Konzert am 27. März 2019."
+    href="https://www.ruhr-guide.de/ausgehen/ausgehen-im-ruhrgebiet/konzerte/herbert-groenemeyer-on-tour-tumult/"
+/>

@@ -195,7 +195,9 @@ Eine vollständige Beschreibung der einzelnen Schritte und der erwarteten Event-
 
 Exportierte JPG/JPEG-, PNG- oder WebP-Dateien werden in [`src/content/gallery/inbox/`](./src/content/gallery/inbox/) abgelegt. Für den Import muss `exiftool` verfügbar sein.
 
-Im laufenden lokalen Dev-Server öffnet der [Bildimport](http://localhost:4322/__media-import/) die Inbox mit Bildvorschauen, Zielpfaden und Hinweisen zu Konflikten. „Bilder importieren“ verschiebt alle Dateien, die in der Vorschau als bereit markiert sind. Der Bildimport ist nur auf localhost verfügbar.
+Im laufenden lokalen Dev-Server öffnet der [Bildimport](http://localhost:4322/__media-import/) die Inbox mit Bildvorschauen, Zielpfaden und Hinweisen zu Konflikten. Wähle das Event anhand des Zieldatums und markiere einzelne Bilder. Erst nach Bestätigung werden die ausgewählten, konfliktfreien Dateien verschoben. Datumsordner ohne bestehende Eventseite sind gesondert gekennzeichnet. Bei einem Wechsel des Events oder einer Aktualisierung wird die Auswahl zurückgesetzt. Der Bildimport ist nur auf localhost verfügbar.
+
+Bei belegten Zielen vergleiche die Vorschaubilder unter „Zielkonflikte auflösen“. Standardmäßig bleiben alle betroffenen Dateien in der Inbox. „Davor einfügen“ und „Danach einfügen“ verwenden freie Sekunden im Dateinamen, ohne EXIF-Daten zu ändern. Zum Ersetzen das passende Bestandsbild anhand von Vorschau und Dateiname auswählen. Bei gleicher Aufnahmezeit werden auch zeitlich verschobene Bilder desselben Formats angeboten. Die Auswahl ist pro Inbox-Bild separat und wird vor dem Schreiben erneut geprüft. Prüfe die Reihenfolge und bestätige den Konfliktimport separat. Geänderte Originale werden unter `.backups/media-import/` gesichert. Beim Verschieben eines vorhandenen Motivs folgen dessen MDX-Pfad und die gleichnamige Markdown-Datei. Neue Galerieeinträge benötigen anschließend den Galerieabgleich.
 
 Alternativ im Repository-Hauptverzeichnis ausführen:
 
@@ -205,7 +207,17 @@ npm run event:media
 
 Das Kommando verarbeitet die gesamte Inbox und **verschiebt** die Bilder nach `src/content/gallery/YYYY/MM/DD/`. Datum und Uhrzeit stammen bevorzugt aus einem passenden Dateinamen, danach aus den EXIF-Erstellungsdaten und ersatzweise aus dem Bildtitel. Die Zieldateien heißen `YYYY-MM-DD_HH-MM-SS.ext`; `.jpeg` wird zu `.jpg` normalisiert. Vorhandene Zieldateien werden nicht überschrieben. Dateien ohne ermittelbares Datum oder mit Zielkonflikten bleiben in der Inbox; der Lauf meldet dann einen Fehler, auch wenn andere Bilder bereits importiert wurden.
 
-Damit die importierten Bilder auf einer bestehenden Eventseite erscheinen, anschließend deren Galerie synchronisieren. Beispiel für OMD am 1. September 2026:
+Für eine bestehende Eventseite im Bildimport „Galerieabgleich prüfen“ öffnen. Auch bei leerer Inbox lässt sich das Event über die Suche auswählen. Reihenfolge, Bildbeschreibungen, Fotocredits und die geplanten MDX-Änderungen prüfen. Nur „Galerie übernehmen“ schreibt die lokale Eventdatei. Bei zwischenzeitlichen Änderungen die Vorschau erneut öffnen. Anschließend über „Lokale Eventseite öffnen“ das Ergebnis prüfen.
+
+### Website veröffentlichen
+
+Im Bildimport unter „Website veröffentlichen“ nach dem Galerieabgleich `npm run verify` starten. Das Terminal des Dev-Servers zeigt die Ausgabe. Die Prüfung umfasst das gesamte Projekt. Änderungen an den geprüften Quellen können eine erneute Prüfung erfordern. Commit, Push und Release bleiben im bisherigen Ablauf.
+
+„Deployment abrufen“ liest den letzten Push- oder manuell gestarteten CI-Lauf auf `main` und den Produktionsjob über die GitHub CLI. Die GUI vergleicht die Event-MDX und die Galeriebilder mit dem ausgelieferten Commit. Bei Übereinstimmung die öffentliche Galerie öffnen und Bilder sowie Reihenfolge selbst kontrollieren. Die manuelle Bestätigung erfordert eine erfolgreiche lokale Prüfung und gilt nur für den geprüften Eventstand und Deployment-Lauf. Nach einem Neustart den Deployment-Status erneut abrufen. Prüfstand und Bestätigung liegen lokal unter `.local/website/`. Die GUI löst weder Push noch Deployment aus.
+
+### Galerieabgleich per CLI
+
+Alternativ per CLI, hier für OMD am 1. September 2026:
 
 ```bash
 npm run event:gallery -- 2026-09-01 --dry-run

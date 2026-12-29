@@ -3,25 +3,28 @@ title: "Depeche Mode live in Düsseldorf, Esprit Arena - 3. Juli 2013"
 sidebar:
   label: "Depeche Mode"
 displayTitle: "Depeche Mode"
-subtitle: "Esprit Arena · Düsseldorf · 3. Juli 2013"
-description: "Eventbericht über das Konzert von Depeche Mode in Esprit Arena in Düsseldorf am 03.07.2013."
-tour: "The Delta Machine"
+description: "Depeche Mode mit Matthew Dear am 3. Juli 2013 in der Düsseldorfer Esprit Arena. Fotos, Setlist und Presseberichte zum ersten der beiden Abende der Delta Machine Tour."
+tour: "The Delta Machine Tour"
 artist: ["Depeche Mode"]
 support: "Matthew Dear"
 organizer: ["Marek Lieberberg", "DBE Köln"]
 category: "Konzert"
-ticketCategory: "Sitzplatz Unterrang Block 32"
+ticketCategory: "Sitzplatz Unterrang, Sparkasse Tribüne, Block 32, Reihe 27, Platz 9"
 status: "completed"
 pubDate: 2013-07-03
+startTime: "20:00"
 country: "Deutschland"
 city: "Düsseldorf"
 venue: "Esprit Arena"
 price: 84.35
 asin: "B00B69UQJY"
 ogImage: "/og/events/2013/2013-07-03.jpg"
-tags: ["Ticket", "Depeche Mode", "Deutschland", "Esprit-Arena", "Konzert", "€84.35", "2013", "Düsseldorf", "ESPRIT Arena"]
+canonicalUrl: "/events/2013/2013-07-03/"
+tags: ["2013", "DBE Köln", "Depeche Mode", "Deutschland", "Düsseldorf", "Esprit Arena", "Konzert", "Marek Lieberberg", "Matthew Dear", "Delta Machine", "The Delta Machine Tour"]
 ---
-import { Card } from '@astrojs/starlight/components';
+
+import { Card, LinkCard } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
 import img200000 from '../../../gallery/2013/07/03/2013-07-03_20-00-00.jpg';
@@ -32,39 +35,51 @@ import img210509 from '../../../gallery/2013/07/03/2013-07-03_21-05-09.jpg';
 import img211808 from '../../../gallery/2013/07/03/2013-07-03_21-18-08.jpg';
 import img212245 from '../../../gallery/2013/07/03/2013-07-03_21-22-45.jpg';
 import img212706 from '../../../gallery/2013/07/03/2013-07-03_21-27-06.jpg';
-import { Image } from 'astro:assets';
 import albumB00B69UQJY from '../../../gallery/cover/B00B69UQJY.jpg';
 
-<EventFacts hide={["Typ"]} />
+export const ticketCaption = [
+    { icon: 'lucide:ticket', label: 'Preis laut Ticket', value: '84,35 €' },
+    { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '20:00' },
+];
 
-Am 3. Juli 2013 spielten **Depeche Mode** in der Düsseldorfer Esprit Arena. Das Konzert gehörte zur **Delta Machine**-Phase und brachte die Band nach Nordrhein-Westfalen in ein großes Stadionumfeld.
+export const photoCaption = (time, aperture, exposure, iso) => [
+    { icon: 'lucide:clock', label: 'Aufnahmezeit', value: time },
+    { icon: 'lucide:camera', label: 'Kamera', value: 'Canon PowerShot SX200 IS' },
+    { icon: 'lucide:aperture', label: 'Blende', value: 'ƒ/' + aperture },
+    { icon: 'lucide:timer', label: 'Belichtungszeit', value: exposure },
+    { icon: 'lucide:gauge', label: 'ISO', value: iso },
+];
 
-Die Setlist verbindet Songs des damaligen Albums mit etablierten Live-Favoriten wie **Walking in My Shoes**, **Enjoy the Silence**, **Personal Jesus** und **Never Let Me Down Again**.
+<EventFacts />
+
+Am 3. Juli 2013 spielten **Depeche Mode** das erste von zwei Konzerten in der Düsseldorfer **Esprit Arena**. Auf dem Ticket stand 20 Uhr. Nach dem Auftritt von **Matthew Dear** eröffneten Depeche Mode um 20:45 Uhr mit „Welcome to My World“ und „Angel“.
+
+Für „Higher Love“ und eine akustische Version von „Judas“ übernahm Martin Gore den Gesang. Mit „Home“ eröffnete er auch die Zugabe. Den Abend beschloss die Band mit „Never Let Me Down Again“.
 
 ## Galerie
 
 <Gallery
     images={[
-        { src: img200000, alt: "Ticket Depeche Mode in Düsseldorf 2013", title: "Ticket", fit: "contain" },
-        { src: img200509, alt: "Bühne", title: "20:05" },
-        { src: img200840, alt: "Bühne", title: "20:08" },
-        { src: img205624, alt: "Bühne", title: "20:56" },
-        { src: img210509, alt: "Bühne", title: "21:05" },
-        { src: img211808, alt: "Bühne", title: "21:18" },
-        { src: img212245, alt: "Bühne", title: "21:22" },
-        { src: img212706, alt: "Bühne", title: "21:27" },
+        { src: img200000, alt: 'Ticket für Depeche Mode am 3. Juli 2013 in der Esprit Arena Düsseldorf, Block 32', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
+        { src: img200509, alt: 'Dave Gahan mit Mikrofon auf den dreieckigen Videowänden', title: '20:05', photoDetails: photoCaption('20:05', '5,0', '1/13 s', '800') },
+        { src: img200840, alt: 'Blick auf die Bühne mit zwei seitlichen Videoleinwänden und blauen Lichtkegeln', title: '20:08', photoDetails: photoCaption('20:08', '4,0', '1/8 s', '800') },
+        { src: img205624, alt: 'Der Schriftzug „Welcome to My World“ auf den Leinwänden der dunklen Arena', title: '20:56', photoDetails: photoCaption('20:56', '4,5', '1/8 s', '800') },
+        { src: img210509, alt: 'Dave Gahan mehrfach auf der großen Leinwand über dem Bühnensteg', title: '21:05', photoDetails: photoCaption('21:05', '5,0', '1/13 s', '800') },
+        { src: img211808, alt: 'Gespiegelte Projektion über dem Schlagzeug im blauen Bühnenlicht', title: '21:18', photoDetails: photoCaption('21:18', '5,0', '1/15 s', '800') },
+        { src: img212245, alt: 'Dave Gahan in Großaufnahme auf der Videowand hinter dem Laufsteg', title: '21:22', photoDetails: photoCaption('21:22', '5,0', '1/13 s', '800') },
+        { src: img212706, alt: 'Schwarz-weiße Projektion hinter der blau beleuchteten Band', title: '21:27', photoDetails: photoCaption('21:27', '5,0', '1/40 s', '400') },
     ]}
 />
 
-## Videos
-
-TBA
-
 ## Setlist
 
-<Card title="Songs" icon="list-format">
+<Card title="Depeche Mode" icon="list-format">
+    <strong>Einspieler</strong>
+    <ul>
+        <li>Intro <em>(Auszug aus „Welcome to My World“)</em></li>
+    </ul>
+
     <ol>
-        <li> (Excerpt from 'Welcome to My World')</li>
         <li>Welcome to My World</li>
         <li>Angel</li>
         <li>Walking in My Shoes</li>
@@ -73,18 +88,22 @@ TBA
         <li>Policy of Truth</li>
         <li>Should Be Higher</li>
         <li>Barrel of a Gun</li>
-        <li>Higher Love (Sung by Martin)</li>
-        <li>Judas (Acoustic)</li>
+        <li>Higher Love <em>(Gesang von Martin Gore)</em></li>
+        <li>Judas <em>(akustisch, Gesang von Martin Gore)</em></li>
         <li>Heaven</li>
         <li>Soothe My Soul</li>
-        <li>A Pain That I'm Used To ('Jacques Lu Cont's Remix' version)</li>
+        <li>A Pain That I'm Used To <em>(Jacques Lu Cont’s Remix)</em></li>
         <li>A Question of Time</li>
         <li>Secret to the End</li>
         <li>Enjoy the Silence</li>
         <li>Personal Jesus</li>
         <li>Goodbye</li>
-        <li>Home (Acoustic)</li>
-        <li>Halo ('Goldfrapp Remix' version)</li>
+    </ol>
+
+    <strong>Zugabe</strong>
+    <ol start="19">
+        <li>Home <em>(akustisch, Gesang von Martin Gore)</em></li>
+        <li>Halo <em>(Goldfrapp Remix)</em></li>
         <li>Just Can't Get Enough</li>
         <li>I Feel You</li>
         <li>Never Let Me Down Again</li>
@@ -95,9 +114,29 @@ TBA
 
 ## Album
 
+**[Delta Machine](https://www.depechemode.de/diskografie/album/delta-machine/)** erschien in Deutschland am 22. März 2013. Sieben Songs des Albums standen in Düsseldorf auf der Setlist, darunter „Heaven“, „Soothe My Soul“ und „Goodbye“.
 
 <Card title="Delta Machine" icon="seti:audio">
     <a href="https://www.amazon.de/dp/B00B69UQJY?tag=mysteryland-21" target="_blank" rel="noopener noreferrer">
         <Image src={albumB00B69UQJY} alt="Delta Machine" width={300} height={300} />
     </a>
 </Card>
+
+## Presseberichte
+
+<LinkCard
+    title="WELT · Eine Nacht mit Dave Gahan – Depeche Mode begeistern in Düsseldorf"
+    description="Konzertkritik vom 4. Juli 2013 über Dave Gahans Bühnenpräsenz beim ersten Düsseldorfer Abend."
+    href="https://www.welt.de/regionales/duesseldorf/article117733834/Eine-Nacht-mit-Dave-Gahan-Depeche-Mode-begeistern-in-Duesseldorf.html"
+/>
+
+<LinkCard
+    title="MusikBlog · Depeche Mode live in der Esprit-Arena, Düsseldorf"
+    description="Bericht vom 3. Juli über das Vorprogramm von Matthew Dear, den Auftakt mit „Welcome to My World“ und Martin Gores Gesang."
+    href="https://www.musikblog.de/2013/07/konzert-depeche-mode/"
+/>
+
+## Quellen
+
+- [Depeche Mode · Offizielles Tourarchiv mit beiden Düsseldorfer Terminen und Vorprogramm](https://archives.depechemode.com/past_tours/deltamachinetour/dates.html)
+- [Depechemode.de · Konzert vom 3. Juli 2013 mit Beginn und Setlist](https://www.depechemode.de/tour/konzerte/delta-machine-tour-2013-2014/duesseldorf-esprit-arena/)

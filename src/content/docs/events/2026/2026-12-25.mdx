@@ -17,9 +17,9 @@ organizer: "Kingstar GmbH"
 
 ticketCategory: "Stehplatz Innenraum"
 
-support: "TBA"
+support: "Chuck Ragan"
 
-status: "scheduled"
+status: "completed"
 
 pubDate: 2026-12-25
 
@@ -45,9 +45,27 @@ import { Image } from 'astro:assets';
 import EventFacts from '@components/EventFacts.astro';
 import Gallery from '@components/Gallery.astro';
 import YouTubeVideos from '@components/YouTubeVideos.astro';
-import img0000 from '../../../gallery/2026/12/25/2026-12-25_00-00-00.jpg';
+import img0000 from '../../../gallery/2026/12/25/2026-12-25_00-00-01.jpg';
 import img1900 from '../../../gallery/2026/12/25/2026-12-25_19-00-00.jpg';
+import img000000 from '../../../gallery/2026/12/25/2026-12-25_00-00-00.jpg';
+import img210717 from '../../../gallery/2026/12/25/2026-12-25_21-07-17.jpg';
+import img220443 from '../../../gallery/2026/12/25/2026-12-25_22-04-43.jpg';
+import img222430 from '../../../gallery/2026/12/25/2026-12-25_22-24-30.jpg';
+import img223619 from '../../../gallery/2026/12/25/2026-12-25_22-36-19.jpg';
+import img224529 from '../../../gallery/2026/12/25/2026-12-25_22-45-29.jpg';
+import img225338 from '../../../gallery/2026/12/25/2026-12-25_22-53-38.jpg';
+import img230636 from '../../../gallery/2026/12/25/2026-12-25_23-06-36.jpg';
+import img231040 from '../../../gallery/2026/12/25/2026-12-25_23-10-40.jpg';
+import img231207 from '../../../gallery/2026/12/25/2026-12-25_23-12-07.jpg';
 import albumB0CY31TLQY from '../../../gallery/cover/B0CY31TLQY.jpg';
+
+export const photoCaption = (time, exposure, iso) => [
+    { icon: 'lucide:clock', label: 'Aufnahmezeit', value: time },
+    { icon: 'lucide:camera', label: 'Kamera', value: 'Apple iPhone 13' },
+    { icon: 'lucide:aperture', label: 'Blende', value: 'ƒ/1,6' },
+    { icon: 'lucide:timer', label: 'Belichtungszeit', value: exposure },
+    { icon: 'lucide:gauge', label: 'ISO', value: iso },
+];
 
 <EventFacts />
 
@@ -57,28 +75,99 @@ Die **Broilers** setzen ihre Weihnachtstradition mit dem **Santa's Action-Club 2
 
 <Gallery
     images={[
+        { src: img000000, alt: 'Plakat · Broilers', title: 'Plakat' },
         { src: img0000, alt: 'Einladung', title: 'Einladung' },
         { src: img1900, alt: 'Ticket', title: 'Ticket' },
+        { src: img210717, alt: 'Broilers live um 21:07 Uhr', title: '21:07', photoDetails: photoCaption('21:07', '1/55 s', '500') },
+        { src: img220443, alt: 'Broilers live um 22:04 Uhr', title: '22:04', photoDetails: photoCaption('22:04', '1/60 s', '500') },
+        { src: img222430, alt: 'Broilers live um 22:24 Uhr', title: '22:24', photoDetails: photoCaption('22:24', '1/122 s', '80') },
+        { src: img223619, alt: 'Broilers live um 22:36 Uhr', title: '22:36', photoDetails: photoCaption('22:36', '1/52 s', '80') },
+        { src: img224529, alt: 'Broilers live um 22:45 Uhr', title: '22:45', photoDetails: photoCaption('22:45', '1/100 s', '125') },
+        { src: img225338, alt: 'Broilers live um 22:53 Uhr', title: '22:53', photoDetails: photoCaption('22:53', '1/120 s', '125') },
+        { src: img230636, alt: 'Broilers live um 23:06 Uhr', title: '23:06', photoDetails: photoCaption('23:06', '1/62 s', '125') },
+        { src: img231040, alt: 'Broilers live um 23:10 Uhr', title: '23:10', photoDetails: photoCaption('23:10', '1/57 s', '500') },
+        { src: img231207, alt: 'Broilers live um 23:12 Uhr', title: '23:12', photoDetails: photoCaption('23:12', '1/60 s', '200') },
     ]}
 />
 
 
 ## Videos
 
-TBA
-
-{/* <YouTubeVideos
+<YouTubeVideos
     videos={[
-        { id: '4c_jaWmL2SU'},
-        { id: 'TIqzp0NWPUA' },
+        { id: 'qR6Q9merd7g', title: 'Broilers – 33 rpm' },
+        { id: 'w1bZ2XR8lUM', title: 'Broilers – Ist da jemand?' },
     ]}
-/> */}
+/>
 
+## Pressebericht
 
-## Setlist
+<LinkCard
+    title="Westdeutsche Zeitung · Broilers lassen Weihnachtstradition aufleben"
+    href="https://www.wz.de/nrw/broilers-lassen-weihnachtstradition-aufleben_aid-160597429"
+/>
 
-<Card title="Songs" icon="list-format">
-    TBA
+## Setlists
+
+<Card title="Chuck Ragan" icon="list-format">
+    <ol>
+        <li>Open Up and Wail</li>
+        <li>The Boat</li>
+        <li>Flame in the Flood <em>(mit Rachel Jones)</em></li>
+        <li>Bedroll Lullaby</li>
+        <li>Old Rules</li>
+        <li>Winter</li>
+        <li>Echo The Halls</li>
+        <li>Drag My Body</li>
+    </ol>
+
+    <a href="https://www.setlist.fm/setlist/chuck-ragan/2026/mitsubishi-electric-halle-dusseldorf-germany-737b06a1.html" target="_blank" rel="noopener noreferrer">Setlist auf setlist.fm</a>
+</Card>
+
+<Card title="Broilers" icon="list-format">
+    <strong>Einspieler</strong>
+    <ul>
+        <li>If the Kids Are United</li>
+        <li>Preludio (Christmas Version)</li>
+    </ul>
+
+    <ol>
+        <li>Zurück zum Beton</li>
+        <li>Meine Familie</li>
+        <li>Nicht alles endet irgendwann</li>
+        <li>Heute schon gelebt</li>
+        <li>Feliz Navidad</li>
+        <li>Christmas Time (Again)</li>
+        <li>Schwer verliebter Hooligan</li>
+        <li>Die Beste aller Zeiten</li>
+        <li>Cigarettes, Whiskey, and Wild, Wild Women</li>
+        <li>Santa Claus Is Comin' to Town</li>
+        <li>Dancing in the Dark <em>(mit Chuck Ragan)</em></li>
+        <li>Harter Weg (Go!)</li>
+        <li>Wie weit wir gehen</li>
+        <li>Mele Kalikimaka</li>
+        <li>Grauer Schnee</li>
+        <li>Stille Nacht, heilige Nacht (Nur Bläser)</li>
+        <li>Merry Christmas (I Don't Want to Fight Tonight)</li>
+        <li>In 80 Tagen um die Welt</li>
+        <li>33 rpm</li>
+        <li>Held in unserer Mitte</li>
+        <li>Ruby Light &amp; Dark</li>
+        <li>Ist da jemand?</li>
+        <li>Vor Mitternacht (Auld Lang Syne)</li>
+    </ol>
+
+    <strong>Zugabe</strong>
+    <ol start="24">
+        <li>Fairytale of New York <em>(mit Deine Cousine)</em></li>
+        <li>Gib das Schiff nicht auf! <em>(mit Deine Cousine)</em></li>
+        <li>Wo es hingeht</li>
+        <li>Tanzt du noch einmal mit mir?</li>
+        <li>Meine Sache</li>
+        <li>Blume</li>
+    </ol>
+
+    <a href="https://www.setlist.fm/setlist/broilers/2026/mitsubishi-electric-halle-dusseldorf-germany-637b06a3.html" target="_blank" rel="noopener noreferrer">Setlist auf setlist.fm</a>
 </Card>
 
 ## Album

@@ -3,41 +3,104 @@ title: "Brings live in Hagen, Stadthalle - 7. Juni 2019"
 sidebar:
   label: "Brings"
 displayTitle: "Brings"
-subtitle: "Stadthalle · Hagen · 7. Juni 2019"
-description: "Eventbericht über das Konzert von Brings in Stadthalle in Hagen am 7. Juni 2019."
+description: "Brings live in der Stadthalle Hagen am 7. Juni 2019. Konzertdaten und das damalige Studioalbum „Liebe gewinnt“."
+status: "completed"
 category: "Konzert"
 pubDate: 2019-06-07
+startTime: "20:00"
 country: "Deutschland"
 city: "Hagen"
 venue: "Stadthalle"
 artist: ["Brings"]
+organizer: "phono-forum"
+ticketCategory: "Stehplatz"
 price: 31.40
-asin: "B09XRK9MJH"
+asin: "B00VDGO5LK"
 ogImage: "/apple-touch-icon.png"
-tags:
-  - "2019"
-  - "Brings"
-  - "Deutschland"
-  - "Hagen"
-  - "Stadthalle"
-  - "Konzert"
+canonicalUrl: "/events/2019/2019-06-07/"
+tags: ["2019", "Brings", "Deutschland", "Hagen", "Stadthalle", "Konzert", "phono-forum", "Liebe gewinnt"]
 ---
+
+import { Card, LinkCard } from '@astrojs/starlight/components';
 import EventFacts from '@components/EventFacts.astro';
+import Gallery from '@components/Gallery.astro';
+import img200000 from '../../../gallery/2019/06/07/2019-06-07_20-00-00.jpg';
+import img201649 from '../../../gallery/2019/06/07/2019-06-07_20-16-49.jpg';
+import img201821 from '../../../gallery/2019/06/07/2019-06-07_20-18-21.jpg';
+import img203154 from '../../../gallery/2019/06/07/2019-06-07_20-31-54.jpg';
+import img203442 from '../../../gallery/2019/06/07/2019-06-07_20-34-42.jpg';
+import img205218 from '../../../gallery/2019/06/07/2019-06-07_20-52-18.jpg';
+import img211225 from '../../../gallery/2019/06/07/2019-06-07_21-12-25.jpg';
+import img212003 from '../../../gallery/2019/06/07/2019-06-07_21-20-03.jpg';
+import img212253 from '../../../gallery/2019/06/07/2019-06-07_21-22-53.jpg';
+import img212621 from '../../../gallery/2019/06/07/2019-06-07_21-26-21.jpg';
+import img215007 from '../../../gallery/2019/06/07/2019-06-07_21-50-07.jpg';
+import img215421 from '../../../gallery/2019/06/07/2019-06-07_21-54-21.jpg';
+import img215731 from '../../../gallery/2019/06/07/2019-06-07_21-57-31.jpg';
+import img221952 from '../../../gallery/2019/06/07/2019-06-07_22-19-52.jpg';
+import img222105 from '../../../gallery/2019/06/07/2019-06-07_22-21-05.jpg';
+import img222321 from '../../../gallery/2019/06/07/2019-06-07_22-23-21.jpg';
+import img222853 from '../../../gallery/2019/06/07/2019-06-07_22-28-53.jpg';
+import img223001 from '../../../gallery/2019/06/07/2019-06-07_22-30-01.jpg';
+import { Image } from 'astro:assets';
+import albumB00VDGO5LK from '../../../gallery/cover/B00VDGO5LK.jpg';
 
-## Details
+export const ticketCaption = [
+    { icon: 'lucide:ticket', label: 'Preis laut Ticket', value: '31,40 €' },
+    { icon: 'lucide:clock', label: 'Beginn laut Ticket', value: '20:00' },
+];
 
-<EventFacts hide={["Typ"]} />
+export const photoCaption = (time, aperture, exposure, iso) => [
+    { icon: 'lucide:clock', label: 'Aufnahmezeit', value: time },
+    { icon: 'lucide:camera', label: 'Kamera', value: 'Apple iPhone 8 Plus' },
+    { icon: 'lucide:aperture', label: 'Blende', value: 'ƒ/' + aperture },
+    { icon: 'lucide:timer', label: 'Belichtungszeit', value: exposure },
+    { icon: 'lucide:gauge', label: 'ISO', value: iso },
+];
 
-## Bilder
+<EventFacts />
 
-## Konzertbericht
+Am 7. Juni 2019 präsentierte **phono-forum** die Kölner Band **Brings** in der **Stadthalle Hagen**. Einlass war um 19 Uhr, als Konzertbeginn war auf der Eintrittskarte 20 Uhr angegeben.
 
-Am 7. Juni 2019 spielten **Brings** in der Stadthalle Hagen. Der Termin dokumentiert einen weiteren Abend in einer Venue, die im Archiv regelmäßig für regionale und überregionale Konzerte auftaucht.
+## Galerie
 
-Die Seite ergänzt die Chronologie um einen kölschen Live-Act außerhalb des Rheinlands. Damit entsteht ein weiterer Bezug zwischen Künstler, Stadt, Venue und persönlicher Konzertgeschichte.
+<Gallery
+    images={[
+        { src: img200000, alt: 'Ticket · Brings', title: 'Ticket', fit: 'contain', captionParts: ticketCaption },
+        { src: img201649, alt: 'Brings live um 20:16 Uhr', title: '20:16', photoDetails: photoCaption('20:16', '1,8', '1/48 s', '400') },
+        { src: img201821, alt: 'Brings live um 20:18 Uhr', title: '20:18', photoDetails: photoCaption('20:18', '1,8', '1/48 s', '250') },
+        { src: img203154, alt: 'Brings live um 20:31 Uhr', title: '20:31', photoDetails: photoCaption('20:31', '1,8', '1/120 s', '80') },
+        { src: img203442, alt: 'Brings live um 20:34 Uhr', title: '20:34', photoDetails: photoCaption('20:34', '1,8', '1/42 s', '250') },
+        { src: img205218, alt: 'Brings live um 20:52 Uhr', title: '20:52', photoDetails: photoCaption('20:52', '1,8', '1/60 s', '200') },
+        { src: img211225, alt: 'Brings live um 21:12 Uhr', title: '21:12', photoDetails: photoCaption('21:12', '1,8', '1/38 s', '400') },
+        { src: img212003, alt: 'Brings live um 21:20 Uhr', title: '21:20', photoDetails: photoCaption('21:20', '1,8', '1/30 s', '40') },
+        { src: img212253, alt: 'Brings live um 21:22 Uhr', title: '21:22', photoDetails: photoCaption('21:22', '1,8', '1/60 s', '200') },
+        { src: img212621, alt: 'Brings live um 21:26 Uhr', title: '21:26', photoDetails: photoCaption('21:26', '1,8', '1/60 s', '100') },
+        { src: img215007, alt: 'Brings live um 21:50 Uhr', title: '21:50', photoDetails: photoCaption('21:50', '1,8', '1/60 s', '250') },
+        { src: img215421, alt: 'Brings live um 21:54 Uhr', title: '21:54', photoDetails: photoCaption('21:54', '1,8', '1/12 s', '100') },
+        { src: img215731, alt: 'Brings live um 21:57 Uhr', title: '21:57', photoDetails: photoCaption('21:57', '1,8', '1/60 s', '250') },
+        { src: img221952, alt: 'Brings live um 22:19 Uhr', title: '22:19', photoDetails: photoCaption('22:19', '1,8', '1/48 s', '320') },
+        { src: img222105, alt: 'Brings live um 22:21 Uhr', title: '22:21', photoDetails: photoCaption('22:21', '1,8', '1/7 s', '100') },
+        { src: img222321, alt: 'Brings live um 22:23 Uhr', title: '22:23', photoDetails: photoCaption('22:23', '1,8', '1/11 s', '100') },
+        { src: img222853, alt: 'Brings live um 22:28 Uhr', title: '22:28', photoDetails: photoCaption('22:28', '1,8', '1/120 s', '100') },
+        { src: img223001, alt: 'Brings live um 22:30 Uhr', title: '22:30', photoDetails: photoCaption('22:30', '1,8', '1/15 s', '80') },
+    ]}
+/>
 
-## Pressebericht
+## Setlist
+
+<LinkCard
+    title="Brings · Stadthalle Hagen auf setlist.fm"
+    description="Für den 7. Juni 2019 sind dort noch keine Songs eingetragen."
+    href="https://www.setlist.fm/setlist/brings/2019/stadthalle-hagen-germany-2b9a488e.html"
+/>
 
 ## Album
 
-## Setlist
+Als Brings in Hagen spielten, war [Liebe gewinnt](https://www.universal-music.de/brings/brings-liebe-gewinnt-album-157) ihr aktuelles Studioalbum. Es erschien am 1. Dezember 2017.
+
+<Card title="Liebe gewinnt" icon="seti:audio">
+    <a href="https://www.amazon.de/dp/B00VDGO5LK?tag=mysteryland-21" target="_blank" rel="noopener noreferrer">
+        <Image src={albumB00VDGO5LK} alt="Brings – Liebe gewinnt" width={300} height={300} />
+    </a>
+</Card>

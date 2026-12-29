@@ -1,3 +1,4 @@
+import { ignoreSearchSections } from './scripts/lib/search-sections.ts';
 import { defineConfig } from 'astro/config';
 import preact from '@astrojs/preact';
 import sitemap from '@astrojs/sitemap';
@@ -26,6 +27,17 @@ export default defineConfig({
                     if (command !== 'dev') return;
                     for (const { path, entrypoint } of [internalOverview, ...internalTools]) {
                         injectRoute({ pattern: path, entrypoint });
+                    }
+                },
+            },
+        },
+        {
+            name: 'search-sections',
+            hooks: {
+                'astro:config:setup': ({ config }) => {
+                    const { options } = config.markdown.processor;
+                    if (options && 'hastPlugins' in options && Array.isArray(options.hastPlugins)) {
+                        options.hastPlugins.push(ignoreSearchSections);
                     }
                 },
             },
